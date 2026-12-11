@@ -37,13 +37,11 @@
 
 ## 💡 Sobre o AgentSpec
 
-O **AgentSpec** é um conjunto de **skills**, **agentes especializados** e **regras de governança** projetado para guiar o desenvolvimento assistido por modelos de linguagem (LLMs / agentes autônomos como Claude Code, Gemini CLI, Cursor e similares).
+**Situação —** O desenvolvimento assistido por IA pode partir de requisitos ambíguos, perder contexto entre sessões e produzir código inconsistente ou regressões quando não há critérios claros de validação e governança.
 
-Diferente de abordagens ad-hoc onde o desenvolvedor pede código direto e gasta horas corrigindo alucinações e regressões, o AgentSpec impõe uma disciplina de engenharia rigorosa e pragmática:
+**Ação —** Desenvolvi o **AgentSpec**, um conjunto de **skills**, **agentes especializados** e **regras de governança** para orientar o trabalho de LLMs e agentes como Claude Code, Gemini CLI e Cursor. O framework oferece quatro caminhos proporcionais à complexidade — conversa direta, TaskCard, miniSpec e SDD —, artefatos versionáveis, Quality Gates de QA e revisão arquitetural, além de gestão explícita da dívida técnica.
 
-1. **Especificar antes de codar:** a ambiguidade é eliminada na fase de especificação, que é infinitamente mais barata de iterar do que código pronto.
-2. **Quality Gates automáticos:** cada tarefa de código é auditada por um validador funcional (QA) e por um revisor arquitetural (Staff Reviewer).
-3. **Débito técnico sob controle:** falhas críticas bloqueiam e forçam loops de auto-correção; débitos toleráveis são catalogados e rastreados sem interromper a entrega.
+**Transição —** O processo ajuda a transformar requisitos em entregas verificáveis, com critérios de aceitação, testes e decisões arquiteturais rastreáveis. A documentação e os exemplos do repositório permitem avaliar e adaptar o fluxo ao contexto de cada projeto, sem exigir o mesmo nível de cerimônia para toda demanda.
 
 ```
                       ┌───────────────────────────────────────────────┐
