@@ -9,7 +9,13 @@ sidebar_position: 4
 
 Caminho intermediário. **Intent + (Tech Direction opcional) + Scope + Tasks**. Para features médias com 1-3 User Stories, módulo existente, sem ADR nova.
 
+![Fluxograma animado do miniSpec: Intent, Scope e Tasks geram intent.md, scope.md e task_plan.md com as tasks, e cada task é executada pelo executor da stack e validada pelos gates QA Validator e Staff Review](../img/fluxograma-minispec.gif)
+
 > 🗺️ **[Fluxograma completo do miniSpec](fluxogramas/minispec.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
+
+> 🧭 **Ficou alguma dúvida sobre este caminho ou sobre o AgentSpec?**
+> Pergunte diretamente para a skill de guia do framework: é só chamar **`/agent-spec-guide`** no seu agente e perguntar, por exemplo: "minha feature tem 2 histórias, miniSpec basta ou preciso de SDD?" ou "onde altero o caminho onde o intent.md é salvo?". Ela orienta sem alterar nenhum arquivo.
+
 
 ---
 
@@ -111,11 +117,23 @@ docs/specs/features/<feature>/v1/
 │   ├── T1.md
 │   ├── T2.md
 │   └── ... TN.md
-├── .qa_context.md              # extraído proativamente
-└── minispec_state.yaml         # estado do pipeline
+└── _run/
+    ├── qa_context.md           # contexto de QA extraído proativamente
+    ├── minispec_state.yaml     # estado do pipeline
+    └── run-report.md           # relatório da execução e débitos anotados
 ```
 
-Paths resolvidos via [framework-paths.md](../configuration/framework-paths.md). Veja [Path Templates](../configuration/path-templates.md).
+Paths resolvidos pelas rules `agent-spec-minispec-workflow-rules.md` e `agent-spec-workflow-rules.md`. Veja [Path Templates](../configuration/path-templates.md).
+
+| Artefato | Quem gera | O que contém | Quem consome |
+| --- | --- | --- | --- |
+| `intent.md` | `/agent-spec-minispec-generate-intent` | O quê e por quê: problema, histórias de usuário e critérios de aceite | Scope, tasks e os gates |
+| `tech-alignment.md` (opcional) | `/agent-spec-generate-tech-alignment` | Decisões técnicas curtas já tomadas | Scope e executor |
+| `scope.md` | `/agent-spec-minispec-generate-scope` | O como: desenho técnico na variante Web, Mobile ou Backend | Tasks e executor |
+| `task_plan.md` + `tasks/T{n}.md` | `/agent-spec-minispec-generate-tasks` | Plano e tasks atômicas com testes por task | `/agent-spec-minispec-run-tasks` e os gates |
+| `_run/qa_context.md` | `/agent-spec-minispec-generate-tasks` | Contexto enxuto de QA extraído da especificação | Gate 1 e Gate 2 |
+| `_run/minispec_state.yaml` | Skills do pipeline | Estado e aprovações de cada etapa | Skills seguintes do pipeline |
+| `_run/run-report.md` | `/agent-spec-minispec-run-tasks` | Relatório humano da execução e débitos baixos anotados | Você e a `/agent-spec-debt-resolution` |
 
 ---
 
@@ -136,9 +154,9 @@ Aprovação humana **mandatória entre cada etapa**. Claude não avança sem apr
 
 ### Pós-execução: cleanup de débitos (opcional)
 
-Após o passo 6, `qa-observations.md` da v{N} pode conter débitos `MEDIO`/`BAIXO` em categorias `code_review_only` que passaram pelos gates pela política débito-controlado. A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) consome esses débitos:
+Após o passo 6, `_run/run-report.md` da v{N} pode conter débitos baixos anotados pela política débito-controlado vigente (críticos, altos e médios bloqueiam; médios só aparecem anotados em features rodadas sob a política antiga). A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) consome esses débitos:
 
-* Lê `qa-observations.md` da v{N}.
+* Lê `_run/run-report.md` da v{N}.
 * Pergunta o especialista da stack (Go/Flutter/JS/etc.) via descoberta interativa.
 * Especialista classifica cada débito como `recomendado_corrigir` ou `perfumaria`.
 * Usuário escolhe interativamente quais incluir.
@@ -168,7 +186,7 @@ Idêntico ao [SDD](sdd.md) e [TaskCard](taskcard.md):
 * **Gate 1**: [agent-spec-qa-validator](../agents/qa-validator.md).
 * **Gate 2**: [agent-spec-staff-architecture-review](../agents/staff-architecture-review-agent.md).
 * Loop de correção até 3 tentativas com auto-escalação sonnet→opus.
-* Política débito-controlado (críticos/altos rejeitam; médios/baixos viram débito anotado em `qa-observations.md`, recolhido por `/agent-spec-debt-resolution`).
+* Política débito-controlado vigente: críticos, altos e médios rejeitam e voltam para correção; só os baixos viram débito anotado em `_run/run-report.md`, recolhido por `/agent-spec-debt-resolution`.
 
 Detalhes em [Gates e Loops](../concepts/gates-loops.md). Operacional em [Pipeline — agent-spec-minispec-run-tasks](../pipeline/minispec-run-tasks.md).
 
@@ -189,9 +207,9 @@ Com otimizações (qa_context, consolidação por camada), pode cair para ~250-4
 
 ---
 
-## Customização via framework-paths.md
+## Customização dos paths
 
-Edite `.claude/rules/framework-paths.md` para:
+Edite `.claude/rules/agent-spec-minispec-workflow-rules.md` para:
 
 * Mover artefatos miniSpec (`minispec.intent.path`, `minispec.scope.path`, etc.).
 * Customizar paths de testes / qa_context.
@@ -226,6 +244,19 @@ Veja [Path Templates](../configuration/path-templates.md).
 
 ---
 
+Nesse exemplo, o catálogo já existe e a feature tem histórias claras de filtrar e ordenar sem mudar a arquitetura: o Intent registra o problema e os critérios de aceite, o Scope desenha a solução reaproveitando o padrão de listagem do projeto e as tasks dividem a entrega em passos executáveis, cada um com seus testes. Na execução, cada task passa pelo executor e pelos dois gates; achado crítico, alto ou médio volta para correção e só o baixo fica anotado como débito.
+
+---
+
+## Erros comuns e como sair deles
+
+* **Pular a aprovação entre etapas:** Intent, Scope e Tasks têm aprovação humana mandatória entre si. Aprovar sem ler transfere o erro de entendimento para o código, onde corrigir custa mais.
+* **Usar miniSpec com decisão arquitetural nova:** se a feature exige padrão novo, integração externa crítica ou ADR, o caminho é [SDD](sdd.md). O miniSpec assume reuso dos padrões existentes.
+* **Histórias demais para o caminho:** passou de 3 histórias de usuário ou entrou outra persona, suba para SDD antes de gerar o Scope. Na dúvida, `/agent-spec-pre-refinement` recomenda o caminho.
+* **Scope genérico:** o Scope precisa fechar o como na variante certa, Web, Mobile ou Backend. Se ele só repete o Intent, as tasks nascem vagas e os gates reprovam por falta de critério.
+
+---
+
 ## Próximos passos
 
 * [Pipeline — agent-spec-minispec-run-tasks](../pipeline/minispec-run-tasks.md) — execução operacional.
@@ -234,3 +265,8 @@ Veja [Path Templates](../configuration/path-templates.md).
 * [Strategy Selector](../discovery/strategy-selector.md) — checklist de decisão.
 * [Gates e Loops](../concepts/gates-loops.md) — pipeline de validação.
 * [agent-spec-debt-resolution](../skills/shared/debt-resolution.md) — pós-execução opcional para cleanup de débitos.
+
+---
+
+> 🧭 **Ficou alguma dúvida sobre este caminho ou sobre o AgentSpec?**
+> Pergunte diretamente para a skill de guia do framework: é só chamar **`/agent-spec-guide`** no seu agente e perguntar, por exemplo: "minha feature tem 2 histórias, miniSpec basta ou preciso de SDD?" ou "onde altero o caminho onde o intent.md é salvo?". Ela orienta sem alterar nenhum arquivo.

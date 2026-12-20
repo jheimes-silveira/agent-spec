@@ -107,7 +107,7 @@ Independente do caminho (exceto Conversa direta), **toda task implementada** pas
 * **Gate 1**: [agent-spec-qa-validator](../agents/qa-validator.md) — funcional + testes.
 * **Gate 2**: [agent-spec-staff-architecture-review](../agents/staff-architecture-review-agent.md) — arquitetural + ADRs.
 
-Mesmo loop de correção (3 tentativas, auto-escalação sonnet→opus, **política débito-controlado** — críticos/altos rejeitam, médios/baixos viram débito anotado). Detalhes em [Gates e Loops](../concepts/gates-loops.md).
+Mesmo loop de correção (3 tentativas, auto-escalação sonnet→opus, **política débito-controlado** — críticos, altos e médios rejeitam e voltam para correção; só os baixos viram débito anotado). Detalhes em [Gates e Loops](../concepts/gates-loops.md).
 
 A diferença entre caminhos é a **densidade de spec gerada antes** da execução, não a qualidade da validação.
 

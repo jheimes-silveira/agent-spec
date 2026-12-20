@@ -3,13 +3,19 @@ id: "sdd"
 title: "SDD"
 sidebar_position: 5
 ---
-# SDD — Software Design Document
+# SDD — Spec-Driven Development
 
 `SDD`
 
 Caminho mais formal. **PRD + (Tech Alignment opcional) + Tech Spec + Task Plan + Tasks**. Para features grandes, multi-persona, greenfield ou que envolvem decisões arquiteturais novas (ADRs).
 
+![Fluxograma animado do SDD: PRD, Tech Spec e Task Plan geram prd.md, tech_spec.md e as tasks, e cada task é executada pelo executor da stack e validada pelos gates QA Validator e Staff Review, com ADR quando há decisão arquitetural](../img/fluxograma-sdd.gif)
+
 > 🗺️ **[Fluxograma completo do SDD](fluxogramas/sdd.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
+
+> 🧭 **Ficou alguma dúvida sobre este caminho ou sobre o AgentSpec?**
+> Pergunte diretamente para a skill de guia do framework: é só chamar **`/agent-spec-guide`** no seu agente e perguntar, por exemplo: "minha feature precisa mesmo de SDD ou miniSpec resolve?" ou "como funciona o loop de correção dos gates no run?". Ela orienta sem alterar nenhum arquivo.
+
 
 ---
 
@@ -128,8 +134,10 @@ agent-spec-sdd-run-tasks (executor + Gate 1 QA + Gate 2 Tech Review)
 ## Artefatos gerados
 
 ```
+docs/prds/features/<feature>/v1/
+└── prd.md                      # PRD: US, CA, KPIs, personas
+
 docs/specs/features/<feature>/v1/
-├── prd.md                      # PRD: US, CA, KPIs, personas
 ├── tech-alignment.md           # decisões técnicas curtas (opcional)
 ├── tech_spec.md                # Tech Spec com Estratégia de Testes
 ├── task_plan.md                # plano com fases, dependências, rastreabilidade
@@ -137,11 +145,24 @@ docs/specs/features/<feature>/v1/
 │   ├── T1.md
 │   ├── T2.md
 │   └── ... TN.md
-├── .qa_context.md              # extraído proativamente (Passo 0)
-└── sdd_state.yaml              # estado do pipeline
+└── _run/
+    ├── qa_context.md           # contexto de QA extraído proativamente
+    ├── sdd_state.yaml          # estado do pipeline
+    └── run-report.md           # relatório da execução e débitos anotados
 ```
 
-Paths resolvidos via [framework-paths.md](../configuration/framework-paths.md). Veja [Path Templates](../configuration/path-templates.md).
+Paths resolvidos pelas rules `agent-spec-sdd-workflow-rules.md` e `agent-spec-workflow-rules.md`. Veja [Path Templates](../configuration/path-templates.md).
+
+| Artefato | Quem gera | O que contém | Quem consome |
+| --- | --- | --- | --- |
+| `prd.md` em `docs/prds/` | `/agent-spec-sdd-generate-prd` | O quê e por quê: histórias de usuário, critérios de aceite, KPIs e personas | Tech Spec, tasks e os gates |
+| `tech-alignment.md` (opcional) | `/agent-spec-generate-tech-alignment` | Soluções técnicas propostas e alternativas | Tech Spec |
+| `tech_spec.md` | `/agent-spec-sdd-generate-tech-spec` | O como: desenho técnico, contratos e Estratégia de Testes | Task Plan, executor e os gates |
+| `task_plan.md` + `tasks/T{n}.md` | `/agent-spec-sdd-generate-task-plan` | Fases, dependências, rastreabilidade e tasks atômicas | `/agent-spec-sdd-run-tasks` e os gates |
+| ADRs em `docs/adr/` (quando há decisão nova) | `/agent-spec-adr-create` | Decisão arquitetural registrada e suas consequências | Gate 2 e features futuras |
+| `_run/qa_context.md` | `/agent-spec-sdd-generate-task-plan` | Contexto enxuto de QA extraído da Tech Spec | Gate 1 e Gate 2 |
+| `_run/sdd_state.yaml` | Skills do pipeline | Estado e aprovações de cada etapa | Skills seguintes do pipeline |
+| `_run/run-report.md` | `/agent-spec-sdd-run-tasks` | Relatório humano da execução e débitos baixos anotados | Você e a `/agent-spec-debt-resolution` |
 
 ---
 
@@ -162,9 +183,9 @@ Aprovação humana **mandatória entre cada etapa**. Claude não avança para te
 
 ### Pós-execução: cleanup de débitos (opcional)
 
-Após o passo 6, `qa-observations.md` da v{N} pode conter débitos `MEDIO`/`BAIXO` em categorias `code_review_only` que passaram pelos gates pela política débito-controlado. A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) consome esses débitos:
+Após o passo 6, `_run/run-report.md` da v{N} pode conter débitos baixos anotados pela política débito-controlado vigente (críticos, altos e médios bloqueiam; médios só aparecem anotados em features rodadas sob a política antiga). A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) consome esses débitos:
 
-* Lê `qa-observations.md` da v{N}.
+* Lê `_run/run-report.md` da v{N}.
 * Pergunta o especialista da stack (Go/Flutter/JS/etc.) via descoberta interativa.
 * Especialista classifica cada débito como `recomendado_corrigir` ou `perfumaria`.
 * Usuário escolhe interativamente quais incluir.
@@ -194,7 +215,7 @@ Idêntico aos demais frameworks:
 * **Gate 1**: [agent-spec-qa-validator](../agents/qa-validator.md).
 * **Gate 2**: [agent-spec-staff-architecture-review](../agents/staff-architecture-review-agent.md).
 * Loop de correção até 3 tentativas com auto-escalação sonnet→opus.
-* Política débito-controlado (críticos/altos rejeitam; médios/baixos viram débito anotado em `qa-observations.md`, recolhido por `/agent-spec-debt-resolution`).
+* Política débito-controlado vigente: críticos, altos e médios rejeitam e voltam para correção; só os baixos viram débito anotado em `_run/run-report.md`, recolhido por `/agent-spec-debt-resolution`.
 
 Detalhes em [Gates e Loops](../concepts/gates-loops.md). Operacional em [Pipeline — agent-spec-sdd-run-tasks](../pipeline/sdd-run-tasks.md).
 
@@ -252,9 +273,9 @@ Com **todas** as otimizações aplicadas (qa_context proativo, consolidação po
 
 ---
 
-## Customização via framework-paths.md
+## Customização dos paths
 
-Edite `.claude/rules/framework-paths.md` para:
+Edite `.claude/rules/agent-spec-sdd-workflow-rules.md` para:
 
 * Mover artefatos SDD (`sdd.prd.path`, `sdd.tech_spec.path`, etc.).
 * Customizar paths de tasks / state / qa_context.
@@ -297,6 +318,17 @@ Feature `backend-figurinhas-copa/v1`:
 
 ---
 
+---
+
+## Erros comuns e como sair deles
+
+* **Usar SDD para demanda pequena:** o caminho é o mais caro do framework. Se são 1 a 3 histórias em módulo existente e sem decisão nova, desça para [miniSpec](minispec.md); se é uma task isolada, [TaskCard](taskcard.md). O `/agent-spec-pre-refinement` ajuda a decidir antes de gerar o PRD.
+* **Aprovar PRD e Tech Spec sem ler:** a aprovação humana entre etapas é o que alinha produto, design e engenharia. Erro de entendimento aprovado aqui vira retrabalho em todas as tasks.
+* **Decisão arquitetural sem ADR:** quando a Tech Spec detecta candidato a ADR, crie o registro antes de executar. É ele que o Gate 2 usa para validar conformidade nas tasks e nas features futuras.
+* **Executor ou comando de teste não configurado:** o SDD exige executor da stack registrado e comando de teste canônico detectável. Sem isso, a execução para antes dos gates; veja [Custom Executor](../customization/custom-executor.md).
+
+---
+
 ## Próximos passos
 
 * [Pipeline — agent-spec-sdd-run-tasks](../pipeline/sdd-run-tasks.md) — execução operacional.
@@ -307,4 +339,9 @@ Feature `backend-figurinhas-copa/v1`:
 * [ADR — Visão Geral](../adr/overview.md) — integração com decisões arquiteturais.
 * [Model Selection](../advanced/model-selection.md) — resolução de `model`/`risk`/`gates`.
 * [Path Templates](../configuration/path-templates.md) — todas as chaves de configuração.
-* [agent-spec-debt-resolution](../skills/shared/debt-resolution.md) — pós-execução opcional para cleanup de débitos `MEDIO`/`BAIXO`.
+* [agent-spec-debt-resolution](../skills/shared/debt-resolution.md) — pós-execução opcional para cleanup de débitos baixos anotados (e médios legados de features antigas).
+
+---
+
+> 🧭 **Ficou alguma dúvida sobre este caminho ou sobre o AgentSpec?**
+> Pergunte diretamente para a skill de guia do framework: é só chamar **`/agent-spec-guide`** no seu agente e perguntar, por exemplo: "minha feature precisa mesmo de SDD ou miniSpec resolve?" ou "como funciona o loop de correção dos gates no run?". Ela orienta sem alterar nenhum arquivo.

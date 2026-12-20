@@ -42,7 +42,7 @@ Todos os fluxogramas seguem a mesma convenção visual:
 5. **Braços pós-execução (opcionais)** — `debt-resolution`, `mine-rule-candidates` → `curate-project-rules`, `backend-contract-handoff`, `/post-mortem` e `docs-sync`.
 
 ::: info 📝 Nota
-O **pipeline de qualidade é idêntico nos três frameworks** — mesmos gates, mesma política débito-controlado (críticos/altos bloqueiam; médios/baixos viram débito anotado), mesmo algoritmo `requires_qa_revalidation` e mesmo limite de 3 tentativas. O que muda é a camada de especificação (quanta cerimônia antes das tasks) e o modo de execução (lotes paralelos no SDD/miniSpec vs. 1 card por vez no TaskCard).
+O **pipeline de qualidade é idêntico nos três frameworks** — mesmos gates, mesma política débito-controlado vigente (críticos, altos e médios bloqueiam; só os baixos viram débito anotado), mesmo algoritmo `requires_qa_revalidation` e mesmo limite de 3 tentativas. O que muda é a camada de especificação (quanta cerimônia antes das tasks) e o modo de execução (lotes paralelos no SDD/miniSpec vs. 1 card por vez no TaskCard).
 :::
 
 ## 📚 Aprofundamento na Referência

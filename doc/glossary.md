@@ -50,7 +50,7 @@ Termos usados ao longo da documentação.
 | **SCOPE** | Artefato miniSpec que aterra a INTENT em decisões técnicas. Componentes, paths, padrões. Veja [agent-spec-minispec-generate-scope](skills/minispec/minispec-generate-scope.md). |
 | **SDD** | Software Design Document. Caminho mais formal. PRD + Tech Spec + ADRs + task_plan. Veja [SDD](frameworks/sdd.md). |
 | **security_flags** | Campo do JSON do Gate 1 com flags detectadas (`hardcoded_secret`, `sql_injection_potential`). Escala Gate 2 para Opus. |
-| **Skill** | Especialista em uma etapa do pipeline. Vive em `.claude/skills/<nome>/SKILL.md`. 28 skills no framework. Veja [Skills — Visão Geral](skills/overview.md). |
+| **Skill** | Especialista em uma etapa do pipeline. Vive em `.claude/skills/<nome>/SKILL.md`. 36 skills no framework. Veja [Skills — Visão Geral](skills/overview.md). |
 | **`source` (state)** | Campo no `<framework>_state.yaml` que rastreia aderência ao Strategy Selector: `recommended` / `overridden` / `no_discovery`. |
 | **Strategy Selector** | Rubric que recomenda o framework certo via 8 sinais (S1-S8). Aplicada no fim do discovery. Veja [Strategy Selector](discovery/strategy-selector.md). |
 | **Task** | Unidade atômica de implementação. 1 task = 1-N arquivos que implementam X CAs. |

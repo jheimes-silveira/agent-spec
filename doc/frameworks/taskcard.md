@@ -9,7 +9,13 @@ sidebar_position: 3
 
 Caminho leve para tasks pontuais. **Uma TaskCard = uma entrega atômica** com escopo fechado, guardrails e critérios de aceite objetivos. Gera 1 arquivo `.md` e roda gates QA + Tech Review.
 
+![Fluxograma animado do TaskCard: pedido pontual gera a TaskCard com a seção de testes delegada ao QA Test Generator, o executor implementa e os gates QA Validator e Staff Review validam até o código confiável](../img/fluxograma-taskcard.gif)
+
 > 🗺️ **[Fluxograma completo do TaskCard](fluxogramas/taskcard.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
+
+> 🧭 **Ficou alguma dúvida sobre este caminho ou sobre o AgentSpec?**
+> Pergunte diretamente para a skill de guia do framework: é só chamar **`/agent-spec-guide`** no seu agente e perguntar, por exemplo: "quando devo usar TaskCard em vez de miniSpec?" ou "o que acontece se um quality gate reprovar minha task?". Ela orienta sem alterar nenhum arquivo.
+
 
 ---
 
@@ -85,7 +91,13 @@ docs/specs/features/<feature>/<version>/
     └── task-{nn}-{slug}.md          # ex.: task-01-validar-cpf.md
 ```
 
-Path resolvido via `taskcard.tasks.dir` + `taskcard.tasks.pattern` no [framework-paths.md](../configuration/framework-paths.md).
+Path resolvido via `taskcard.tasks.dir` + `taskcard.tasks.pattern` na rule `agent-spec-taskcard-workflow-rules.md`. Veja [Path Templates](../configuration/path-templates.md).
+
+| Artefato | Quem gera | O que contém | Quem consome |
+| --- | --- | --- | --- |
+| `tasks/task-{nn}-{slug}.md` | `/agent-spec-taskcard-generate` (seção 10 delegada ao `agent-spec-qa-test-generator`) | As 11 seções da task: objetivo, aceite técnico, escopo, guardrails, arquivos, dependências e testes | `/agent-spec-taskcard-run`, o executor e os dois gates |
+| `task_plan.md` (quando decompõe em várias TaskCards) | `/agent-spec-taskcard-generate` | Índice das TaskCards geradas para a mesma entrega | Você e o orquestrador de execução |
+| `_run/run-report.md` | `/agent-spec-taskcard-run` | Relatório humano da execução, com os débitos baixos anotados na seção 2 | Você e a `/agent-spec-debt-resolution` |
 
 ---
 
@@ -183,7 +195,7 @@ Toda TaskCard executada via [agent-spec-taskcard-run](../skills/taskcard/taskcar
 | **Gate 1** | [agent-spec-qa-validator](../agents/qa-validator.md) | Após executor concluir |
 | **Gate 2** | [agent-spec-staff-architecture-review](../agents/staff-architecture-review-agent.md) | Após Gate 1 aprovar |
 
-Loop de correção até **3 tentativas TOTAIS** com auto-escalação sonnet→opus. Detalhes em [Gates e Loops](../concepts/gates-loops.md).
+Loop de correção até **3 tentativas TOTAIS** com auto-escalação sonnet→opus. Pela política débito-controlado vigente, achados **críticos, altos e médios bloqueiam** e voltam para correção; só os **baixos** viram débito anotado em `_run/run-report.md`, recolhido depois com `/agent-spec-debt-resolution`. Detalhes em [Gates e Loops](../concepts/gates-loops.md).
 
 ---
 
@@ -211,9 +223,9 @@ Wall-clock: **30-45min** para CRUD de 4-6 campos × 4-6 endpoints. Vs ~2h no flu
 
 ---
 
-## Customização via framework-paths.md
+## Customização dos paths
 
-Editando `.claude/rules/framework-paths.md`, você pode:
+Editando `.claude/rules/agent-spec-taskcard-workflow-rules.md`, você pode:
 
 * Mover `tasks/` para outra pasta (`taskcard.tasks.dir`).
 * Mudar pattern do nome (`taskcard.tasks.pattern`).
@@ -242,6 +254,17 @@ Veja [Path Templates](../configuration/path-templates.md).
 ✅ TaskCard concluída.
 ```
 
+Nesse exemplo, a demanda é fechada e reaproveita o padrão de validação que já existe no cadastro: a TaskCard registra o aceite técnico (CPF inválido retorna erro de validação, CPF válido segue o fluxo atual), os arquivos envolvidos e os casos de teste da seção 10. O executor implementa só esse recorte, o Gate 1 executa os testes e valida o aceite, e o Gate 2 confere se a mudança segue o padrão do projeto. Se um gate apontar problema crítico, alto ou médio, a task volta ao executor no loop de correção; se apontar só algo baixo, como um nome pouco claro, isso fica anotado como débito e a entrega conclui.
+
+---
+
+## Erros comuns e como sair deles
+
+* **Usar TaskCard para feature com várias histórias:** a card vira um documento gigante e perde o foco. Se há 1 a 3 histórias de usuário distintas, suba para [miniSpec](minispec.md); se há decisão arquitetural nova, vá de [SDD](sdd.md). Na dúvida, rode `/agent-spec-pre-refinement` antes.
+* **Pedido vago demais:** "melhorar o cadastro" não fecha escopo nem aceite. Descreva a mudança concreta e o comportamento esperado; a skill pergunta o que faltar, mas quanto mais fechado o pedido, melhor a TaskCard.
+* **Pular os gates sem motivo:** `gates: [qa]` e o modo CRUD Fast-Path existem para padrão repetido sem decisão nova. Fora disso, mantenha os dois gates, é eles que seguram regressão e desvio de padrão.
+* **Executor não registrado:** o framework não inclui executor pronto. Registre o agente da sua stack em `.claude/agents/` seguindo [Custom Executor](../customization/custom-executor.md) antes de executar.
+
 ---
 
 ## Próximos passos
@@ -251,3 +274,8 @@ Veja [Path Templates](../configuration/path-templates.md).
 * [Pipeline — agent-spec-taskcard-run](../pipeline/taskcard-run.md) — operacional.
 * [miniSpec](minispec.md) — para escopo um pouco maior.
 * [Strategy Selector](../discovery/strategy-selector.md) — checklist de decisão.
+
+---
+
+> 🧭 **Ficou alguma dúvida sobre este caminho ou sobre o AgentSpec?**
+> Pergunte diretamente para a skill de guia do framework: é só chamar **`/agent-spec-guide`** no seu agente e perguntar, por exemplo: "quando devo usar TaskCard em vez de miniSpec?" ou "o que acontece se um quality gate reprovar minha task?". Ela orienta sem alterar nenhum arquivo.
