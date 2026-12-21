@@ -816,12 +816,32 @@ FLOW_GIFS = {}
 FLOW_GIFS["fluxograma-visao-geral.gif"] = {
     "kicker": "* SPEC-DRIVEN DEVELOPMENT COM IA",
     "title": ("AgentSpec", "em", "fluxo"),
-    "subtitle": ("Discovery opcional, especificação aprovada e ",
-                 "gates por task", "."),
-    "h": 1700,
+    "subtitle": ("Da conversa direta ao caminho certo, ",
+                 "com gates por task", "."),
+    "h": 2120,
     "panels": [
-        {"name": "Discovery", "full": "pré-refinamento, só se a ideia está vaga",
-         "note": "ideia cristalina entra direto", "color": INK, "h": 292,
+        # Entrada: a conversa direta é o ponto de partida e também um
+        # desfecho legítimo; só vira refinamento se crescer/vaga/indeciso.
+        {"name": "Comece conversando", "full": "direto com a IA",
+         "note": "sem comando, sem artefato", "color": INK, "h": 272,
+         "items": [
+             nd("answer", "Conversa\ndireta", 180, 88,
+                ["aprender, explorar, debug", "decisão curta"],
+                sid="ov-conv"),
+             step(1, "Resolveu na conversa",
+                  ["sem artefato, sem gates",
+                   "a qualidade é sua"], 400, 18, 596,
+                  seal="fim legítimo"),
+             step(2, "Cresceu, vaga ou indeciso",
+                  ["vai gerar código commitado ou rastreio",
+                   "invoca o refinamento c/ o aprendido"],
+                  400, 140, 596, seal="transição", sid="ov-grow"),
+         ]},
+        # Refinamento: conversa guiada você + IA; mede a complexidade
+        # emergente e recomenda o caminho mais leve, sem iniciar sozinho.
+        {"name": "Refinamento guiado",
+         "full": "você + IA no discovery",
+         "color": INK, "h": 400,
          "items": [
              step(1, "Ancoragem no projeto",
                   ["lê CLAUDE.md, README e rules",
@@ -831,34 +851,32 @@ FLOW_GIFS["fluxograma-visao-geral.gif"] = {
                    "pausa: você valida os ramos"], 556, 18, 440,
                   seal="você valida"),
              step(3, "Tree of Thought",
-                  ["2 a 3 direções por ramo",
-                   "exemplo concreto e viabilidade"], 84, 128, 440),
-             step(4, "Convergência e recomendação",
-                  ["escolhido = escopo; resto fora",
-                   "selector recomenda, você decide"], 556, 128, 440),
-             {"t": "note", "x": 540, "y": 248,
-              "s": "critérios: amplitude · personas · novidade · decisão arquitetural nova",
+                  ["IA propõe 2 a 3 direções por ramo",
+                   "exemplo concreto, e pergunta"], 84, 128, 440),
+             step(4, "Convergência juntos",
+                  ["escolhido, podado ou adiado",
+                   "fato × hipótese × dúvida"], 556, 128, 440),
+             step(5, "Mede a complexidade, recomenda o mais leve",
+                  ["amplitude · personas · novidade · decisão transversal",
+                   "salva pre-refinement.md e mostra o comando exato"],
+                  84, 238, 912, seal="você decide"),
+             {"t": "note", "x": 540, "y": 362,
+              "s": "explica por que não o vizinho · não inicia sozinho · override respeitado",
               "anchor": "ma"},
          ]},
-        {"name": "Escolha", "full": "você escolhe 1 caminho · OU",
-         "note": "override é respeitado e registrado", "color": INK,
-         "h": 304,
+        # Escolha: barramento OU só entre os 3 caminhos de framework.
+        {"name": "Escolha", "full": "1 dos 3 caminhos · OU",
+         "note": "override registrado", "color": INK, "h": 284,
          "items": [
-             nd("search", "Conversa\ndireta", 180, 92,
-                ["explorar ou spike", "sem artefato/gates",
-                 "cresceu? discovery"], sid="ov-conv"),
-             nd("bolt", "TaskCard", 420, 92,
+             nd("bolt", "TaskCard", 235, 128,
                 ["1 task pontual", "11 seções, aceite",
                  "CRUD: Fast-Path"], sid="ov-tc"),
-             nd("layers", "miniSpec", 660, 92,
+             nd("layers", "miniSpec", 555, 128,
                 ["2 a 3 rumos", "intent, scope, tasks",
                  "sem decisão nova"], sid="ov-ms"),
-             nd("book", "SDD", 900, 92,
+             nd("book", "SDD", 875, 128,
                 ["4+ rumos/greenfield", "PRD, tech spec, tasks",
                  "decisão nova"], sid="ov-sdd"),
-             {"t": "note", "x": 540, "y": 266,
-              "s": "decisão transversal nova? ADR recomendada antes do framework",
-              "anchor": "ma"},
          ]},
         {"name": "Especificação e execução",
          "full": "aprovação onde o caminho pede", "color": MAGENTA,
@@ -886,24 +904,45 @@ FLOW_GIFS["fluxograma-visao-geral.gif"] = {
               "anchor": "ma"},
          ]},
     ],
+    # Geometria absoluta (painéis: 310-582, 658-1058, 1134-1418,
+    # 1494-1862). Pacote em fases: conversa resolve ou transiciona,
+    # refinamento recomenda, barramento OU uma ramificação por vez,
+    # gates aprovando no fim do ciclo.
     "links": [
-        L([("ov-conv", 0, -70), ("ov-conv", 0, -42)], INK, window=(0, 15)),
-        L([("ov-tc", 0, -70), ("ov-tc", 0, -42)], INK, window=(15, 15)),
-        L([("ov-ms", 0, -70), ("ov-ms", 0, -42)], INK, window=(30, 15)),
-        L([("ov-sdd", 0, -70), ("ov-sdd", 0, -42)], INK, window=(45, 15)),
+        # conversa -> resolveu aqui (desfecho sem gates)
+        L([(180, 358), (180, 343), (392, 343)], INK, window=(0, 8)),
+        # conversa -> cresceu/vaga/indeciso (transição)
+        L([(216, 420), (310, 420), (310, 465), (392, 465)], INK,
+          window=(8, 10)),
+        # transição -> refinamento guiado
+        L([(845, 586), (845, 650)], INK, window=(18, 8)),
+        # refinamento -> escolha (recomendação, usuário decide)
+        L([(555, 1062), (555, 1126)], INK, window=(26, 8)),
+        # barramento OU para os 3 caminhos, uma ramificação por vez
+        L([(555, 1138), (555, 1174), (235, 1174), (235, 1222)], INK,
+          window=(34, 6)),
+        L([(555, 1138), (555, 1174), (555, 1222)], INK, window=(40, 6)),
+        L([(555, 1138), (555, 1174), (875, 1174), (875, 1222)], INK,
+          window=(46, 6)),
         L([("ov-g1", 36, 0), ("ov-g2", -42, 0)], MAGENTA_SOFT,
-          window=(20, 12)),
+          window=(52, 5)),
         L([("ov-g2", 36, 0), ("ov-done", -42, 0)], MAGENTA_SOFT,
-          window=(32, 12)),
+          window=(57, 5)),
+    ],
+    "junctions": [(555, 1174, INK)],
+    "pills": [
+        (845, 618, "/agent-spec-pre-refinement", INK),
+        (555, 1174, "você escolhe 1 · OU", INK),
     ],
     "cards": [
-        ("Suba de caminho quando", MAGENTA, MAGENTA,
-         ["mais rumos, personas ou risco",
-          "decisão arquitetural nova: SDD"]),
-        ("Desça de caminho quando", INK, YELLOW,
-         ["escopo pontual e fechado: TaskCard",
-          "só explorar: conversa direta"]),
+        ("Sem refinamento quando", INK, YELLOW,
+         ["ideia cristalina: direto no caminho",
+          "spike óbvio: fica na conversa"]),
+        ("Decisão transversal nova?", MAGENTA, MAGENTA,
+         ["ADR recomendada antes",
+          "recomendação sugere, não bloqueia"]),
     ],
+    "card_h": 150,
     "footer": "Dúvidas sobre o framework? Pergunte ao /agent-spec-guide",
 }
 
@@ -1448,47 +1487,67 @@ FLOW_GIFS["fluxograma-sdd-detalhe-2-execucao.gif"] = _detail2(
 
 
 
-# Imagens da tabela do README: morfologia idêntica entre os 3 cartões
-# (mesma faixa de título, selo do caminho em posição fixa, mesmas 3 fases
-# com mesmos ícones e cores), texto grande para a coluna da tabela.
-CARD_PHASES = [
-    ("doc", "1 · Especificar", INK),
-    ("chip", "2 · Executar por task", INK),
-    ("shield", "3 · Validar nos 2 gates", MAGENTA),
-]
+# Imagens da tabela do README: mesmo canvas e morfologia nos 3 cartões,
+# mas SEM o esqueleto repetido (especificar/executar/validar iguais).
+# Cada cartão mostra só o que diferencia o caminho; o comum aos três
+# (gates, loop, git add) fica na visão geral, com uma linha de ligação.
 CARDS = {
     "caminho-taskcard.png": {
         "kicker": "* CAMINHO LEVE", "name": "TaskCard", "badge": "bolt",
         "scope": "1 task pontual",
-        "descs": ["1 TaskCard, 11 seções, Seção 10 do QA",
-                  "executor com a task e ADRs",
-                  "QA executa a suíte + Staff Review"],
+        "blocks": [
+            ("bolt", "Salva direto, sem aprovação", INK,
+             ["11 seções, aceite objetivo",
+              "Seção 10 de testes delegada ao QA"]),
+            ("chip", "1 card por vez", INK,
+             ["sem paralelismo, nunca",
+              "próxima card = nova invocação"]),
+            ("shield", "CRUD Fast-Path", MAGENTA,
+             ["template enxuto, 1 card do CRUD",
+              "nesse modo, gates só QA"]),
+        ],
         "artifacts": ["task-01-slug.md · 11 seções",
-                      "Seção 10 de testes delegada ao QA"],
-        "when": ["Quando usar: bug, ajuste ou CRUD",
-                 "repetido, escopo pontual."],
+                      "task_plan.md só se 2+ cards"],
+        "when": ["Suba quando: várias histórias",
+                 "(miniSpec) ou decisão nova (SDD)."],
     },
     "caminho-minispec.png": {
         "kicker": "* CAMINHO INTERMEDIÁRIO", "name": "miniSpec",
-        "badge": "layers", "scope": "1 a 3 histórias de usuário",
-        "descs": ["Intent, Scope e Tasks aprovados",
-                  "uma task atômica por vez, por fases",
-                  "QA executa a suíte + Staff Review"],
+        "badge": "layers", "scope": "2 a 3 rumos, módulo existente",
+        "blocks": [
+            ("layers", "Aprova etapa a etapa", INK,
+             ["intent, scope e tasks aprovados",
+              "tech alignment opcional, manual"]),
+            ("chip", "Fases sem barreira", INK,
+             ["lote paralelo seguro, máx. 4",
+              "Tech Review após o QA da task"]),
+            ("book", "Sem decisão nova", MAGENTA,
+             ["candidato a ADR é sinalizado",
+              "nunca criado neste caminho"]),
+        ],
         "artifacts": ["intent.md · scope.md",
                       "task_plan.md · tasks/Tn.md"],
-        "when": ["Quando usar: feature média em",
-                 "módulo existente, sem ADR nova."],
+        "when": ["Suba quando: 4+ rumos, multi-",
+                 "persona, greenfield ou ADR nova."],
     },
     "caminho-sdd.png": {
         "kicker": "* CAMINHO COMPLETO", "name": "SDD", "badge": "book",
-        "scope": "feature complexa",
-        "descs": ["PRD, Tech Spec e Task Plan aprovados",
-                  "fases e tasks rastreáveis até o teste",
-                  "QA executa a suíte + Staff Review"],
-        "artifacts": ["prd.md · tech_spec.md · task_plan.md",
-                      "tasks/Tn.md · ADR se decisão nova"],
-        "when": ["Quando usar: 4+ histórias ou",
-                 "greenfield, com decisão nova."],
+        "scope": "4+ rumos ou greenfield",
+        "blocks": [
+            ("book", "Produto + arquitetura", INK,
+             ["PRD e Tech Spec aprovados",
+              "estratégia de testes delegada"]),
+            ("shield", "Barreira de gates", INK,
+             ["todos os QAs do lote primeiro",
+              "depois os Tech Reviews"]),
+            ("scale", "ADR se decisão nova", MAGENTA,
+             ["candidatos na Tech Spec",
+              "criação manual, você invoca"]),
+        ],
+        "artifacts": ["prd.md · tech_spec.md",
+                      "task_plan.md · tasks/Tn.md"],
+        "when": ["Desça quando: 2 a 3 rumos",
+                 "(miniSpec) ou task pontual."],
     },
 }
 
@@ -1522,19 +1581,18 @@ def render_card(spec, filename):
         for gy in range(422, 900, 44):
             d.ellipse(box(gx - 2, gy - 2, gx + 2, gy + 2), fill=DOTS)
     ys = [482, 652, 822]
-    for i, ((kind, title, color), desc) in enumerate(zip(CARD_PHASES,
-                                                         spec["descs"])):
+    for i, (kind, title, color, lines) in enumerate(spec["blocks"]):
         cy = ys[i]
-        if i < 2:
-            link_color = INK if i == 0 else MAGENTA_SOFT
-            dashed(d, [(190, cy + 52), (190, ys[i + 1] - 62)], link_color, 0)
-            arrowheads(d, [conn([(190, cy + 52), (190, ys[i + 1] - 52)],
-                                link_color)])
         d.ellipse(box(190 - 48, cy - 48, 190 + 48, cy + 48), fill=WHITE,
                   outline=color, width=4 * S)
         icon(d, kind, 190, cy, color)
-        text(d, (286, cy - 44), title, F("sans_b", 46))
-        text(d, (286, cy + 16), desc, F("sans", 33), fill=GRAY)
+        _fit(d, title, F("sans_b", 44), W - 76 - 286, "card block title")
+        text(d, (286, cy - 52), title, F("sans_b", 44))
+        ly = cy + 6
+        for ln in lines:
+            _fit(d, ln, F("sans", 32), W - 76 - 286, "card block line")
+            text(d, (286, ly), ln, F("sans", 32), fill=GRAY)
+            ly += 42
 
     d.rounded_rectangle(box(76, 948, W - 76, 1236), radius=20 * S, fill=WHITE,
                         outline=BORDER, width=2 * S)
@@ -1544,7 +1602,7 @@ def render_card(spec, filename):
     text(d, (116, 1072), spec["artifacts"][1], F("sans_b", 36))
     text(d, (116, 1128), spec["when"][0], F("sans", 34))
     text(d, (116, 1172), spec["when"][1], F("sans", 34))
-    text(d, (W / 2, 1262), "Dúvidas? Pergunte ao /agent-spec-guide",
+    text(d, (W / 2, 1262), "Gates e loop comuns aos três: ver a visão geral",
          F("serif_i", 28), fill=GRAY, anchor="ma")
     path = os.path.join(OUT, filename)
     img.resize((W, H), Image.LANCZOS).save(path, optimize=True)
