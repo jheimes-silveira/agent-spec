@@ -9,7 +9,7 @@ sidebar_position: 5
 
 Caminho mais formal. **PRD + (Tech Alignment opcional) + Tech Spec + Task Plan + Tasks**. Para features grandes, multi-persona, greenfield ou que envolvem decisões arquiteturais novas (ADRs).
 
-![Fluxograma animado do SDD: PRD, Tech Spec e Task Plan geram prd.md, tech_spec.md e as tasks, e cada task é executada pelo executor da stack e validada pelos gates QA Validator e Staff Review, com ADR quando há decisão arquitetural](../img/fluxograma-sdd.gif)
+![Fluxograma animado do SDD: PRD aprovado, tech alignment opcional, Tech Spec aprovada com candidatos a ADR detectados e Task Plan aprovado geram prd.md, tech_spec.md, task_plan.md e tasks/, com ADR criada quando há decisão nova; por task, o executor implementa, o Gate 1 QA Validator aprova para o Gate 2 Staff Review rodar conferindo conformidade com ADRs, reprovação volta em loop até 3 tentativas, só achados baixos viram débito anotado e a aprovação conclui em código confiável](../img/fluxograma-sdd.gif)
 
 > 🗺️ **[Fluxograma completo do SDD](fluxogramas/sdd.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
 
@@ -178,6 +178,8 @@ Paths resolvidos pelas rules `agent-spec-sdd-workflow-rules.md` e `agent-spec-wo
 7. /agent-spec-debt-resolution <feature_path> [agent]   → OPCIONAL — gera v{N+1}-debits/ com cleanup
 8. /agent-spec-minispec-run-tasks v{N+1}-debits/...     → executa cleanup
 ```
+
+![Fluxograma animado detalhado do pipeline SDD: PRD aprovado, tech alignment opcional, Tech Spec aprovada na variante da stack com Estratégia de Testes delegada e candidatos a ADR detectados, ADR criada quando há decisão nova, e Task Plan aprovado com fases, dependências e rastreabilidade da história até a task; execução por fases com lote paralelo só quando seguro, gates sequenciais por task com conformidade ADR no Gate 2, loop até 3 tentativas e depois bloqueio com escalada, débito baixo anotado e cleanup opcional via pipeline miniSpec](../img/fluxograma-sdd-detalhe.gif)
 
 Aprovação humana **mandatória entre cada etapa**. Claude não avança para tech_spec antes que você aprove o PRD.
 

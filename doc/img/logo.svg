@@ -1,63 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="brain-grad" x1="8" y1="12" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="50%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#a855f7"/>
-    </linearGradient>
-    <linearGradient id="circuit-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2dd4bf"/>
-      <stop offset="100%" stop-color="#a855f7"/>
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Logo do AgentSpec">
+  <!-- Identidade editorial em papel: fundo off-white, marca-texto amarelo,
+       tinta preta e magenta só como acento. Legível em tema claro e escuro. -->
+  <rect x="3" y="3" width="114" height="114" rx="18" fill="#F4F1EA" stroke="#D8D0C4" stroke-width="2"/>
 
-  <path d="M28 14 C 18 14, 10 22, 10 32 C 10 42, 18 50, 28 50 L 30 50 L 30 14 Z"
-        fill="url(#brain-grad)" opacity="0.92"/>
+  <!-- Cérebro: metade marca-texto, metade papel -->
+  <path d="M57 24 C41 24 29 37 29 54 C29 71 41 84 57 84 Z"
+        fill="#FFE600" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M63 24 C79 24 91 37 91 54 C91 71 79 84 63 84 Z"
+        fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="60" y1="24" x2="60" y2="84" stroke="#1A1A1A" stroke-width="3"/>
 
-  <path d="M34 14 C 44 14, 52 22, 52 32 C 52 42, 44 50, 34 50 L 32 50 L 32 14 Z"
-        fill="url(#brain-grad)" opacity="0.78"/>
-
-  <path d="M31 14 L31 50" stroke="#0b1020" stroke-width="1" opacity="0.45"/>
-
-  <g stroke="#0b1020" stroke-width="0.7" opacity="0.6" fill="#0b1020">
-    <line x1="16" y1="24" x2="22" y2="20"/>
-    <line x1="22" y1="20" x2="26" y2="28"/>
-    <line x1="26" y1="28" x2="20" y2="34"/>
-    <line x1="20" y1="34" x2="24" y2="42"/>
-    <line x1="24" y1="42" x2="18" y2="38"/>
-    <circle cx="16" cy="24" r="1.4"/>
-    <circle cx="22" cy="20" r="1.4"/>
-    <circle cx="26" cy="28" r="1.4"/>
-    <circle cx="20" cy="34" r="1.4"/>
-    <circle cx="24" cy="42" r="1.4"/>
-    <circle cx="18" cy="38" r="1.4"/>
+  <!-- Circuito interno em tinta, um nó de acento magenta -->
+  <g stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="41,39 51,47 40,59 50,70" fill="none"/>
+    <polyline points="70,37 80,47 70,59 79,70" fill="none"/>
   </g>
-
-  <g stroke="#0b1020" stroke-width="0.7" opacity="0.6" fill="#0b1020">
-    <line x1="38" y1="20" x2="44" y2="26"/>
-    <line x1="44" y1="26" x2="40" y2="32"/>
-    <line x1="40" y1="32" x2="46" y2="38"/>
-    <line x1="46" y1="38" x2="38" y2="42"/>
-    <circle cx="38" cy="20" r="1.4"/>
-    <circle cx="44" cy="26" r="1.4"/>
-    <circle cx="40" cy="32" r="1.4"/>
-    <circle cx="46" cy="38" r="1.4"/>
-    <circle cx="38" cy="42" r="1.4"/>
+  <g fill="#1A1A1A">
+    <circle cx="41" cy="39" r="3.6"/>
+    <circle cx="51" cy="47" r="3.6"/>
+    <circle cx="40" cy="59" r="3.6"/>
+    <circle cx="50" cy="70" r="3.6"/>
+    <circle cx="70" cy="37" r="3.6"/>
+    <circle cx="80" cy="47" r="3.6"/>
+    <circle cx="79" cy="70" r="3.6"/>
   </g>
+  <circle cx="70" cy="59" r="4" fill="#D6006D"/>
 
-  <g stroke="url(#circuit-grad)" stroke-width="1.2" fill="none" stroke-linecap="round">
-    <path d="M52 22 L57 18 L60 18"/>
-    <path d="M52 30 L58 30"/>
-    <path d="M14 50 L14 56 L20 56"/>
-    <path d="M30 50 L30 58"/>
+  <!-- Terminais de circuito em magenta -->
+  <g stroke="#D6006D" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M91 42 L102 33 L108 33"/>
+    <path d="M91 60 L105 60"/>
+    <path d="M42 84 L42 98 L54 98"/>
+    <path d="M68 84 L68 100"/>
   </g>
-  <g fill="url(#circuit-grad)">
-    <circle cx="60" cy="18" r="1.6"/>
-    <circle cx="58" cy="30" r="1.6"/>
-    <circle cx="20" cy="56" r="1.6"/>
-    <circle cx="30" cy="58" r="1.6"/>
+  <g fill="#D6006D">
+    <circle cx="108" cy="33" r="3.6"/>
+    <circle cx="105" cy="60" r="3.6"/>
+    <circle cx="54" cy="98" r="3.6"/>
+    <circle cx="68" cy="100" r="3.6"/>
   </g>
-
-  <circle cx="42" cy="36" r="0.9" fill="#e0f2fe"/>
-  <circle cx="20" cy="22" r="0.7" fill="#e0f2fe"/>
 </svg>

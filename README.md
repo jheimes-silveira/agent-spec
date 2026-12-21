@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="doc/img/logo.svg" alt="Logo do AgentSpec" width="120" />
+  <img src="doc/img/logo.svg" alt="Logo do AgentSpec: cérebro metade marca-texto amarelo e metade papel branco sobre fundo off-white, com circuito em tinta preta e terminais magenta" width="120" />
 </p>
 
 <h1 align="center">AgentSpec Framework</h1>
@@ -13,15 +13,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jheimes-silveira/agent-spec"><img src="https://img.shields.io/badge/GitHub-jheimes--silveira%2Fagent--spec-181717?logo=github" alt="Repositório no GitHub" /></a>
-  <a href="doc/concepts/spec-driven.md"><img src="https://img.shields.io/badge/Metodologia-Spec--Driven%20Development-6366f1" alt="Spec-Driven Development" /></a>
-  <a href="doc/concepts/gates-loops.md"><img src="https://img.shields.io/badge/Quality%20Gates-QA%20%2B%20Staff%20Review-10b981" alt="Quality Gates" /></a>
-  <a href="https://docs.claude.com/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Compatível-d97706" alt="Claude Code" /></a>
-  <a href="doc/prefacio.md"><img src="https://img.shields.io/badge/Docs-Oficial-0284c7" alt="Documentação oficial" /></a>
+  <a href="https://github.com/jheimes-silveira/agent-spec"><img src="https://img.shields.io/badge/GitHub-jheimes--silveira%2Fagent--spec-1A1A1A?logo=github&labelColor=1A1A1A" alt="Repositório no GitHub" /></a>
+  <a href="doc/concepts/spec-driven.md"><img src="https://img.shields.io/badge/Metodologia-Spec--Driven%20Development-D6006D?labelColor=1A1A1A" alt="Spec-Driven Development" /></a>
+  <a href="doc/concepts/gates-loops.md"><img src="https://img.shields.io/badge/Quality%20Gates-QA%20%2B%20Staff%20Review-1A1A1A?labelColor=D6006D" alt="Quality Gates" /></a>
+  <a href="https://docs.claude.com/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Compatível-D6006D?labelColor=1A1A1A" alt="Claude Code" /></a>
+  <a href="doc/prefacio.md"><img src="https://img.shields.io/badge/Docs-Oficial-1A1A1A?labelColor=D6006D" alt="Documentação oficial" /></a>
 </p>
 
 <p align="center">
-  <img src="doc/img/fluxograma-visao-geral.gif" alt="Fluxograma animado do AgentSpec: a demanda passa pelo pré-refinamento, o Strategy Selector recomenda TaskCard, miniSpec ou SDD, o executor da stack implementa e os gates QA Validator e Staff Review validam até o código confiável" width="720" />
+  <img src="doc/img/fluxograma-visao-geral.gif" alt="Fluxograma animado do AgentSpec: se a ideia está vaga, o pré-refinamento opcional recomenda um caminho pelo Strategy Selector e você escolhe 1 entre TaskCard, miniSpec ou SDD, ou conversa direta sem artefato nem gates para só explorar; por task, o executor implementa, o Gate 1 QA Validator aprova para o Gate 2 Staff Review rodar, reprovação de qualquer gate volta em loop ao executor até 3 tentativas, só achados baixos viram débito anotado sem bloquear, e a aprovação dos dois gates conclui em código confiável" width="720" />
 </p>
 
 ## O que é, em 30 segundos
@@ -46,10 +46,10 @@ O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvi
 
 | TaskCard | miniSpec | SDD |
 | :---: | :---: | :---: |
-| [![TaskCard: 1 task pontual, gerar a TaskCard, executor implementa e passa pelos gates QA e Staff Review](doc/img/caminho-taskcard.png)](doc/frameworks/taskcard.md) | [![miniSpec: 1 a 3 histórias de usuário, Intent e Scope, tasks atômicas e executor com os dois gates](doc/img/caminho-minispec.png)](doc/frameworks/minispec.md) | [![SDD: feature complexa, PRD e Tech Spec, Task Plan em fases e executor com os dois gates e ADRs](doc/img/caminho-sdd.png)](doc/frameworks/sdd.md) |
+| [![TaskCard: 1 task pontual em 3 fases, especificar a TaskCard de 11 seções com a Seção 10 do QA, executar por task e validar nos 2 gates, artefato task-01-slug.md, para bug, ajuste ou CRUD repetido em 1 a 3 arquivos](doc/img/caminho-taskcard.png)](doc/frameworks/taskcard.md) | [![miniSpec: 1 a 3 histórias de usuário em 3 fases, especificar Intent, Scope e Tasks aprovados, executar por task em fases e validar nos 2 gates, artefatos intent.md, scope.md, task_plan.md e tasks/, para feature média em módulo existente sem ADR nova](doc/img/caminho-minispec.png)](doc/frameworks/minispec.md) | [![SDD: feature complexa em 3 fases, especificar PRD, Tech Spec e Task Plan aprovados, executar por task em fases rastreáveis e validar nos 2 gates, artefatos prd.md, tech_spec.md, task_plan.md, tasks/ e ADRs quando há decisão nova, para 4 ou mais histórias ou greenfield](doc/img/caminho-sdd.png)](doc/frameworks/sdd.md) |
 | **1 task pontual** | **1 a 3 histórias de usuário** | **Feature complexa** |
 | Artefato: `task-01-slug.md` | Artefatos: `intent.md`, `scope.md`, `task_plan.md`, `tasks/` | Artefatos: `prd.md`, `tech_spec.md`, `task_plan.md`, `tasks/` |
-| Bug, ajuste ou CRUD repetido, em 1 a 2 arquivos | Feature média em módulo existente, sem decisão arquitetural nova | 4+ histórias, multi-persona, greenfield ou decisão arquitetural nova |
+| Bug, ajuste ou CRUD repetido, em 1 a 3 arquivos | Feature média em módulo existente, sem decisão arquitetural nova | 4+ histórias, multi-persona, greenfield ou decisão arquitetural nova |
 | 📄 [Ver descrição completa](doc/frameworks/taskcard.md) | 📄 [Ver descrição completa](doc/frameworks/minispec.md) | 📄 [Ver descrição completa](doc/frameworks/sdd.md) |
 
 Existe ainda a [conversa direta](doc/frameworks/conversa-direta.md), sem artefato e sem gates, para spikes, exploração e dúvidas. Na dúvida sobre qual caminho usar, comece pelo `/agent-spec-pre-refinement`, que recomenda o caminho, ou pergunte ao **`/agent-spec-guide`**. O comparativo completo está em [Frameworks — Visão Geral](doc/frameworks/overview.md) e o checklist de decisão em [Strategy Selector](doc/discovery/strategy-selector.md).

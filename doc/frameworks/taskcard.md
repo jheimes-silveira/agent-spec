@@ -9,7 +9,7 @@ sidebar_position: 3
 
 Caminho leve para tasks pontuais. **Uma TaskCard = uma entrega atômica** com escopo fechado, guardrails e critérios de aceite objetivos. Gera 1 arquivo `.md` e roda gates QA + Tech Review.
 
-![Fluxograma animado do TaskCard: pedido pontual gera a TaskCard com a seção de testes delegada ao QA Test Generator, o executor implementa e os gates QA Validator e Staff Review validam até o código confiável](../img/fluxograma-taskcard.gif)
+![Fluxograma animado do TaskCard: o pedido pontual gera a TaskCard, a Seção 10 de testes contribuída pelo QA Test Generator entra na geração e os critérios de aceite ficam contidos no arquivo; por task, o executor implementa, o Gate 1 QA Validator aprova para o Gate 2 Staff Review rodar, reprovação volta em loop ao executor até 3 tentativas, só achados baixos viram débito anotado e a aprovação conclui em código confiável, com CRUD Fast-Path usando só o Gate 1](../img/fluxograma-taskcard.gif)
 
 > 🗺️ **[Fluxograma completo do TaskCard](fluxogramas/taskcard.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
 
@@ -128,6 +128,8 @@ Path resolvido via `taskcard.tasks.dir` + `taskcard.tasks.pattern` na rule `agen
 3. /agent-spec-taskcard-run <task> [agent]   → executa com gates
                                               (executor → Gate 1 → Gate 2 → git add)
 ```
+
+![Fluxograma animado detalhado do pipeline TaskCard: entrada direta ou discovery opcional que recomenda, geração com perguntas e 11 seções, Seção 10 delegada ao QA Test Generator entrando na geração, critérios de aceite contidos no arquivo e decomposição em N TaskCards com task_plan.md quando a entrega exige; execução 1 por vez com gates sequenciais por task, loop de correção até 3 tentativas no total e depois bloqueio com escalada para você, só débito baixo anotado sem bloquear, conclusão com git add sem commit, modo Standard com os 2 gates e CRUD Fast-Path com template enxuto e só Gate 1](../img/fluxograma-taskcard-detalhe.gif)
 
 Detalhes operacionais em [Pipeline — agent-spec-taskcard-run](../pipeline/taskcard-run.md).
 

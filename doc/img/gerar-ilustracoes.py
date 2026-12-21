@@ -6,7 +6,11 @@ jornal nas bordas, título serifado sobre faixas de papel recortado,
 marca-texto amarelo, magenta como acento, painéis de papel claro com nós
 circulares). Nos GIFs, a composição fica parada e só os conectores
 tracejados fluem no sentido das setas, com um ponto "pacote" viajando e
-halo pulsante nos nós de resultado.
+halo pulsante nos nós de resultado. Conectores são polilinhas explícitas
+com barramentos para ramificações alternativas (escolha de caminho,
+reprovação de gate): o pacote viaja por uma ramificação de cada vez,
+nunca pelas alternativas ao mesmo tempo. Gera 7 GIFs (visão geral,
+resumo e detalhe de cada caminho) e os 3 cartões da tabela do README.
 
 Uso:  python3 doc/img/gerar-ilustracoes.py
 Requer Pillow e fontes Noto Serif / Noto Sans (ou equivalentes nos
@@ -259,7 +263,8 @@ def build_static(spec):
                 d.ellipse(box(gx - 2, gy - 2, gx + 2, gy + 2), fill=DOTS)
         for r, row in enumerate(panel["rows"]):
             cy = y0 + ROW_DY[r]
-            text(d, (82, y0 + ROW_LABEL_DY[r]), row["label"], F("sans_b", 17),
+            text(d, (76 if row["label"] == "SAÍDA" else 82,
+                     y0 + ROW_LABEL_DY[r]), row["label"], F("sans_b", 17),
                  fill=color if p else INK)
             for c, (kind, label) in enumerate(row["nodes"]):
                 cx = COLS[c]
@@ -292,34 +297,47 @@ def build_static(spec):
             y += 34
     text(d, (W / 2, 1274), spec["footer"], F("serif_i", 26), fill=GRAY, anchor="ma")
     d.rectangle(box(W / 2 - 120, 1312, W / 2 + 120, 1318), fill=MAGENTA)
+    for x, y, s, color in spec.get("rotated", []):
+        f = F("sans_b", 17)
+        tw = int(text_w(d, s, f)) + 8
+        layer = Image.new("RGBA", (tw * S, 30 * S), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        ld.text((4 * S, 4 * S), s, font=f, fill=color + (255,))
+        layer = layer.rotate(90, expand=True)
+        img.paste(layer, (int((x - 15) * S), int((y - tw / 2) * S)), layer)
     return img, answers
 
 
-def connectors(spec):
-    """Lista de (pontos, cor) já recortados nas bordas dos nós."""
-    out = []
+def conn(pts, color, arrow=True, window=None, packet=True, style="dash"):
+    """Conector explícito por polilinha.
 
-    def link(a, b, via=None):
-        ax, ay = node_xy(*a)
-        bx, by = node_xy(*b)
-        color = INK if a[0] == 0 else MAGENTA_SOFT
-        if via == "down":
-            pts = [(ax, ay + R_NODE + 4), (ax, by), (bx - R_NODE - 10, by)] \
-                if ax != bx else [(ax, ay + R_NODE + 4), (bx, by - R_NODE - 10)]
-        elif via == "up":
-            pts = [(ax, ay - R_NODE - 4), (ax, by), (bx + R_NODE + 10, by)]
-        elif ay == by:
-            pts = [(ax + R_NODE + 4, ay), (bx - R_NODE - 10, by)]
-        else:
-            pts = [(ax, ay + R_NODE + 4), (ax, by), (bx - R_NODE - 10, by)]
-        out.append((pts, color))
-
-    for a, b, via in spec["links"]:
-        link(a, b, via)
-    return out
+    window=(início, duração) em quadros do ciclo de 60: o pacote só viaja
+    nessa janela, para ramificações alternativas não andarem ao mesmo
+    tempo. Sem window, o pacote viaja no ciclo de 30 quadros.
+    """
+    return {"pts": pts, "color": color, "arrow": arrow, "window": window,
+            "packet": packet, "style": style}
 
 
-def dashed(d, pts, color, phase, pattern=19, dash=12):
+def _xy(p, r, c, dx=0, dy=0):
+    x, y = node_xy(p, r, c)
+    return x + dx, y + dy
+
+
+def hlink(a, b, color, **kw):
+    return conn([_xy(*a, dx=R_NODE + 4), _xy(*b, dx=-R_NODE - 10)], color, **kw)
+
+
+def vlink(a, b, color, **kw):
+    """Vertical entre fileiras: desce se b está abaixo, sobe se acima."""
+    if b[1] > a[1]:
+        pts = [_xy(*a, dy=R_NODE + 4), _xy(*b, dy=-R_NODE - 10)]
+    else:
+        pts = [_xy(*a, dy=-R_NODE - 4), _xy(*b, dy=R_NODE + 10)]
+    return conn(pts, color, **kw)
+
+
+def dashed(d, pts, color, phase, pattern=19, dash=12, width=3):
     segs, total = [], 0.0
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         ln = math.hypot(x1 - x0, y1 - y0)
@@ -334,7 +352,7 @@ def dashed(d, pts, color, phase, pattern=19, dash=12):
                     t1 = (min(s + 2.0, start + ln) - start) / ln
                     d.line([pt(x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0),
                             pt(x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1)],
-                           fill=color, width=3 * S)
+                           fill=color, width=int(width * S))
                     break
         s += 2.0
     return total, segs
@@ -349,8 +367,31 @@ def point_at(segs, total, dist):
     return segs[-1][2], segs[-1][3]
 
 
+def draw_connector(d, c, phase, frame=None):
+    if c["style"] == "dot":
+        total, segs = dashed(d, c["pts"], c["color"], phase,
+                             pattern=11, dash=3, width=2.5)
+    else:
+        total, segs = dashed(d, c["pts"], c["color"], phase)
+    if frame is None or not c["packet"]:
+        return
+    if c["window"] is not None:
+        start, dur = c["window"]
+        local = (frame - start) % 60
+        if local >= dur:
+            return
+        progress = local / dur
+    else:
+        progress = (frame % 30) / 30
+    px, py = point_at(segs, total, progress * total)
+    d.ellipse(box(px - 5, py - 5, px + 5, py + 5), fill=c["color"] + (255,))
+
+
 def arrowheads(d, conns):
-    for pts, color in conns:
+    for c in conns:
+        if not c["arrow"]:
+            continue
+        pts, color = c["pts"], c["color"]
         (x0, y0), (x1, y1) = pts[-2], pts[-1]
         ang = math.atan2(y1 - y0, x1 - x0)
         for da in (2.65, -2.65):
@@ -359,9 +400,21 @@ def arrowheads(d, conns):
                    fill=color, width=3 * S)
 
 
+def draw_annotations(d, spec):
+    for x, y, color in spec.get("junctions", []):
+        d.ellipse(box(x - 5, y - 5, x + 5, y + 5), fill=color + (255,))
+    f = F("sans_b", 18)
+    for x, y, s, color in spec.get("pills", []):
+        w = text_w(d, s, f) + 26
+        d.rounded_rectangle(box(x - w / 2, y - 15, x + w / 2, y + 15),
+                            radius=15 * S, fill=WHITE + (255,),
+                            outline=color + (255,), width=2 * S)
+        text(d, (x, y - 12), s, f, fill=INK, anchor="ma")
+
+
 def render_gif(spec, filename):
     static, answers = build_static(spec)
-    conns = connectors(spec)
+    conns = spec["links"]
     pal = static.resize((W, H), Image.LANCZOS).quantize(colors=256)
     frames = []
     n = 60
@@ -369,11 +422,10 @@ def render_gif(spec, filename):
         img = static.copy()
         d = ImageDraw.Draw(img, "RGBA")
         phase = (fr / n) * 19 * 3
-        for pts, color in conns:
-            total, segs = dashed(d, pts, color, phase)
-            px, py = point_at(segs, total, ((fr % 30) / 30) * total)
-            d.ellipse(box(px - 5, py - 5, px + 5, py + 5), fill=color + (255,))
+        for c in conns:
+            draw_connector(d, c, phase, frame=fr)
         arrowheads(d, conns)
+        draw_annotations(d, spec)
         t = (fr % 30) / 30
         for cx, cy, fill_c, icon_c in answers:
             rr = R_NODE + 5 + t * 20
@@ -390,11 +442,12 @@ def render_gif(spec, filename):
 
 def render_png(spec, filename):
     static, answers = build_static(spec)
-    conns = connectors(spec)
+    conns = spec["links"]
     d = ImageDraw.Draw(static, "RGBA")
-    for pts, color in conns:
-        dashed(d, pts, color, 0)
+    for c in conns:
+        draw_connector(d, c, 0)
     arrowheads(d, conns)
+    draw_annotations(d, spec)
     for cx, cy, fill_c, icon_c in answers:
         node(d, cx, cy, None, fill_c, filled=fill_c, icon_color=icon_c)
     path = os.path.join(OUT, filename)
@@ -402,21 +455,110 @@ def render_png(spec, filename):
     print(filename, os.path.getsize(path) // 1024, "KB")
 
 
+# Painel de execução idêntico nos 7 GIFs. Semântica fiel às skills de run:
+# linha principal sequencial Executor -> Gate 1 -> Gate 2 -> Código (o
+# Gate 2 só roda se o Gate 1 aprovar); reprovação de cada gate desce para
+# o loop, que volta ao executor; débito baixo é anotação lateral
+# pontilhada, nunca etapa entre loop e código.
 EXEC_PANEL = {
     "name": "Execução", "full": "mesmo motor nos 3 caminhos",
-    "note": "executor + 2 gates",
+    "note": "por task · loop até 3 tentativas",
     "rows": [
         {"label": "EXECUÇÃO", "nodes": [("chip", "Executor\nda stack"),
                                         ("shield", "Gate 1\nQA Validator"),
                                         ("scale", "Gate 2\nStaff Review")]},
-        {"label": "RESULTADO", "nodes": [("reset", "Loop de\ncorreção"),
-                                         ("list", "Débito baixo\nanotado"),
-                                         ("result", "Código\nconfiável")]},
+        {"label": "SAÍDA", "nodes": [("reset", "Loop de\ncorreção"),
+                                     ("list", "Débito baixo\nanotado"),
+                                     ("result", "Código\nconfiável")]},
     ],
 }
-EXEC_LINKS = [((1, 0, 0), (1, 0, 1), None), ((1, 0, 1), (1, 0, 2), None),
-              ((1, 0, 2), (1, 1, 2), "down"), ((1, 0, 1), (1, 1, 0), "down"),
-              ((1, 1, 0), (1, 1, 1), None), ((1, 1, 1), (1, 1, 2), None)]
+_EY0, _EY1 = PANEL_Y[1] + ROW_DY[0], PANEL_Y[1] + ROW_DY[1]  # 840, 988
+_BUS = _EY0 + 56  # 896: barramento de reprovação, acima dos nós da saída
+EXEC_LINKS = [
+    hlink((1, 0, 0), (1, 0, 1), MAGENTA_SOFT, window=(0, 15)),
+    hlink((1, 0, 1), (1, 0, 2), MAGENTA_SOFT, window=(15, 15)),
+    vlink((1, 0, 2), (1, 1, 2), MAGENTA_SOFT, window=(30, 15)),
+    # reprovação do Gate 1: desce ao barramento e vai ao loop (Gate 2 nem roda)
+    conn([(COLS[1], _EY0 + R_NODE + 4), (COLS[1], _BUS),
+          (COLS[0], _BUS), (COLS[0], _EY1 - R_NODE - 10)],
+         MAGENTA_SOFT, window=(45, 8)),
+    # reprovação do Gate 2: sai pela diagonal até o mesmo barramento
+    conn([(COLS[2] - 24, _EY0 + 24), (COLS[2] - 60, _BUS),
+          (COLS[0], _BUS), (COLS[0], _EY1 - R_NODE - 10)],
+         MAGENTA_SOFT, window=(53, 7)),
+    # loop volta ao executor pela esquerda
+    conn([(COLS[0] - R_NODE - 4, _EY1), (168, _EY1), (168, _EY0),
+          (COLS[0] - R_NODE - 10, _EY0)], MAGENTA_SOFT, window=(0, 12)),
+    # débito baixo: anotação pontilhada sem seta, ligada aos gates
+    conn([(COLS[1], _EY1 - R_NODE - 4), (COLS[1], _BUS + 14)],
+         MAGENTA_SOFT, arrow=False, packet=False, style="dot"),
+]
+EXEC_PILLS = [
+    (715, _EY0, "aprovou", MAGENTA),
+    (945, _BUS + 15, "aprovou", MAGENTA),
+    (380, _BUS, "reprovou: crítico/alto/médio", MAGENTA),
+    (COLS[1], _BUS + 36, "só baixo: anota, não bloqueia", MAGENTA),
+]
+EXEC_JUNCTIONS = [(COLS[1], _BUS, MAGENTA_SOFT), (COLS[0], _BUS, MAGENTA_SOFT)]
+EXEC_ROTATED = [(152, (_EY0 + _EY1) / 2, "volta ao executor", MAGENTA)]
+
+
+def spec_links(*links):
+    return list(links) + EXEC_LINKS
+
+
+def spec_pills(*pills):
+    return list(pills) + EXEC_PILLS
+
+
+# Ramificação de escolha da visão geral: o selector recomenda e o usuário
+# escolhe 1 dos 3 caminhos de código (OU, nunca os 3 em série).
+_CY0, _CY1 = PANEL_Y[0] + ROW_DY[0], PANEL_Y[0] + ROW_DY[1]  # 454, 602
+_CHOICE_BUS = _CY0 + 72  # 526
+CHOICE_LINKS = [
+    conn([(COLS[2], _CY0 + R_NODE + 4), (COLS[2], _CHOICE_BUS),
+          (COLS[c], _CHOICE_BUS), (COLS[c], _CY1 - R_NODE - 10)],
+         INK, window=(c * 20, 20))
+    for c in range(3)
+]
+CHOICE_JUNCTIONS = [(COLS[c], _CHOICE_BUS, INK) for c in range(3)]
+
+
+def approval_links():
+    """Etapas -> artefatos verticais (miniSpec/SDD), pacotes em sequência."""
+    return [
+        hlink((0, 0, 0), (0, 0, 1), INK, window=(0, 20)),
+        hlink((0, 0, 1), (0, 0, 2), INK, window=(20, 20)),
+        vlink((0, 0, 0), (0, 1, 0), INK, window=(40, 20)),
+        vlink((0, 0, 1), (0, 1, 1), INK, window=(40, 20)),
+        vlink((0, 0, 2), (0, 1, 2), INK, window=(40, 20)),
+    ]
+
+
+APPROVAL_PILLS = [
+    (395, _CY0 - 30, "aprova", INK),
+    (395, _CY0 + 2, "tech alignment opcional", INK),
+    (715, _CY0, "aprova", INK),
+]
+
+
+def taskcard_links():
+    return [
+        hlink((0, 0, 0), (0, 0, 1), INK, window=(0, 20)),
+        hlink((0, 0, 1), (0, 0, 2), INK, window=(20, 20)),
+        hlink((0, 1, 0), (0, 1, 1), INK, window=(0, 15)),
+        vlink((0, 1, 1), (0, 0, 1), INK, window=(15, 15)),
+        vlink((0, 0, 2), (0, 1, 2), INK, window=(40, 20)),
+    ]
+
+
+TASKCARD_PILLS = [
+    (395, _CY1 - 28, "contribui", INK),
+    (COLS[1], _CHOICE_BUS, "entra na geração", INK),
+    (COLS[2], _CHOICE_BUS, "contidos no arquivo", INK),
+]
+
+
 
 DIAGRAMS = {
     "fluxograma-visao-geral.gif": {
@@ -426,26 +568,33 @@ DIAGRAMS = {
                      ("O caminho certo ", "para cada tamanho", " de demanda.")),
         "panels": [
             {"name": "Escolha", "full": "discovery antes do código",
-             "note": "pre-refinement recomenda",
+             "note": "só explorar? conversa direta, sem gates",
              "rows": [
                  {"label": "ENTRADA", "nodes": [("user", "Demanda\nambígua"),
-                                                ("search", "Pré-\nrefinamento"),
-                                                ("scale", "Strategy\nSelector")]},
+                                                ("search", "Pré-refinamento\nopcional"),
+                                                ("scale", "Strategy Selector\nrecomenda")]},
                  {"label": "CAMINHOS", "nodes": [("bolt", "TaskCard\n1 task"),
                                                  ("layers", "miniSpec\n1 a 3 histórias"),
                                                  ("book", "SDD\nfeature complexa")]},
              ]},
             EXEC_PANEL,
         ],
-        "links": [((0, 0, 0), (0, 0, 1), None), ((0, 0, 1), (0, 0, 2), None),
-                  ((0, 0, 2), (0, 1, 0), "down"), ((0, 0, 2), (0, 1, 1), "down"),
-                  ((0, 0, 2), (0, 1, 2), "down"),
-] + EXEC_LINKS,
+        "links": spec_links(
+            hlink((0, 0, 0), (0, 0, 1), INK, window=(0, 20)),
+            hlink((0, 0, 1), (0, 0, 2), INK, window=(20, 20)),
+            *CHOICE_LINKS),
+        "pills": spec_pills(
+            (395, _CY0, "se a ideia está vaga", INK),
+            (715, _CHOICE_BUS, "você escolhe 1 caminho · OU", INK)),
+        "junctions": CHOICE_JUNCTIONS + EXEC_JUNCTIONS,
+        "rotated": EXEC_ROTATED,
         "cards": [
-            ("Pequena e fechada?", INK, YELLOW,
-             ["TaskCard: 1 task, 1 artefato", "Bug, ajuste ou CRUD repetido"]),
+            ("Explorar ou pequena?", INK, YELLOW,
+             ["Conversa direta: sem artefato/gates",
+              "TaskCard: 1 task, 1 a 3 arquivos"]),
             ("Média ou complexa?", MAGENTA, MAGENTA,
-             ["miniSpec: 1 a 3 histórias", "SDD: decisão arquitetural nova"]),
+             ["miniSpec: 1 a 3 histórias",
+              "SDD: decisão arquitetural nova"]),
         ],
         "footer": "Dúvidas sobre o framework? Pergunte ao /agent-spec-guide",
     },
@@ -453,7 +602,7 @@ DIAGRAMS = {
         "kicker": "* CAMINHO LEVE DO AGENTSPEC",
         "title": ("TaskCard", "em", "1 task"),
         "subtitle": ("Uma entrega atômica, com escopo fechado e aceite objetivo.",
-                     ("1 task, 1 artefato, ", "sem cerimônia", " a mais.")),
+                     ("1 task por vez, ", "sem cerimônia", " a mais.")),
         "panels": [
             {"name": "Geração", "full": "taskcard-generate",
              "note": "11 seções, testes delegados",
@@ -461,21 +610,23 @@ DIAGRAMS = {
                  {"label": "ENTRADA", "nodes": [("user", "Pedido\npontual"),
                                                 ("docplus", "Gerar\nTaskCard"),
                                                 ("doc", "task-01-\nslug.md")]},
-                 {"label": "TESTES", "nodes": [("spark", "QA Test\nGenerator"),
-                                               ("list", "Seção 10\nde testes"),
-                                               ("shield", "Critérios\nde aceite")]},
+                 {"label": "CONTEÚDO", "nodes": [("spark", "QA Test\nGenerator"),
+                                                 ("list", "Seção 10\nde testes"),
+                                                 ("shield", "Critérios\nde aceite")]},
              ]},
             EXEC_PANEL,
         ],
-        "links": [((0, 0, 0), (0, 0, 1), None), ((0, 0, 1), (0, 0, 2), None),
-                  ((0, 0, 1), (0, 1, 0), "down"), ((0, 1, 0), (0, 1, 1), None),
-                  ((0, 1, 1), (0, 1, 2), None),
-] + EXEC_LINKS,
+        "links": spec_links(*taskcard_links()),
+        "pills": spec_pills(*TASKCARD_PILLS),
+        "junctions": EXEC_JUNCTIONS,
+        "rotated": EXEC_ROTATED,
         "cards": [
             ("Use TaskCard quando", INK, YELLOW,
-             ["Escopo fechado em 1 a 2 arquivos", "Padrão existente, sem ADR nova"]),
+             ["Escopo fechado em 1 a 3 arquivos",
+              "CRUD Fast-Path: só Gate 1 (QA)"]),
             ("Suba de caminho quando", MAGENTA, MAGENTA,
-             ["Várias histórias: miniSpec", "Decisão arquitetural nova: SDD"]),
+             ["Várias histórias: miniSpec",
+              "Decisão arquitetural nova: SDD"]),
         ],
         "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
     },
@@ -486,26 +637,28 @@ DIAGRAMS = {
                      ("Intent, Scope e Tasks ", "na medida certa", " da feature.")),
         "panels": [
             {"name": "Especificação", "full": "intent, scope e tasks",
-             "note": "aprovação entre etapas",
+             "note": "aprovação humana entre etapas",
              "rows": [
                  {"label": "ETAPAS", "nodes": [("book", "Intent\no quê e por quê"),
-                                               ("layers", "Scope\no como"),
-                                               ("list", "Tasks\natômicas")]},
+                                               ("layers", "Scope\no como · variante"),
+                                               ("list", "Tasks\ntestes §5 do QA")]},
                  {"label": "ARTEFATOS", "nodes": [("doc", "intent.md"),
                                                   ("doc", "scope.md"),
                                                   ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
              ]},
             EXEC_PANEL,
         ],
-        "links": [((0, 0, 0), (0, 0, 1), None), ((0, 0, 1), (0, 0, 2), None),
-                  ((0, 0, 0), (0, 1, 0), "down"), ((0, 0, 1), (0, 1, 1), "down"),
-                  ((0, 0, 2), (0, 1, 2), "down"),
-] + EXEC_LINKS,
+        "links": spec_links(*approval_links()),
+        "pills": spec_pills(*APPROVAL_PILLS),
+        "junctions": EXEC_JUNCTIONS,
+        "rotated": EXEC_ROTATED,
         "cards": [
             ("Use miniSpec quando", INK, YELLOW,
-             ["1 a 3 histórias de usuário", "Módulo existente, sem ADR nova"]),
+             ["1 a 3 histórias de usuário",
+              "Módulo existente, sem ADR nova"]),
             ("Suba de caminho quando", MAGENTA, MAGENTA,
-             ["4+ histórias ou multi-persona", "Greenfield ou risco arquitetural: SDD"]),
+             ["4+ histórias ou multi-persona",
+              "Greenfield ou risco alto: SDD"]),
         ],
         "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
     },
@@ -516,71 +669,172 @@ DIAGRAMS = {
                      ("Produto, arquitetura e testes ", "rastreados", " até a task.")),
         "panels": [
             {"name": "Especificação", "full": "prd, tech spec e task plan",
-             "note": "aprovação entre etapas",
+             "note": "aprovação humana entre etapas",
              "rows": [
                  {"label": "ETAPAS", "nodes": [("book", "PRD\no quê e por quê"),
-                                               ("layers", "Tech Spec\no como"),
+                                               ("layers", "Tech Spec\no como + ADR"),
                                                ("list", "Task Plan\nfases e tasks")]},
                  {"label": "ARTEFATOS", "nodes": [("doc", "prd.md"),
                                                   ("doc", "tech_spec.md"),
                                                   ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
              ]},
-            {"name": "Execução", "full": "mesmo motor nos 3 caminhos",
-             "note": "executor + 2 gates + ADR",
-             "rows": [
-                 {"label": "EXECUÇÃO", "nodes": [("chip", "Executor\nda stack"),
-                                                 ("shield", "Gate 1\nQA Validator"),
-                                                 ("scale", "Gate 2\nStaff Review")]},
-                 {"label": "RESULTADO", "nodes": [("book", "ADR quando\nhá decisão"),
-                                                  ("reset", "Loop de\ncorreção"),
-                                                  ("result", "Código\nconfiável")]},
-             ]},
+            EXEC_PANEL,
         ],
-        "links": [((0, 0, 0), (0, 0, 1), None), ((0, 0, 1), (0, 0, 2), None),
-                  ((0, 0, 0), (0, 1, 0), "down"), ((0, 0, 1), (0, 1, 1), "down"),
-                  ((0, 0, 2), (0, 1, 2), "down"),
-] + EXEC_LINKS,
+        "links": spec_links(*approval_links()),
+        "pills": spec_pills(*APPROVAL_PILLS),
+        "junctions": EXEC_JUNCTIONS,
+        "rotated": EXEC_ROTATED,
         "cards": [
             ("Use SDD quando", INK, YELLOW,
-             ["4+ histórias ou multi-persona", "Decisão arquitetural nova ou greenfield"]),
+             ["4+ histórias ou multi-persona",
+              "ADR nova ou greenfield"]),
             ("Desça de caminho quando", MAGENTA, MAGENTA,
-             ["1 a 3 histórias: miniSpec", "Task isolada e fechada: TaskCard"]),
+             ["1 a 3 histórias: miniSpec",
+              "Task isolada e fechada: TaskCard"]),
         ],
         "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
     },
+    # GIFs de detalhe: mesma morfologia dos resumos, conteúdo do pipeline
+    # completo de cada arquivo em doc/frameworks/.
+    "fluxograma-taskcard-detalhe.gif": {
+        "kicker": "* PIPELINE COMPLETO DO TASKCARD",
+        "title": ("TaskCard", "em", "detalhe"),
+        "subtitle": ("Entrada direta ou discovery opcional que recomenda.",
+                     ("Perguntas, 11 seções e ", "aceite objetivo", " antes do código.")),
+        "panels": [
+            {"name": "Geração", "full": "perguntas e template completo",
+             "note": "pode decompor em N TaskCards",
+             "rows": [
+                 {"label": "ENTRADA", "nodes": [("user", "Pedido\ndireto"),
+                                                ("docplus", "Gerar com\nperguntas"),
+                                                ("doc", "task-01-slug.md\n11 seções")]},
+                 {"label": "CONTEÚDO", "nodes": [("spark", "QA Test\nGenerator"),
+                                                 ("list", "Seção 10\nde testes"),
+                                                 ("shield", "Critérios\nde aceite")]},
+             ]},
+            EXEC_PANEL,
+        ],
+        "links": spec_links(*taskcard_links()),
+        "pills": spec_pills(*TASKCARD_PILLS),
+        "junctions": EXEC_JUNCTIONS,
+        "rotated": EXEC_ROTATED,
+        "cards": [
+            ("Standard", INK, YELLOW,
+             ["11 seções, Gate 1 + Gate 2",
+              "N TaskCards + task_plan se exigir"]),
+            ("CRUD Fast-Path", MAGENTA, MAGENTA,
+             ["Template enxuto, só Gate 1 (QA)",
+              "Conclusão: git add, sem commit"]),
+        ],
+        "footer": "Reprovou 3 vezes? Bloqueia e escala para você decidir",
+    },
+    "fluxograma-minispec-detalhe.gif": {
+        "kicker": "* PIPELINE COMPLETO DO MINISPEC",
+        "title": ("miniSpec", "em", "detalhe"),
+        "subtitle": ("Cada etapa aprovada antes de a próxima começar.",
+                     ("Fases e dependências ", "respeitadas", " na execução.")),
+        "panels": [
+            {"name": "Especificação", "full": "scope na variante da stack",
+             "note": "aprovação humana entre etapas",
+             "rows": [
+                 {"label": "ETAPAS", "nodes": [("book", "Intent\naprovado"),
+                                               ("layers", "Scope\naprovado"),
+                                               ("list", "Tasks\ntestes §5 do QA")]},
+                 {"label": "ARTEFATOS", "nodes": [("doc", "intent.md"),
+                                                  ("doc", "scope.md"),
+                                                  ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
+             ]},
+            EXEC_PANEL,
+        ],
+        "links": spec_links(*approval_links()),
+        "pills": spec_pills(*APPROVAL_PILLS),
+        "junctions": EXEC_JUNCTIONS,
+        "rotated": EXEC_ROTATED,
+        "cards": [
+            ("Execução por fases", INK, YELLOW,
+             ["Dependências respeitadas",
+              "Lote paralelo só quando seguro"]),
+            ("Cleanup opcional", MAGENTA, MAGENTA,
+             ["Débitos baixos no run-report",
+              "v{N+1}-debits com gates só QA"]),
+        ],
+        "footer": "Reprovou 3 vezes? Bloqueia e escala para você decidir",
+    },
+    "fluxograma-sdd-detalhe.gif": {
+        "kicker": "* PIPELINE COMPLETO DO SDD",
+        "title": ("SDD", "em", "detalhe"),
+        "subtitle": ("Produto e arquitetura aprovados antes das tasks.",
+                     ("Rastreabilidade ", "da história", " até o teste.")),
+        "panels": [
+            {"name": "Especificação", "full": "variante e estratégia de testes",
+             "note": "aprovação humana entre etapas",
+             "rows": [
+                 {"label": "ETAPAS", "nodes": [("book", "PRD\naprovado"),
+                                               ("layers", "Tech Spec\ncandidatos a ADR"),
+                                               ("list", "Task Plan\nUS até a task")]},
+                 {"label": "ARTEFATOS", "nodes": [("doc", "prd.md"),
+                                                  ("doc", "tech_spec.md"),
+                                                  ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
+             ]},
+            EXEC_PANEL,
+        ],
+        "links": spec_links(*approval_links()),
+        "pills": spec_pills(*APPROVAL_PILLS),
+        "junctions": EXEC_JUNCTIONS,
+        "rotated": EXEC_ROTATED,
+        "cards": [
+            ("ADR sem automatismo", INK, YELLOW,
+             ["Candidatos detectados na Tech Spec",
+              "ADR criada se há decisão nova"]),
+            ("Execução e cleanup", MAGENTA, MAGENTA,
+             ["Gate 2 confere conformidade ADR",
+              "Cleanup via pipeline miniSpec"]),
+        ],
+        "footer": "Reprovou 3 vezes? Bloqueia e escala para você decidir",
+    },
 }
 
-# Imagens da tabela do README: mesma família visual, texto grande para
-# continuar legível no tamanho reduzido da coluna da tabela.
+# Imagens da tabela do README: morfologia idêntica entre os 3 cartões
+# (mesma faixa de título, selo do caminho em posição fixa, mesmas 3 fases
+# com mesmos ícones e cores), texto grande para a coluna da tabela.
+CARD_PHASES = [
+    ("doc", "1 · Especificar", INK),
+    ("chip", "2 · Executar por task", INK),
+    ("shield", "3 · Validar nos 2 gates", MAGENTA),
+]
 CARDS = {
     "caminho-taskcard.png": {
-        "kicker": "* CAMINHO LEVE", "name": "TaskCard", "scope": "1 task pontual",
-        "steps": [("docplus", "Gerar a TaskCard", "11 seções, aceite objetivo"),
-                  ("chip", "Executor implementa", "contexto mínimo da task"),
-                  ("shield", "Gate 1 + Gate 2", "QA e revisão arquitetural")],
-        "artifacts": "task-01-slug.md",
-        "when": "Bug, ajuste ou CRUD repetido,",
-        "when2": "em 1 a 2 arquivos.",
+        "kicker": "* CAMINHO LEVE", "name": "TaskCard", "badge": "bolt",
+        "scope": "1 task pontual",
+        "descs": ["1 TaskCard, 11 seções, Seção 10 do QA",
+                  "executor com contexto mínimo da task",
+                  "QA executa a suíte + Staff Review"],
+        "artifacts": ["task-01-slug.md · 11 seções",
+                      "Seção 10 de testes delegada ao QA"],
+        "when": ["Quando usar: bug, ajuste ou CRUD",
+                 "repetido, em 1 a 3 arquivos."],
     },
     "caminho-minispec.png": {
         "kicker": "* CAMINHO INTERMEDIÁRIO", "name": "miniSpec",
-        "scope": "1 a 3 histórias de usuário",
-        "steps": [("book", "Intent + Scope", "o quê, por quê e o como"),
-                  ("list", "Tasks atômicas", "plano com testes por task"),
-                  ("shield", "Executor + 2 gates", "QA e revisão por task")],
-        "artifacts": "intent.md · scope.md · tasks/",
-        "when": "Feature média em módulo",
-        "when2": "existente, sem ADR nova.",
+        "badge": "layers", "scope": "1 a 3 histórias de usuário",
+        "descs": ["Intent, Scope e Tasks aprovados",
+                  "uma task atômica por vez, por fases",
+                  "QA executa a suíte + Staff Review"],
+        "artifacts": ["intent.md · scope.md",
+                      "task_plan.md · tasks/Tn.md"],
+        "when": ["Quando usar: feature média em",
+                 "módulo existente, sem ADR nova."],
     },
     "caminho-sdd.png": {
-        "kicker": "* CAMINHO COMPLETO", "name": "SDD",
+        "kicker": "* CAMINHO COMPLETO", "name": "SDD", "badge": "book",
         "scope": "feature complexa",
-        "steps": [("book", "PRD + Tech Spec", "produto e arquitetura alinhados"),
-                  ("list", "Task Plan em fases", "rastreabilidade até o teste"),
-                  ("shield", "Executor + 2 gates", "QA, Staff Review e ADRs")],
-        "artifacts": "prd.md · tech_spec.md · tasks/",
-        "when": "4+ histórias, multi-persona,",
-        "when2": "greenfield ou decisão nova.",
+        "descs": ["PRD, Tech Spec e Task Plan aprovados",
+                  "fases e tasks rastreáveis até o teste",
+                  "QA executa a suíte + Staff Review"],
+        "artifacts": ["prd.md · tech_spec.md",
+                      "task_plan.md · tasks/Tn.md · ADRs"],
+        "when": ["Quando usar: 4+ histórias ou",
+                 "greenfield, com decisão nova."],
     },
 }
 
@@ -594,40 +848,49 @@ def render_card(spec, filename):
         text(d, (-14, y), words[i % len(words)], F("sans", 17), fill=FAINT)
         text(d, (W - 42, y + 8), words[(i + 5) % len(words)], F("sans", 17), fill=FAINT)
     text(d, (W / 2, 52), spec["kicker"], F("sans_b", 26), fill=GRAY, anchor="ma")
-    f_name = F("serif_b", 128)
-    wn = text_w(d, spec["name"], f_name)
-    x = (W - wn) / 2
-    torn_strip(d, x - 24, 104, x + wn + 24, 252, YELLOW, seed=3, amp=7)
-    text(d, (x, 108), spec["name"], f_name)
+    # faixa de título idêntica nos 3; fonte ajustada para preencher
+    torn_strip(d, 240, 104, 840, 252, YELLOW, seed=3, amp=7)
+    size = 132
+    while size > 84 and text_w(d, spec["name"], F("serif_b", size)) > 500:
+        size -= 4
+    text(d, (W / 2, 182 - size * 0.45), spec["name"], F("serif_b", size),
+         anchor="ma")
+    # selo do caminho, posição fixa sobre o canto da faixa
+    d.ellipse(box(840 - 42, 104 - 42, 840 + 42, 104 + 42), fill=WHITE,
+              outline=MAGENTA, width=4 * S)
+    icon(d, spec["badge"], 840, 104, MAGENTA)
     text(d, (W / 2, 282), spec["scope"], F("serif_i", 46), fill=GRAY, anchor="ma")
     d.rectangle(box(W / 2 - 130, 348, W / 2 + 130, 356), fill=MAGENTA)
 
-    d.rounded_rectangle(box(76, 404, W - 76, 968), radius=26 * S, fill=PANEL,
+    d.rounded_rectangle(box(76, 388, W - 76, 916), radius=26 * S, fill=PANEL,
                         outline=BORDER, width=2 * S)
     for gx in range(116, W - 100, 44):
-        for gy in range(438, 950, 44):
+        for gy in range(422, 900, 44):
             d.ellipse(box(gx - 2, gy - 2, gx + 2, gy + 2), fill=DOTS)
-    ys = [512, 686, 860]
-    for i, (kind, title, desc) in enumerate(spec["steps"]):
+    ys = [482, 652, 822]
+    for i, ((kind, title, color), desc) in enumerate(zip(CARD_PHASES,
+                                                         spec["descs"])):
         cy = ys[i]
         if i < 2:
-            dashed(d, [(190, cy + 52), (190, ys[i + 1] - 62)], MAGENTA_SOFT, 0)
-            arrowheads(d, [([(190, cy + 52), (190, ys[i + 1] - 52)], MAGENTA_SOFT)])
-        color = INK if i < 2 else MAGENTA
+            link_color = INK if i == 0 else MAGENTA_SOFT
+            dashed(d, [(190, cy + 52), (190, ys[i + 1] - 62)], link_color, 0)
+            arrowheads(d, [conn([(190, cy + 52), (190, ys[i + 1] - 52)],
+                                link_color)])
         d.ellipse(box(190 - 48, cy - 48, 190 + 48, cy + 48), fill=WHITE,
                   outline=color, width=4 * S)
         icon(d, kind, 190, cy, color)
         text(d, (286, cy - 44), title, F("sans_b", 46))
         text(d, (286, cy + 16), desc, F("sans", 33), fill=GRAY)
 
-    d.rounded_rectangle(box(76, 1008, W - 76, 1246), radius=20 * S, fill=WHITE,
+    d.rounded_rectangle(box(76, 948, W - 76, 1236), radius=20 * S, fill=WHITE,
                         outline=BORDER, width=2 * S)
-    d.rectangle(box(104, 1008, W - 104, 1018), fill=MAGENTA)
-    text(d, (116, 1042), "Artefatos", F("serif_bi", 36), fill=MAGENTA)
-    text(d, (116, 1096), spec["artifacts"], F("sans_b", 36))
-    text(d, (116, 1158), "Quando usar: " + spec["when"], F("sans", 34))
-    text(d, (116, 1204), spec["when2"], F("sans", 34))
-    text(d, (W / 2, 1282), "Dúvidas? Pergunte ao /agent-spec-guide",
+    d.rectangle(box(104, 948, W - 104, 958), fill=MAGENTA)
+    text(d, (116, 976), "Artefatos", F("serif_bi", 36), fill=MAGENTA)
+    text(d, (116, 1026), spec["artifacts"][0], F("sans_b", 36))
+    text(d, (116, 1072), spec["artifacts"][1], F("sans_b", 36))
+    text(d, (116, 1128), spec["when"][0], F("sans", 34))
+    text(d, (116, 1172), spec["when"][1], F("sans", 34))
+    text(d, (W / 2, 1262), "Dúvidas? Pergunte ao /agent-spec-guide",
          F("serif_i", 28), fill=GRAY, anchor="ma")
     path = os.path.join(OUT, filename)
     img.resize((W, H), Image.LANCZOS).save(path, optimize=True)
