@@ -1487,48 +1487,42 @@ FLOW_GIFS["fluxograma-sdd-detalhe-2-execucao.gif"] = _detail2(
 
 
 
-# Imagens da tabela do README: mesmo canvas e morfologia nos 3 cartões,
-# mas SEM o esqueleto repetido (especificar/executar/validar iguais).
-# Cada cartão mostra só o que diferencia o caminho; o comum aos três
-# (gates, loop, git add) fica na visão geral, com uma linha de ligação.
+# Cartões dos 3 caminhos no README: exibidos lado a lado, cada um com
+# ~32% da largura da página (~290px no desktop, ~130px no mobile).
+# Por isso: fonte grande, no máximo 3 diferenciais curtos por cartão,
+# artefatos em 2 linhas e chamada para a doc. Sem o esqueleto repetido
+# especificar/executar/validar; o comum aos três fica na visão geral.
 CARDS = {
     "caminho-taskcard.png": {
         "kicker": "* CAMINHO LEVE", "name": "TaskCard", "badge": "bolt",
         "scope": "1 task pontual",
         "blocks": [
-            ("bolt", "Salva direto, sem aprovação", INK,
-             ["11 seções, aceite objetivo",
-              "Seção 10 de testes delegada ao QA"]),
+            ("bolt", "Salva direto", INK,
+             ["sem aprovação prévia",
+              "11 seções · §10 de testes do QA"]),
             ("chip", "1 card por vez", INK,
-             ["sem paralelismo, nunca",
-              "próxima card = nova invocação"]),
+             ["sem paralelismo, nunca"]),
             ("shield", "CRUD Fast-Path", MAGENTA,
-             ["template enxuto, 1 card do CRUD",
-              "nesse modo, gates só QA"]),
+             ["nesse modo, gates só QA"]),
         ],
-        "artifacts": ["task-01-slug.md · 11 seções",
+        "artifacts": ["task-01-slug.md",
                       "task_plan.md só se 2+ cards"],
-        "when": ["Suba quando: várias histórias",
-                 "(miniSpec) ou decisão nova (SDD)."],
     },
     "caminho-minispec.png": {
         "kicker": "* CAMINHO INTERMEDIÁRIO", "name": "miniSpec",
-        "badge": "layers", "scope": "2 a 3 rumos, módulo existente",
+        "badge": "layers", "scope": "2 a 3 rumos",
         "blocks": [
             ("layers", "Aprova etapa a etapa", INK,
-             ["intent, scope e tasks aprovados",
+             ["intent, scope e tasks",
               "tech alignment opcional, manual"]),
             ("chip", "Fases sem barreira", INK,
-             ["lote paralelo seguro, máx. 4",
-              "Tech Review após o QA da task"]),
+             ["lote paralelo seguro, máx. 4"]),
             ("book", "Sem decisão nova", MAGENTA,
-             ["candidato a ADR é sinalizado",
-              "nunca criado neste caminho"]),
+             ["em módulo existente",
+              "candidato a ADR só sinalizado"]),
         ],
         "artifacts": ["intent.md · scope.md",
-                      "task_plan.md · tasks/Tn.md"],
-        "when": ["Suba quando: 4+ rumos, multi-",
-                 "persona, greenfield ou ADR nova."],
+                      "task_plan.md · tasks/"],
     },
     "caminho-sdd.png": {
         "kicker": "* CAMINHO COMPLETO", "name": "SDD", "badge": "book",
@@ -1538,74 +1532,78 @@ CARDS = {
              ["PRD e Tech Spec aprovados",
               "estratégia de testes delegada"]),
             ("shield", "Barreira de gates", INK,
-             ["todos os QAs do lote primeiro",
+             ["todos os QAs primeiro",
               "depois os Tech Reviews"]),
             ("scale", "ADR se decisão nova", MAGENTA,
-             ["candidatos na Tech Spec",
-              "criação manual, você invoca"]),
+             ["criação manual, você invoca"]),
         ],
         "artifacts": ["prd.md · tech_spec.md",
-                      "task_plan.md · tasks/Tn.md"],
-        "when": ["Desça quando: 2 a 3 rumos",
-                 "(miniSpec) ou task pontual."],
+                      "task_plan.md · tasks/"],
     },
 }
 
+CARD_H = 1320
+
 
 def render_card(spec, filename):
-    img = Image.new("RGB", (W * S, H * S), PAPER)
+    img = Image.new("RGB", (W * S, CARD_H * S), PAPER)
     d = ImageDraw.Draw(img)
     words = ["contexto", "agentes", "arquitetura", "testes", "software",
              "qualidade", "especificação", "processo", "produto", "código"]
-    for i, y in enumerate(range(14, H, 36)):
+    for i, y in enumerate(range(14, CARD_H, 36)):
         text(d, (-14, y), words[i % len(words)], F("sans", 17), fill=FAINT)
         text(d, (W - 42, y + 8), words[(i + 5) % len(words)], F("sans", 17), fill=FAINT)
-    text(d, (W / 2, 52), spec["kicker"], F("sans_b", 26), fill=GRAY, anchor="ma")
+    text(d, (W / 2, 44), spec["kicker"], F("sans_b", 30), fill=GRAY, anchor="ma")
     # faixa de título idêntica nos 3; fonte ajustada para preencher
-    torn_strip(d, 240, 104, 840, 252, YELLOW, seed=3, amp=7)
-    size = 132
-    while size > 84 and text_w(d, spec["name"], F("serif_b", size)) > 500:
+    torn_strip(d, 220, 96, 860, 262, YELLOW, seed=3, amp=7)
+    size = 150
+    while size > 96 and text_w(d, spec["name"], F("serif_b", size)) > 560:
         size -= 4
-    text(d, (W / 2, 182 - size * 0.45), spec["name"], F("serif_b", size),
+    text(d, (W / 2, 186 - size * 0.45), spec["name"], F("serif_b", size),
          anchor="ma")
     # selo do caminho, posição fixa sobre o canto da faixa
-    d.ellipse(box(840 - 42, 104 - 42, 840 + 42, 104 + 42), fill=WHITE,
+    d.ellipse(box(860 - 46, 96 - 46, 860 + 46, 96 + 46), fill=WHITE,
               outline=MAGENTA, width=4 * S)
-    icon(d, spec["badge"], 840, 104, MAGENTA)
-    text(d, (W / 2, 282), spec["scope"], F("serif_i", 46), fill=GRAY, anchor="ma")
-    d.rectangle(box(W / 2 - 130, 348, W / 2 + 130, 356), fill=MAGENTA)
+    icon(d, spec["badge"], 860, 96, MAGENTA)
+    _fit(d, spec["scope"], F("serif_bi", 62), W - 140, "card scope")
+    text(d, (W / 2, 284), spec["scope"], F("serif_bi", 62), fill=INK, anchor="ma")
+    d.rectangle(box(W / 2 - 140, 368, W / 2 + 140, 377), fill=MAGENTA)
 
-    d.rounded_rectangle(box(76, 388, W - 76, 916), radius=26 * S, fill=PANEL,
+    d.rounded_rectangle(box(64, 404, W - 64, 966), radius=28 * S, fill=PANEL,
                         outline=BORDER, width=2 * S)
-    for gx in range(116, W - 100, 44):
-        for gy in range(422, 900, 44):
+    for gx in range(104, W - 90, 44):
+        for gy in range(436, 950, 44):
             d.ellipse(box(gx - 2, gy - 2, gx + 2, gy + 2), fill=DOTS)
-    ys = [482, 652, 822]
+    ys = [496, 670, 844]
     for i, (kind, title, color, lines) in enumerate(spec["blocks"]):
         cy = ys[i]
-        d.ellipse(box(190 - 48, cy - 48, 190 + 48, cy + 48), fill=WHITE,
+        d.ellipse(box(182 - 56, cy - 56, 182 + 56, cy + 56), fill=WHITE,
                   outline=color, width=4 * S)
-        icon(d, kind, 190, cy, color)
-        _fit(d, title, F("sans_b", 44), W - 76 - 286, "card block title")
-        text(d, (286, cy - 52), title, F("sans_b", 44))
-        ly = cy + 6
+        icon(d, kind, 182, cy, color)
+        _fit(d, title, F("sans_b", 58), W - 64 - 282, "card block title")
+        text(d, (282, cy - 62), title, F("sans_b", 58))
+        ly = cy + 8
         for ln in lines:
-            _fit(d, ln, F("sans", 32), W - 76 - 286, "card block line")
-            text(d, (286, ly), ln, F("sans", 32), fill=GRAY)
-            ly += 42
+            _fit(d, ln, F("sans", 40), W - 64 - 282, "card block line")
+            text(d, (282, ly), ln, F("sans", 40), fill=GRAY)
+            ly += 48
 
-    d.rounded_rectangle(box(76, 948, W - 76, 1236), radius=20 * S, fill=WHITE,
+    d.rounded_rectangle(box(64, 990, W - 64, 1182), radius=22 * S, fill=WHITE,
                         outline=BORDER, width=2 * S)
-    d.rectangle(box(104, 948, W - 104, 958), fill=MAGENTA)
-    text(d, (116, 976), "Artefatos", F("serif_bi", 36), fill=MAGENTA)
-    text(d, (116, 1026), spec["artifacts"][0], F("sans_b", 36))
-    text(d, (116, 1072), spec["artifacts"][1], F("sans_b", 36))
-    text(d, (116, 1128), spec["when"][0], F("sans", 34))
-    text(d, (116, 1172), spec["when"][1], F("sans", 34))
-    text(d, (W / 2, 1262), "Gates e loop comuns aos três: ver a visão geral",
-         F("serif_i", 28), fill=GRAY, anchor="ma")
+    d.rectangle(box(92, 990, W - 92, 1000), fill=MAGENTA)
+    text(d, (104, 1016), "Artefatos", F("serif_bi", 40), fill=MAGENTA)
+    _fit(d, spec["artifacts"][0], F("sans_b", 46), W - 64 - 104, "card artifacts")
+    text(d, (104, 1066), spec["artifacts"][0], F("sans_b", 46))
+    _fit(d, spec["artifacts"][1], F("sans_b", 40), W - 64 - 104, "card artifacts")
+    text(d, (104, 1126), spec["artifacts"][1], F("sans_b", 40), fill=GRAY)
+
+    # chamada de ação: o cartão inteiro é o link para a doc no README
+    d.rounded_rectangle(box(W / 2 - 350, 1204, W / 2 + 350, 1282),
+                        radius=39 * S, fill=MAGENTA)
+    text(d, (W / 2, 1222), "Toque para a doc completa",
+         F("sans_b", 42), fill=WHITE, anchor="ma")
     path = os.path.join(OUT, filename)
-    img.resize((W, H), Image.LANCZOS).save(path, optimize=True)
+    img.resize((W, CARD_H), Image.LANCZOS).save(path, optimize=True)
     print(filename, os.path.getsize(path) // 1024, "KB")
 
 
