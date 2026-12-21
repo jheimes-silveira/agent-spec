@@ -1,31 +1,14 @@
-<table>
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <strong>TaskCard</strong><br>
-      <a href="doc/frameworks/taskcard.md"><img src="doc/img/caminho-taskcard.png" width="100%" alt="TaskCard, caminho leve para 1 task pontual: salva direto sem aprovação prévia, 11 seções com a Seção 10 delegada ao QA, execução de 1 card por vez sem paralelismo e modo CRUD Fast-Path com gates só QA; artefatos task-01-slug.md e task_plan.md só se 2 ou mais cards; suba para miniSpec com várias histórias ou SDD com decisão nova" /></a><br>
-      <strong>1 task pontual</strong><br>
-      Artefato: <code>task-01-<wbr>slug.md</code><br>
-      Bug, ajuste<br>ou CRUD repetido<br>
-      📄 <a href="doc/frameworks/taskcard.md">Descrição</a>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <strong>miniSpec</strong><br>
-      <a href="doc/frameworks/minispec.md"><img src="doc/img/caminho-minispec.png" width="100%" alt="miniSpec, caminho intermediário para 2 a 3 rumos em módulo existente: intent, scope e tasks aprovados etapa a etapa, tech alignment opcional manual, execução por fases sem barreira entre tasks com lote paralelo seguro de até 4 e sem decisão arquitetural nova; artefatos intent.md, scope.md, task_plan.md e tasks/; suba para SDD com 4 ou mais rumos, multi-persona, greenfield ou ADR nova" /></a><br>
-      <strong>2 a 3 rumos</strong><br>
-      Artefatos: <code>intent.md</code><br><code>scope.md</code> · <code>tasks/</code><br>
-      Feature média<br>em módulo existente<br>
-      📄 <a href="doc/frameworks/minispec.md">Descrição</a>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <strong>SDD</strong><br>
-      <a href="doc/frameworks/sdd.md"><img src="doc/img/caminho-sdd.png" width="100%" alt="SDD, caminho completo para 4 ou mais rumos ou greenfield: PRD e Tech Spec aprovados com estratégia de testes delegada, barreira de gates com todos os QAs do lote antes dos Tech Reviews e ADR apenas se houver decisão nova, com criação manual; artefatos prd.md, tech_spec.md, task_plan.md e tasks/; desça para miniSpec com 2 a 3 rumos ou TaskCard em task pontual" /></a><br>
-      <strong>Feature complexa</strong><br>
-      Artefatos: <code>prd.md</code><br><code>tech_<wbr>spec.md</code> · <code>tasks/</code><br>
-      4+ rumos, greenfield<br>ou decisão nova<br>
-      📄 <a href="doc/frameworks/sdd.md">Descrição</a>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="doc/frameworks/taskcard.md"><img src="doc/img/caminho-taskcard.png" width="32%" alt="TaskCard, caminho leve para 1 task pontual: salva direto sem aprovação prévia, 11 seções com a Seção 10 delegada ao QA, execução de 1 card por vez sem paralelismo e modo CRUD Fast-Path com gates só QA; artefatos task-01-slug.md e task_plan.md só se 2 ou mais cards; suba para miniSpec com várias histórias ou SDD com decisão nova" /></a>
+  <a href="doc/frameworks/minispec.md"><img src="doc/img/caminho-minispec.png" width="32%" alt="miniSpec, caminho intermediário para 2 a 3 rumos em módulo existente: intent, scope e tasks aprovados etapa a etapa, tech alignment opcional manual, execução por fases sem barreira entre tasks com lote paralelo seguro de até 4 e sem decisão arquitetural nova; artefatos intent.md, scope.md, task_plan.md e tasks/; suba para SDD com 4 ou mais rumos, multi-persona, greenfield ou ADR nova" /></a>
+  <a href="doc/frameworks/sdd.md"><img src="doc/img/caminho-sdd.png" width="32%" alt="SDD, caminho completo para 4 ou mais rumos ou greenfield: PRD e Tech Spec aprovados com estratégia de testes delegada, barreira de gates com todos os QAs do lote antes dos Tech Reviews e ADR apenas se houver decisão nova, com criação manual; artefatos prd.md, tech_spec.md, task_plan.md e tasks/; desça para miniSpec com 2 a 3 rumos ou TaskCard em task pontual" /></a>
+</p>
+
+<p align="center">
+  📄 <a href="doc/frameworks/taskcard.md">TaskCard</a> ·
+  📄 <a href="doc/frameworks/minispec.md">miniSpec</a> ·
+  📄 <a href="doc/frameworks/sdd.md">SDD</a>
+</p>
 
 Existe ainda a [conversa direta](doc/frameworks/conversa-direta.md), sem artefato e sem gates, para spikes, exploração e dúvidas. Na dúvida sobre qual caminho usar, comece pelo `/agent-spec-pre-refinement`, que recomenda o caminho, ou pergunte ao **`/agent-spec-guide`**. O comparativo completo está em [Frameworks — Visão Geral](doc/frameworks/overview.md) e o checklist de decisão em [Strategy Selector](doc/discovery/strategy-selector.md).
 
