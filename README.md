@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="doc/img/fluxograma-visao-geral.gif" alt="Fluxograma animado do AgentSpec: se a ideia está vaga, o pré-refinamento opcional recomenda um caminho pelo Strategy Selector e você escolhe 1 entre TaskCard, miniSpec ou SDD, ou conversa direta sem artefato nem gates para só explorar; por task, o executor implementa, o Gate 1 QA Validator aprova para o Gate 2 Staff Review rodar, reprovação de qualquer gate volta em loop ao executor até 3 tentativas, só achados baixos viram débito anotado sem bloquear, e a aprovação dos dois gates conclui em código confiável" width="720" />
+  <img src="doc/img/fluxograma-visao-geral.gif" alt="Fluxograma animado do AgentSpec: discovery opcional com ancoragem no projeto, esqueleto de rumos validado por você, Tree of Thought e convergência, com o Strategy Selector recomendando e você escolhendo 1 entre conversa direta, TaskCard, miniSpec ou SDD; especificação com aprovação humana entre etapas e testes delegados ao QA; execução por task com Gate 1 QA Validator executando a suíte e Gate 2 Staff Review conferindo arquitetura e ADRs, reprovação em loop até 3 tentativas, só achados baixos virando débito anotado, bloqueio escalando para você e conclusão com git add sem commit" width="720" />
 </p>
 
 ## O que é, em 30 segundos

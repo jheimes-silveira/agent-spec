@@ -9,7 +9,7 @@ sidebar_position: 5
 
 Caminho mais formal. **PRD + (Tech Alignment opcional) + Tech Spec + Task Plan + Tasks**. Para features grandes, multi-persona, greenfield ou que envolvem decisões arquiteturais novas (ADRs).
 
-![Fluxograma animado do SDD: PRD aprovado, tech alignment opcional, Tech Spec aprovada com candidatos a ADR detectados e Task Plan aprovado geram prd.md, tech_spec.md, task_plan.md e tasks/, com ADR criada quando há decisão nova; por task, o executor implementa, o Gate 1 QA Validator aprova para o Gate 2 Staff Review rodar conferindo conformidade com ADRs, reprovação volta em loop até 3 tentativas, só achados baixos viram débito anotado e a aprovação conclui em código confiável](../img/fluxograma-sdd.gif)
+![Fluxograma animado do SDD: PRD com 11 perguntas aprovado por você, tech alignment opcional perguntado após o PRD, Tech Spec na variante web, mobile ou backend com Estratégia de Testes delegada ao QA Test Generator e candidatos a ADR só sinalizados, Task Plan em fases validadas com testes da seção 6 redistribuídos e distribuição aprovada por você; artefatos prd.md, tech_spec.md, task_plan.md, tasks/ e estado em _run/; execução por fases com lote paralelo re-verificado e barreira entre QAs e Tech Reviews, gates sequenciais por task, loop até 3 tentativas, só baixo virando débito anotado e conclusão com git add sem commit](../img/fluxograma-sdd.gif)
 
 > 🗺️ **[Fluxograma completo do SDD](fluxogramas/sdd.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
 
@@ -179,7 +179,11 @@ Paths resolvidos pelas rules `agent-spec-sdd-workflow-rules.md` e `agent-spec-wo
 8. /agent-spec-minispec-run-tasks v{N+1}-debits/...     → executa cleanup
 ```
 
-![Fluxograma animado detalhado do pipeline SDD: PRD aprovado, tech alignment opcional, Tech Spec aprovada na variante da stack com Estratégia de Testes delegada e candidatos a ADR detectados, ADR criada quando há decisão nova, e Task Plan aprovado com fases, dependências e rastreabilidade da história até a task; execução por fases com lote paralelo só quando seguro, gates sequenciais por task com conformidade ADR no Gate 2, loop até 3 tentativas e depois bloqueio com escalada, débito baixo anotado e cleanup opcional via pipeline miniSpec](../img/fluxograma-sdd-detalhe.gif)
+![Parte 1 de 2 do pipeline SDD, geração: entrada direta ou via discovery com source no state, glossário de domínio, PRD com 11 perguntas aprovado, tech alignment opcional perguntado após o PRD, Tech Spec na variante com prioridade de fontes, Estratégia de Testes delegada ao QA Generator, ADRs com conformidade literal e candidatos sinalizados, Task Plan em fases validadas por você e testes da seção 6 redistribuídos com distribuição aprovada; artefatos prd.md, tech_spec.md, task_plan.md, tasks/ e _run/sdd_state.yaml, terminando no nó Pronto para executar](../img/fluxograma-sdd-detalhe-1-geracao.gif)
+
+A parte 2 continua do nó **Pronto para executar**, com a execução e os gates:
+
+![Parte 2 de 2 do pipeline SDD, execução: continuação do nó Pronto para executar, executor resolvido, DAG reconciliado, lote paralelo re-verificado de no máximo 4 com barreira entre todos os QAs e os Tech Reviews aprovados, gates sequenciais com vereditos e conformidade ADR no Gate 2, loop de correção com 3 tentativas no total e escalação de modelo, débito baixo anotado com cleanup manual v{N+1}-debits via miniSpec, bloqueio propagando a dependentes e conclusão com git add sem commit, state atualizado e critérios finais com build e testes](../img/fluxograma-sdd-detalhe-2-execucao.gif)
 
 Aprovação humana **mandatória entre cada etapa**. Claude não avança para tech_spec antes que você aprove o PRD.
 

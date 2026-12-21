@@ -9,8 +9,9 @@ tracejados fluem no sentido das setas, com um ponto "pacote" viajando e
 halo pulsante nos nós de resultado. Conectores são polilinhas explícitas
 com barramentos para ramificações alternativas (escolha de caminho,
 reprovação de gate): o pacote viaja por uma ramificação de cada vez,
-nunca pelas alternativas ao mesmo tempo. Gera 7 GIFs (visão geral,
-resumo e detalhe de cada caminho) e os 3 cartões da tabela do README.
+nunca pelas alternativas ao mesmo tempo. Gera 10 GIFs (visão geral, resumo de cada caminho e detalhe em
+2 partes encadeadas por caminho: geração e execução) e os 3 cartões
+da tabela do README.
 
 Uso:  python3 doc/img/gerar-ilustracoes.py
 Requer Pillow e fontes Noto Serif / Noto Sans (ou equivalentes nos
@@ -18,6 +19,7 @@ caminhos de FONT_CANDIDATES abaixo).
 """
 import math
 import os
+import sys
 import random
 
 from PIL import Image, ImageDraw, ImageFont
@@ -455,344 +457,996 @@ def render_png(spec, filename):
     print(filename, os.path.getsize(path) // 1024, "KB")
 
 
-# Painel de execução idêntico nos 7 GIFs. Semântica fiel às skills de run:
-# linha principal sequencial Executor -> Gate 1 -> Gate 2 -> Código (o
-# Gate 2 só roda se o Gate 1 aprovar); reprovação de cada gate desce para
-# o loop, que volta ao executor; débito baixo é anotação lateral
-# pontilhada, nunca etapa entre loop e código.
-EXEC_PANEL = {
-    "name": "Execução", "full": "mesmo motor nos 3 caminhos",
-    "note": "por task · loop até 3 tentativas",
-    "rows": [
-        {"label": "EXECUÇÃO", "nodes": [("chip", "Executor\nda stack"),
-                                        ("shield", "Gate 1\nQA Validator"),
-                                        ("scale", "Gate 2\nStaff Review")]},
-        {"label": "SAÍDA", "nodes": [("reset", "Loop de\ncorreção"),
-                                     ("list", "Débito baixo\nanotado"),
-                                     ("result", "Código\nconfiável")]},
+# ------------------------------------------------------------------
+# Fluxogramas v2 (auditoria de fidelidade 2026-12-21)
+#
+# Layout flexível por cursor vertical: cabeçalho compacto, painéis
+# empilhados com etapas numeradas e listas curtas, faixa de artefatos,
+# selos de estado (opcional / você aprova / só QA / bloqueia), cartões
+# de decisão e rodapé. Altura por GIF (1620 resumos/visão geral;
+# detalhes divididos em parte 1 geração + parte 2 execução).
+# Conteúdo fiel às skills/agents/rules; divergências do doc/ não são
+# desenhadas (ver auditoria em proactivity/agent-spec-auditoria-fluxo).
+# Animação em fases no ciclo de 60 quadros: especificação, execução
+# aprovando e reprovação+loop não coexistem como sequência; ramifi-
+# cações alternativas (OU) viajam uma de cada vez.
+# ------------------------------------------------------------------
+
+DARKGRAY = (64, 62, 58)
+_FONT_CACHE = {}
+
+
+def F2(kind, size):
+    key = (kind, size)
+    if key not in _FONT_CACHE:
+        _FONT_CACHE[key] = F(kind, size)
+    return _FONT_CACHE[key]
+
+
+def _fit(d, s, font, max_w, ctx):
+    w = text_w(d, s, font)
+    if w > max_w:
+        print(f"  AVISO largura {w:.0f}>{max_w} em {ctx}: {s!r}")
+    return w
+
+
+def _seal(d, x, y, s, color):
+    """Selo pequeno (opcional / você aprova / só QA...). Devolve largura."""
+    f = F2("sans_b", 17)
+    w = text_w(d, s, f) + 22
+    d.rounded_rectangle(box(x, y - 14, x + w, y + 14), radius=14 * S,
+                        fill=WHITE, outline=color, width=2 * S)
+    text(d, (x + w / 2, y - 11), s, f, fill=color, anchor="ma")
+    return w
+
+
+def _badge(d, cx, cy, n, color):
+    d.ellipse(box(cx - 17, cy - 17, cx + 17, cy + 17),
+              fill=YELLOW if color == INK else MAGENTA, outline=color,
+              width=2 * S)
+    text(d, (cx, cy - 13), str(n), F2("sans_b", 20),
+         fill=INK if color == INK else WHITE, anchor="ma")
+
+
+def build_flow_static(spec):
+    h = spec["h"]
+    img = Image.new("RGB", (W * S, h * S), PAPER)
+    d = ImageDraw.Draw(img)
+    words = ["contexto", "agentes", "arquitetura", "testes", "software",
+             "qualidade", "especificação", "processo", "produto", "código",
+             "revisão", "gates"]
+    for i, y in enumerate(range(14, h, 36)):
+        text(d, (-14, y), words[i % len(words)], F2("sans", 17), fill=FAINT)
+        text(d, (W - 42, y + 8), words[(i + 5) % len(words)],
+             F2("sans", 17), fill=FAINT)
+
+    # cabeçalho compacto: chapéu (+ selo de parte), título, 1 subtítulo
+    text(d, (W / 2, 30), spec["kicker"], F2("sans_b", 21), fill=GRAY,
+         anchor="ma")
+    if spec.get("part"):
+        _seal(d, W - 56 - text_w(d, spec["part"], F2("sans_b", 17)) - 22,
+              42, spec["part"], MAGENTA)
+    a, mid, b = spec["title"]
+    tsize = 88
+    while tsize > 64 and (text_w(d, a, F2("serif_b", tsize)) +
+                          text_w(d, mid, F2("serif_i", int(tsize * .59))) +
+                          text_w(d, b, F2("serif_b", tsize)) + 48) > W - 112:
+        tsize -= 4
+    f_title = F2("serif_b", tsize)
+    f_mid = F2("serif_i", int(tsize * .59))
+    wa, wm, wb = (text_w(d, a, f_title), text_w(d, mid, f_mid),
+                  text_w(d, b, f_title))
+    gap = 24
+    x = (W - (wa + wm + wb + 2 * gap)) / 2
+    torn_strip(d, x - 18, 68, x + wa + 18, 172, YELLOW, seed=3)
+    text(d, (x, 72), a, f_title)
+    x += wa + gap
+    text(d, (x, 102), mid, f_mid)
+    x += wm + gap
+    torn_strip(d, x - 18, 68, x + wb + 18, 172, WHITE, seed=11)
+    text(d, (x, 72), b, F2("serif_bi", tsize))
+    d.rectangle(box(x - 4, 168, x + wb + 4, 176), fill=MAGENTA)
+
+    pre, hl, post = spec["subtitle"]
+    f_sub, f_sub_b = F2("sans", 28), F2("sans_b", 28)
+    total = text_w(d, pre, f_sub) + text_w(d, hl, f_sub_b) + \
+        text_w(d, post, f_sub)
+    _fit(d, pre + hl + post, f_sub, W - 112, "subtítulo")
+    x = (W - total) / 2
+    torn_strip(d, x + text_w(d, pre, f_sub) - 5, 196,
+               x + text_w(d, pre, f_sub) + text_w(d, hl, f_sub_b) + 5,
+               232, YELLOW, seed=5, amp=3)
+    text(d, (x, 198), pre, f_sub, fill=GRAY)
+    text(d, (x + text_w(d, pre, f_sub), 198), hl, f_sub_b)
+    text(d, (x + text_w(d, pre, f_sub) + text_w(d, hl, f_sub_b), 198),
+         post, f_sub, fill=GRAY)
+
+    anchors, answers = {}, []
+    y = 258
+    for pi, panel in enumerate(spec["panels"]):
+        color = panel.get("color", INK if pi % 2 == 0 else MAGENTA)
+        text(d, (56, y), panel["name"], F2("serif_b", 37), fill=color)
+        text(d, (56 + text_w(d, panel["name"], F2("serif_b", 37)) + 16,
+                 y + 9), panel["full"], F2("serif_i", 25), fill=GRAY)
+        if panel.get("note"):
+            text(d, (W - 56, y + 12), panel["note"], F2("sans_i", 21),
+                 fill=GRAY, anchor="ra")
+        y0 = y + 52
+        d.rounded_rectangle(box(56, y0, W - 56, y0 + panel["h"]),
+                            radius=22 * S, fill=PANEL, outline=BORDER,
+                            width=2 * S)
+        for gx in range(96, W - 80, 44):
+            for gy in range(y0 + 30, y0 + panel["h"] - 16, 44):
+                d.ellipse(box(gx - 2, gy - 2, gx + 2, gy + 2), fill=DOTS)
+        for item in panel["items"]:
+            _draw_item(d, item, y0, color, anchors, answers)
+        y = y0 + panel["h"] + 24
+
+    # cartões de decisão (2 ou 3 colunas)
+    cards = spec["cards"]
+    n = len(cards)
+    cw = (W - 112 - (n - 1) * 24) / n
+    card_h = spec.get("card_h", 168)
+    for i, (title, color, bar, lines) in enumerate(cards):
+        x0 = 56 + i * (cw + 24)
+        d.rounded_rectangle(box(x0, y, x0 + cw, y + card_h),
+                            radius=16 * S, fill=WHITE, outline=BORDER,
+                            width=2 * S)
+        d.rectangle(box(x0 + 24, y, x0 + cw - 24, y + 8), fill=bar)
+        text(d, (x0 + 26, y + 18), title, F2("serif_bi", 28), fill=color)
+        ly = y + 66
+        for ln in lines:
+            d.rectangle(box(x0 + 26, ly + 8, x0 + 36, ly + 18), fill=bar)
+            _fit(d, ln, F2("sans", 22), cw - 74, f"cartão {title}")
+            text(d, (x0 + 48, ly), ln, F2("sans", 22))
+            ly += 33
+    y += card_h + 22
+    text(d, (W / 2, y), spec["footer"], F2("serif_i", 26), fill=GRAY,
+         anchor="ma")
+    d.rectangle(box(W / 2 - 120, y + 38, W / 2 + 120, y + 44), fill=MAGENTA)
+    if y + 60 > h:
+        print(f"  AVISO conteúdo termina em {y + 60} > altura {h}")
+    return img, answers, anchors
+
+
+def _draw_item(d, it, y0, panel_color, anchors, answers):
+    t = it["t"]
+    color = it.get("color", panel_color)
+    if t == "step":
+        x, y, w = it["x"], y0 + it["y"], it["w"]
+        _badge(d, x + 17, y + 15, it["n"], color)
+        tx = x + 48
+        _fit(d, it["title"], F2("sans_b", 23), w - 48, "step title")
+        text(d, (tx, y), it["title"], F2("sans_b", 23))
+        if it.get("seal"):
+            sw = text_w(d, it["seal"], F2("sans_b", 17)) + 22
+            _seal(d, x + w - sw, y + 15, it["seal"], color)
+        ly = y + 34
+        for ln in it.get("lines", []):
+            _fit(d, ln, F2("sans", 20), w - 48, f"step {it['title']}")
+            text(d, (tx, ly), ln, F2("sans", 20), fill=DARKGRAY)
+            ly += 27
+        if it.get("id"):
+            anchors[it["id"]] = (x + 17, y + 15)
+    elif t == "node":
+        cx, cy = it["x"], y0 + it["y"]
+        r = it.get("r", 32)
+        if it.get("result"):
+            answers.append((cx, cy, color,
+                            YELLOW if color == INK else WHITE, r))
+        else:
+            d.ellipse(box(cx - r, cy - r, cx + r, cy + r), fill=WHITE,
+                      outline=color, width=3 * S)
+            icon(d, it["icon"], cx, cy, color)
+        lab_y = cy - r - 54 if it.get("label_above") else cy + r + 8
+        text(d, (cx, lab_y), it["label"], F2("sans_b", 22), anchor="ma",
+             spacing=2)
+        ly = lab_y + 30 * (it["label"].count("\n") + 1)
+        for ln in it.get("sub", []):
+            text(d, (cx, ly), ln, F2("sans", 19), fill=DARKGRAY,
+                 anchor="ma")
+            ly += 25
+        if it.get("seal"):
+            sw = text_w(d, it["seal"], F2("sans_b", 17)) + 22
+            _seal(d, cx - sw / 2, cy - r - 18, it["seal"], color)
+        if it.get("id"):
+            anchors[it["id"]] = (cx, cy)
+    elif t == "list":
+        x, y, w = it["x"], y0 + it["y"], it["w"]
+        if it.get("title"):
+            text(d, (x, y), it["title"], F2("sans_b", 22), fill=color)
+            y += 34
+        for ln in it["lines"]:
+            d.rectangle(box(x, y + 8, x + 10, y + 18), fill=color)
+            _fit(d, ln, F2("sans", 20), w - 24, "list")
+            text(d, (x + 22, y), ln, F2("sans", 20), fill=DARKGRAY)
+            y += 28
+        if it.get("id"):
+            anchors[it["id"]] = (x, y0 + it["y"])
+    elif t == "chips":
+        x, y = it["x"], y0 + it["y"]
+        if it.get("title"):
+            text(d, (x, y), it["title"], F2("sans_b", 19), fill=color)
+            y += 32
+        cx = x
+        for name, note in it["items"]:
+            f = F2("sans_b", 19)
+            w = max(text_w(d, name, f),
+                    text_w(d, note, F2("sans", 17)) if note else 0) + 28
+            if cx + w > W - 80:
+                cx = x
+                y += 72
+            d.rounded_rectangle(box(cx, y, cx + w, y + 60), radius=12 * S,
+                                fill=WHITE, outline=BORDER, width=2 * S)
+            text(d, (cx + w / 2, y + 7), name, f, anchor="ma")
+            if note:
+                text(d, (cx + w / 2, y + 33), note, F2("sans", 17),
+                     fill=GRAY, anchor="ma")
+            cx += w + 16
+        if it.get("id"):
+            anchors[it["id"]] = (x, y0 + it["y"])
+    elif t == "note":
+        text(d, (it["x"], y0 + it["y"]), it["s"],
+             F2("sans_i", it.get("size", 20)), fill=GRAY,
+             anchor=it.get("anchor", "la"))
+
+
+def _resolve(anchors, pts):
+    out = []
+    for p in pts:
+        if isinstance(p[0], str):
+            ax, ay = anchors[p[0]]
+            out.append((ax + p[1], ay + p[2]))
+        else:
+            out.append(p)
+    return out
+
+
+def render_flow_gif(spec, filename):
+    static, answers, anchors = build_flow_static(spec)
+    conns = []
+    for link in spec.get("links", []):
+        c = dict(link)
+        c["pts"] = _resolve(anchors, link["pts"])
+        conns.append(c)
+    pills = [(x, y, s, col) for x, y, s, col in spec.get("pills", [])]
+    junctions = [_resolve(anchors, [j[:1] + j[1:3] if isinstance(j[0], str)
+                                    else j[:2]])[0] + (j[-1],)
+                 for j in spec.get("junctions", [])]
+    h = spec["h"]
+    pal = static.resize((W, h), Image.LANCZOS).quantize(colors=256)
+    frames = []
+    n = 60
+    for fr in range(n):
+        img = static.copy()
+        d = ImageDraw.Draw(img, "RGBA")
+        phase = (fr / n) * 19 * 3
+        for c in conns:
+            draw_connector(d, c, phase, frame=fr)
+        arrowheads(d, conns)
+        draw_annotations(d, {"pills": pills, "junctions": junctions})
+        t = (fr % 30) / 30
+        for cx, cy, fill_c, icon_c, r in answers:
+            rr = r + 5 + t * 18
+            d.ellipse(box(cx - rr, cy - rr, cx + rr, cy + rr),
+                      outline=fill_c + (int(190 * (1 - t)),), width=3 * S)
+            d.ellipse(box(cx - r, cy - r, cx + r, cy + r), fill=fill_c)
+            icon(d, "answer", cx, cy - 1, icon_c)
+            answer_check(d, cx, cy - 3, fill_c)
+        frames.append(img.resize((W, h), Image.LANCZOS)
+                      .quantize(palette=pal, dither=Image.NONE))
+    path = os.path.join(OUT, filename)
+    frames[0].save(path, save_all=True, append_images=frames[1:],
+                   duration=50, loop=0, optimize=True, disposal=1)
+    print(filename, f"{W}x{h}", os.path.getsize(path) // 1024, "KB")
+
+
+def L(pts, color=INK, window=None, arrow=True, packet=True, style="dash"):
+    return {"pts": pts, "color": color, "window": window, "arrow": arrow,
+            "packet": packet, "style": style}
+
+
+# ---- blocos reutilizáveis de conteúdo (fidelidade: ver auditoria) ----
+
+def step(n, title, lines, x, y, w, seal=None, sid=None):
+    return {"t": "step", "n": n, "title": title, "lines": lines,
+            "x": x, "y": y, "w": w, "seal": seal, "id": sid}
+
+
+def nd(icon_, label, x, y, sub=None, sid=None, result=False, seal=None,
+       color=None):
+    it = {"t": "node", "icon": icon_, "label": label, "x": x, "y": y,
+          "sub": sub or [], "id": sid, "result": result, "seal": seal}
+    if color:
+        it["color"] = color
+    return it
+
+
+def exec_panel(prefix, orch_title, orch_lines, gate2_note=None,
+               extra_items=None, h=420):
+    """Painel de execução fiel: orquestração + gates sequenciais +
+    desfechos. Varia por caminho nas linhas de orquestração."""
+    items = [
+        step(1, orch_title, orch_lines, 84, 18, 912, sid=f"{prefix}-orch"),
+        nd("chip", "Executor", 190, 196,
+           ["agente seu ou Default", "task + ADRs + testes"],
+           sid=f"{prefix}-exec", color=MAGENTA),
+        nd("shield", "Gate 1 · QA", 450, 196,
+           ["critérios e escopo", "executa a suíte"],
+           sid=f"{prefix}-g1", color=MAGENTA),
+        nd("scale", "Gate 2 · Staff", 710, 196,
+           ["arquitetura e ADRs", gate2_note or "segurança profunda"],
+           sid=f"{prefix}-g2", color=MAGENTA),
+        nd("doc", "git add", 920, 196,
+           ["sem commit", "status + relatório"],
+           sid=f"{prefix}-done", result=True, color=MAGENTA),
+        nd("reset", "Loop de\ncorreção", 190, 330 - 58, [], sid=f"{prefix}-loop",
+           color=MAGENTA),
+    ]
+    # fileira de desfechos mais baixa fica em painel próprio nos detalhes;
+    # aqui loop/débito/bloqueio entram como lista sob os gates
+    items = items[:-1] + [
+        {"t": "list", "x": 84, "y": 356, "w": 440, "color": MAGENTA,
+         "lines": ["reprovou: loop até 3 tentativas",
+                   "só baixo: débito anotado no run-report"]},
+        {"t": "list", "x": 556, "y": 356, "w": 440, "color": MAGENTA,
+         "lines": ["3 reprovações: Bloqueado, escala para você",
+                   "gates da task podem ser [qa] ou none"]},
+    ] + (extra_items or [])
+    links = [
+        L([(f"{prefix}-exec", 36, 0), (f"{prefix}-g1", -42, 0)],
+          MAGENTA_SOFT, window=(20, 10)),
+        L([(f"{prefix}-g1", 36, 0), (f"{prefix}-g2", -42, 0)],
+          MAGENTA_SOFT, window=(30, 10)),
+        L([(f"{prefix}-g2", 36, 0), (f"{prefix}-done", -42, 0)],
+          MAGENTA_SOFT, window=(40, 10)),
+        # reprovação dos dois gates desce para a lista de desfechos
+        L([(f"{prefix}-g2", 0, 36), (f"{prefix}-g2", 0, 134),
+           (f"{prefix}-exec", -84, 164), (f"{prefix}-exec", -84, 0),
+           (f"{prefix}-exec", -42, 0)], MAGENTA_SOFT, window=(46, 14)),
+    ]
+    return {"name": "Execução", "full": "orquestrador delega, gates validam",
+            "note": "por task · loop até 3 tentativas", "color": MAGENTA,
+            "h": h, "items": items}, links
+
+
+FLOW_GIFS = {}
+
+# ============================ VISÃO GERAL ============================
+FLOW_GIFS["fluxograma-visao-geral.gif"] = {
+    "kicker": "* SPEC-DRIVEN DEVELOPMENT COM IA",
+    "title": ("AgentSpec", "em", "fluxo"),
+    "subtitle": ("Discovery opcional, especificação aprovada e ",
+                 "gates por task", "."),
+    "h": 1700,
+    "panels": [
+        {"name": "Discovery", "full": "pré-refinamento, só se a ideia está vaga",
+         "note": "ideia cristalina entra direto", "color": INK, "h": 292,
+         "items": [
+             step(1, "Ancoragem no projeto",
+                  ["lê CLAUDE.md, README e rules",
+                   "varre specs e PRDs existentes"], 84, 18, 440),
+             step(2, "Esqueleto de rumos",
+                  ["3 a 5 ramos ortogonais",
+                   "pausa: você valida os ramos"], 556, 18, 440,
+                  seal="você valida"),
+             step(3, "Tree of Thought",
+                  ["2 a 3 direções por ramo",
+                   "exemplo concreto e viabilidade"], 84, 128, 440),
+             step(4, "Convergência e recomendação",
+                  ["escolhido = escopo; resto fora",
+                   "selector recomenda, você decide"], 556, 128, 440),
+             {"t": "note", "x": 540, "y": 248,
+              "s": "critérios: amplitude · personas · novidade · decisão arquitetural nova",
+              "anchor": "ma"},
+         ]},
+        {"name": "Escolha", "full": "você escolhe 1 caminho · OU",
+         "note": "override é respeitado e registrado", "color": INK,
+         "h": 304,
+         "items": [
+             nd("search", "Conversa\ndireta", 180, 92,
+                ["explorar ou spike", "sem artefato/gates",
+                 "cresceu? discovery"], sid="ov-conv"),
+             nd("bolt", "TaskCard", 420, 92,
+                ["1 task pontual", "11 seções, aceite",
+                 "CRUD: Fast-Path"], sid="ov-tc"),
+             nd("layers", "miniSpec", 660, 92,
+                ["2 a 3 rumos", "intent, scope, tasks",
+                 "sem decisão nova"], sid="ov-ms"),
+             nd("book", "SDD", 900, 92,
+                ["4+ rumos/greenfield", "PRD, tech spec, tasks",
+                 "decisão nova"], sid="ov-sdd"),
+             {"t": "note", "x": 540, "y": 266,
+              "s": "decisão transversal nova? ADR recomendada antes do framework",
+              "anchor": "ma"},
+         ]},
+        {"name": "Especificação e execução",
+         "full": "aprovação onde o caminho pede", "color": MAGENTA,
+         "h": 368,
+         "items": [
+             step(1, "Especificar primeiro",
+                  ["artefatos e testes delegados ao QA",
+                   "miniSpec/SDD aprovam; TaskCard direto"],
+                  84, 18, 440, seal="por caminho"),
+             step(2, "Executar por task",
+                  ["orquestrador delega ao executor da stack",
+                   "fases, deps e lote só seguro"],
+                  556, 18, 440),
+             nd("shield", "Gate 1 · QA", 300, 196,
+                ["critérios, escopo", "executa a suíte"], sid="ov-g1",
+                color=MAGENTA),
+             nd("scale", "Gate 2 · Staff", 580, 196,
+                ["arquitetura, ADRs", "segurança profunda"], sid="ov-g2",
+                color=MAGENTA),
+             nd("doc", "git add", 860, 196,
+                ["sem commit", "status + relatório"], sid="ov-done",
+                result=True, color=MAGENTA),
+             {"t": "note", "x": 540, "y": 330,
+              "s": "reprovou: loop até 3 tentativas · só baixo vira débito · bloqueou: escala para você",
+              "anchor": "ma"},
+         ]},
     ],
+    "links": [
+        L([("ov-conv", 0, -70), ("ov-conv", 0, -42)], INK, window=(0, 15)),
+        L([("ov-tc", 0, -70), ("ov-tc", 0, -42)], INK, window=(15, 15)),
+        L([("ov-ms", 0, -70), ("ov-ms", 0, -42)], INK, window=(30, 15)),
+        L([("ov-sdd", 0, -70), ("ov-sdd", 0, -42)], INK, window=(45, 15)),
+        L([("ov-g1", 36, 0), ("ov-g2", -42, 0)], MAGENTA_SOFT,
+          window=(20, 12)),
+        L([("ov-g2", 36, 0), ("ov-done", -42, 0)], MAGENTA_SOFT,
+          window=(32, 12)),
+    ],
+    "cards": [
+        ("Suba de caminho quando", MAGENTA, MAGENTA,
+         ["mais rumos, personas ou risco",
+          "decisão arquitetural nova: SDD"]),
+        ("Desça de caminho quando", INK, YELLOW,
+         ["escopo pontual e fechado: TaskCard",
+          "só explorar: conversa direta"]),
+    ],
+    "footer": "Dúvidas sobre o framework? Pergunte ao /agent-spec-guide",
 }
-_EY0, _EY1 = PANEL_Y[1] + ROW_DY[0], PANEL_Y[1] + ROW_DY[1]  # 840, 988
-_BUS = _EY0 + 56  # 896: barramento de reprovação, acima dos nós da saída
-EXEC_LINKS = [
-    hlink((1, 0, 0), (1, 0, 1), MAGENTA_SOFT, window=(0, 15)),
-    hlink((1, 0, 1), (1, 0, 2), MAGENTA_SOFT, window=(15, 15)),
-    vlink((1, 0, 2), (1, 1, 2), MAGENTA_SOFT, window=(30, 15)),
-    # reprovação do Gate 1: desce ao barramento e vai ao loop (Gate 2 nem roda)
-    conn([(COLS[1], _EY0 + R_NODE + 4), (COLS[1], _BUS),
-          (COLS[0], _BUS), (COLS[0], _EY1 - R_NODE - 10)],
-         MAGENTA_SOFT, window=(45, 8)),
-    # reprovação do Gate 2: sai pela diagonal até o mesmo barramento
-    conn([(COLS[2] - 24, _EY0 + 24), (COLS[2] - 60, _BUS),
-          (COLS[0], _BUS), (COLS[0], _EY1 - R_NODE - 10)],
-         MAGENTA_SOFT, window=(53, 7)),
-    # loop volta ao executor pela esquerda
-    conn([(COLS[0] - R_NODE - 4, _EY1), (168, _EY1), (168, _EY0),
-          (COLS[0] - R_NODE - 10, _EY0)], MAGENTA_SOFT, window=(0, 12)),
-    # débito baixo: anotação pontilhada sem seta, ligada aos gates
-    conn([(COLS[1], _EY1 - R_NODE - 4), (COLS[1], _BUS + 14)],
-         MAGENTA_SOFT, arrow=False, packet=False, style="dot"),
-]
-EXEC_PILLS = [
-    (715, _EY0, "aprovou", MAGENTA),
-    (945, _BUS + 15, "aprovou", MAGENTA),
-    (380, _BUS, "reprovou: crítico/alto/médio", MAGENTA),
-    (COLS[1], _BUS + 36, "só baixo: anota, não bloqueia", MAGENTA),
-]
-EXEC_JUNCTIONS = [(COLS[1], _BUS, MAGENTA_SOFT), (COLS[0], _BUS, MAGENTA_SOFT)]
-EXEC_ROTATED = [(152, (_EY0 + _EY1) / 2, "volta ao executor", MAGENTA)]
 
 
-def spec_links(*links):
-    return list(links) + EXEC_LINKS
-
-
-def spec_pills(*pills):
-    return list(pills) + EXEC_PILLS
-
-
-# Ramificação de escolha da visão geral: o selector recomenda e o usuário
-# escolhe 1 dos 3 caminhos de código (OU, nunca os 3 em série).
-_CY0, _CY1 = PANEL_Y[0] + ROW_DY[0], PANEL_Y[0] + ROW_DY[1]  # 454, 602
-_CHOICE_BUS = _CY0 + 72  # 526
-CHOICE_LINKS = [
-    conn([(COLS[2], _CY0 + R_NODE + 4), (COLS[2], _CHOICE_BUS),
-          (COLS[c], _CHOICE_BUS), (COLS[c], _CY1 - R_NODE - 10)],
-         INK, window=(c * 20, 20))
-    for c in range(3)
-]
-CHOICE_JUNCTIONS = [(COLS[c], _CHOICE_BUS, INK) for c in range(3)]
-
-
-def approval_links():
-    """Etapas -> artefatos verticais (miniSpec/SDD), pacotes em sequência."""
-    return [
-        hlink((0, 0, 0), (0, 0, 1), INK, window=(0, 20)),
-        hlink((0, 0, 1), (0, 0, 2), INK, window=(20, 20)),
-        vlink((0, 0, 0), (0, 1, 0), INK, window=(40, 20)),
-        vlink((0, 0, 1), (0, 1, 1), INK, window=(40, 20)),
-        vlink((0, 0, 2), (0, 1, 2), INK, window=(40, 20)),
-    ]
-
-
-APPROVAL_PILLS = [
-    (395, _CY0 - 30, "aprova", INK),
-    (395, _CY0 + 2, "tech alignment opcional", INK),
-    (715, _CY0, "aprova", INK),
-]
-
-
-def taskcard_links():
-    return [
-        hlink((0, 0, 0), (0, 0, 1), INK, window=(0, 20)),
-        hlink((0, 0, 1), (0, 0, 2), INK, window=(20, 20)),
-        hlink((0, 1, 0), (0, 1, 1), INK, window=(0, 15)),
-        vlink((0, 1, 1), (0, 0, 1), INK, window=(15, 15)),
-        vlink((0, 0, 2), (0, 1, 2), INK, window=(40, 20)),
-    ]
-
-
-TASKCARD_PILLS = [
-    (395, _CY1 - 28, "contribui", INK),
-    (COLS[1], _CHOICE_BUS, "entra na geração", INK),
-    (COLS[2], _CHOICE_BUS, "contidos no arquivo", INK),
-]
-
-
-
-DIAGRAMS = {
-    "fluxograma-visao-geral.gif": {
-        "kicker": "* SPEC-DRIVEN DEVELOPMENT COM IA",
-        "title": ("AgentSpec", "em", "fluxo"),
-        "subtitle": ("Especifique antes de codar, no tamanho certo da demanda.",
-                     ("O caminho certo ", "para cada tamanho", " de demanda.")),
-        "panels": [
-            {"name": "Escolha", "full": "discovery antes do código",
-             "note": "só explorar? conversa direta, sem gates",
-             "rows": [
-                 {"label": "ENTRADA", "nodes": [("user", "Demanda\nambígua"),
-                                                ("search", "Pré-refinamento\nopcional"),
-                                                ("scale", "Strategy Selector\nrecomenda")]},
-                 {"label": "CAMINHOS", "nodes": [("bolt", "TaskCard\n1 task"),
-                                                 ("layers", "miniSpec\n1 a 3 histórias"),
-                                                 ("book", "SDD\nfeature complexa")]},
-             ]},
-            EXEC_PANEL,
-        ],
-        "links": spec_links(
-            hlink((0, 0, 0), (0, 0, 1), INK, window=(0, 20)),
-            hlink((0, 0, 1), (0, 0, 2), INK, window=(20, 20)),
-            *CHOICE_LINKS),
-        "pills": spec_pills(
-            (395, _CY0, "se a ideia está vaga", INK),
-            (715, _CHOICE_BUS, "você escolhe 1 caminho · OU", INK)),
-        "junctions": CHOICE_JUNCTIONS + EXEC_JUNCTIONS,
-        "rotated": EXEC_ROTATED,
-        "cards": [
-            ("Explorar ou pequena?", INK, YELLOW,
-             ["Conversa direta: sem artefato/gates",
-              "TaskCard: 1 task, 1 a 3 arquivos"]),
-            ("Média ou complexa?", MAGENTA, MAGENTA,
-             ["miniSpec: 1 a 3 histórias",
-              "SDD: decisão arquitetural nova"]),
-        ],
-        "footer": "Dúvidas sobre o framework? Pergunte ao /agent-spec-guide",
-    },
-    "fluxograma-taskcard.gif": {
-        "kicker": "* CAMINHO LEVE DO AGENTSPEC",
-        "title": ("TaskCard", "em", "1 task"),
-        "subtitle": ("Uma entrega atômica, com escopo fechado e aceite objetivo.",
-                     ("1 task por vez, ", "sem cerimônia", " a mais.")),
-        "panels": [
-            {"name": "Geração", "full": "taskcard-generate",
-             "note": "11 seções, testes delegados",
-             "rows": [
-                 {"label": "ENTRADA", "nodes": [("user", "Pedido\npontual"),
-                                                ("docplus", "Gerar\nTaskCard"),
-                                                ("doc", "task-01-\nslug.md")]},
-                 {"label": "CONTEÚDO", "nodes": [("spark", "QA Test\nGenerator"),
-                                                 ("list", "Seção 10\nde testes"),
-                                                 ("shield", "Critérios\nde aceite")]},
-             ]},
-            EXEC_PANEL,
-        ],
-        "links": spec_links(*taskcard_links()),
-        "pills": spec_pills(*TASKCARD_PILLS),
-        "junctions": EXEC_JUNCTIONS,
-        "rotated": EXEC_ROTATED,
-        "cards": [
-            ("Use TaskCard quando", INK, YELLOW,
-             ["Escopo fechado em 1 a 3 arquivos",
-              "CRUD Fast-Path: só Gate 1 (QA)"]),
-            ("Suba de caminho quando", MAGENTA, MAGENTA,
-             ["Várias histórias: miniSpec",
-              "Decisão arquitetural nova: SDD"]),
-        ],
-        "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
-    },
-    "fluxograma-minispec.gif": {
-        "kicker": "* CAMINHO INTERMEDIÁRIO DO AGENTSPEC",
-        "title": ("miniSpec", "em", "1 a 3 US"),
-        "subtitle": ("Feature média com rastreabilidade, sem o peso do SDD.",
-                     ("Intent, Scope e Tasks ", "na medida certa", " da feature.")),
-        "panels": [
-            {"name": "Especificação", "full": "intent, scope e tasks",
-             "note": "aprovação humana entre etapas",
-             "rows": [
-                 {"label": "ETAPAS", "nodes": [("book", "Intent\no quê e por quê"),
-                                               ("layers", "Scope\no como · variante"),
-                                               ("list", "Tasks\ntestes §5 do QA")]},
-                 {"label": "ARTEFATOS", "nodes": [("doc", "intent.md"),
-                                                  ("doc", "scope.md"),
-                                                  ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
-             ]},
-            EXEC_PANEL,
-        ],
-        "links": spec_links(*approval_links()),
-        "pills": spec_pills(*APPROVAL_PILLS),
-        "junctions": EXEC_JUNCTIONS,
-        "rotated": EXEC_ROTATED,
-        "cards": [
-            ("Use miniSpec quando", INK, YELLOW,
-             ["1 a 3 histórias de usuário",
-              "Módulo existente, sem ADR nova"]),
-            ("Suba de caminho quando", MAGENTA, MAGENTA,
-             ["4+ histórias ou multi-persona",
-              "Greenfield ou risco alto: SDD"]),
-        ],
-        "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
-    },
-    "fluxograma-sdd.gif": {
-        "kicker": "* CAMINHO COMPLETO DO AGENTSPEC",
-        "title": ("SDD", "com", "PRD"),
-        "subtitle": ("Feature complexa alinhada antes de qualquer código.",
-                     ("Produto, arquitetura e testes ", "rastreados", " até a task.")),
-        "panels": [
-            {"name": "Especificação", "full": "prd, tech spec e task plan",
-             "note": "aprovação humana entre etapas",
-             "rows": [
-                 {"label": "ETAPAS", "nodes": [("book", "PRD\no quê e por quê"),
-                                               ("layers", "Tech Spec\no como + ADR"),
-                                               ("list", "Task Plan\nfases e tasks")]},
-                 {"label": "ARTEFATOS", "nodes": [("doc", "prd.md"),
-                                                  ("doc", "tech_spec.md"),
-                                                  ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
-             ]},
-            EXEC_PANEL,
-        ],
-        "links": spec_links(*approval_links()),
-        "pills": spec_pills(*APPROVAL_PILLS),
-        "junctions": EXEC_JUNCTIONS,
-        "rotated": EXEC_ROTATED,
-        "cards": [
-            ("Use SDD quando", INK, YELLOW,
-             ["4+ histórias ou multi-persona",
-              "ADR nova ou greenfield"]),
-            ("Desça de caminho quando", MAGENTA, MAGENTA,
-             ["1 a 3 histórias: miniSpec",
-              "Task isolada e fechada: TaskCard"]),
-        ],
-        "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
-    },
-    # GIFs de detalhe: mesma morfologia dos resumos, conteúdo do pipeline
-    # completo de cada arquivo em doc/frameworks/.
-    "fluxograma-taskcard-detalhe.gif": {
-        "kicker": "* PIPELINE COMPLETO DO TASKCARD",
-        "title": ("TaskCard", "em", "detalhe"),
-        "subtitle": ("Entrada direta ou discovery opcional que recomenda.",
-                     ("Perguntas, 11 seções e ", "aceite objetivo", " antes do código.")),
-        "panels": [
-            {"name": "Geração", "full": "perguntas e template completo",
-             "note": "pode decompor em N TaskCards",
-             "rows": [
-                 {"label": "ENTRADA", "nodes": [("user", "Pedido\ndireto"),
-                                                ("docplus", "Gerar com\nperguntas"),
-                                                ("doc", "task-01-slug.md\n11 seções")]},
-                 {"label": "CONTEÚDO", "nodes": [("spark", "QA Test\nGenerator"),
-                                                 ("list", "Seção 10\nde testes"),
-                                                 ("shield", "Critérios\nde aceite")]},
-             ]},
-            EXEC_PANEL,
-        ],
-        "links": spec_links(*taskcard_links()),
-        "pills": spec_pills(*TASKCARD_PILLS),
-        "junctions": EXEC_JUNCTIONS,
-        "rotated": EXEC_ROTATED,
-        "cards": [
-            ("Standard", INK, YELLOW,
-             ["11 seções, Gate 1 + Gate 2",
-              "N TaskCards + task_plan se exigir"]),
-            ("CRUD Fast-Path", MAGENTA, MAGENTA,
-             ["Template enxuto, só Gate 1 (QA)",
-              "Conclusão: git add, sem commit"]),
-        ],
-        "footer": "Reprovou 3 vezes? Bloqueia e escala para você decidir",
-    },
-    "fluxograma-minispec-detalhe.gif": {
-        "kicker": "* PIPELINE COMPLETO DO MINISPEC",
-        "title": ("miniSpec", "em", "detalhe"),
-        "subtitle": ("Cada etapa aprovada antes de a próxima começar.",
-                     ("Fases e dependências ", "respeitadas", " na execução.")),
-        "panels": [
-            {"name": "Especificação", "full": "scope na variante da stack",
-             "note": "aprovação humana entre etapas",
-             "rows": [
-                 {"label": "ETAPAS", "nodes": [("book", "Intent\naprovado"),
-                                               ("layers", "Scope\naprovado"),
-                                               ("list", "Tasks\ntestes §5 do QA")]},
-                 {"label": "ARTEFATOS", "nodes": [("doc", "intent.md"),
-                                                  ("doc", "scope.md"),
-                                                  ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
-             ]},
-            EXEC_PANEL,
-        ],
-        "links": spec_links(*approval_links()),
-        "pills": spec_pills(*APPROVAL_PILLS),
-        "junctions": EXEC_JUNCTIONS,
-        "rotated": EXEC_ROTATED,
-        "cards": [
-            ("Execução por fases", INK, YELLOW,
-             ["Dependências respeitadas",
-              "Lote paralelo só quando seguro"]),
-            ("Cleanup opcional", MAGENTA, MAGENTA,
-             ["Débitos baixos no run-report",
-              "v{N+1}-debits com gates só QA"]),
-        ],
-        "footer": "Reprovou 3 vezes? Bloqueia e escala para você decidir",
-    },
-    "fluxograma-sdd-detalhe.gif": {
-        "kicker": "* PIPELINE COMPLETO DO SDD",
-        "title": ("SDD", "em", "detalhe"),
-        "subtitle": ("Produto e arquitetura aprovados antes das tasks.",
-                     ("Rastreabilidade ", "da história", " até o teste.")),
-        "panels": [
-            {"name": "Especificação", "full": "variante e estratégia de testes",
-             "note": "aprovação humana entre etapas",
-             "rows": [
-                 {"label": "ETAPAS", "nodes": [("book", "PRD\naprovado"),
-                                               ("layers", "Tech Spec\ncandidatos a ADR"),
-                                               ("list", "Task Plan\nUS até a task")]},
-                 {"label": "ARTEFATOS", "nodes": [("doc", "prd.md"),
-                                                  ("doc", "tech_spec.md"),
-                                                  ("docplus", "task_plan.md\n+ tasks/Tn.md")]},
-             ]},
-            EXEC_PANEL,
-        ],
-        "links": spec_links(*approval_links()),
-        "pills": spec_pills(*APPROVAL_PILLS),
-        "junctions": EXEC_JUNCTIONS,
-        "rotated": EXEC_ROTATED,
-        "cards": [
-            ("ADR sem automatismo", INK, YELLOW,
-             ["Candidatos detectados na Tech Spec",
-              "ADR criada se há decisão nova"]),
-            ("Execução e cleanup", MAGENTA, MAGENTA,
-             ["Gate 2 confere conformidade ADR",
-              "Cleanup via pipeline miniSpec"]),
-        ],
-        "footer": "Reprovou 3 vezes? Bloqueia e escala para você decidir",
-    },
+# ============================ RESUMOS ============================
+_tc_exec, _tc_links = exec_panel(
+    "tc", "1 card por vez, nunca paraleliza",
+    ["dependências checadas antes; aceite §9 conferido pré-gates",
+     "gates da card: [qa, tech_review], [qa] ou none"])
+FLOW_GIFS["fluxograma-taskcard.gif"] = {
+    "kicker": "* CAMINHO LEVE DO AGENTSPEC",
+    "title": ("TaskCard", "em", "1 task"),
+    "subtitle": ("Escopo pontual, aceite objetivo, ",
+                 "sem aprovação prévia", "."),
+    "h": 1680,
+    "panels": [
+        {"name": "Geração", "full": "taskcard-generate",
+         "note": "discovery opcional recomenda", "color": INK, "h": 470,
+         "items": [
+             step(1, "Frente e modo",
+                  ["web, mobile ou backend",
+                   "Standard ou CRUD Fast-Path"], 84, 18, 440),
+             step(2, "Análise do projeto",
+                  ["regras, codebase e reuso",
+                   "inventário de ADRs aplicáveis"], 556, 18, 440),
+             step(3, "Perguntas, 1 a 1",
+                  ["só as lacunas do pedido",
+                   "anti-agregação: quebrar se grande?"],
+                  84, 128, 440, seal="você responde"),
+             step(4, "Heurística da task",
+                  ["model, risk e gates na §1",
+                   "você pode editar antes de executar"],
+                  556, 128, 440),
+             step(5, "11 seções salvas",
+                  ["objetivo, escopo dentro/fora, guardrails",
+                   "arquivos, aceite §9 e checklist"],
+                  84, 238, 440, seal="sem aprovação"),
+             step(6, "Seção 10 delegada ao QA",
+                  ["QA Test Generator desenha os testes",
+                   "rastreabilidade aceite p/ testes"],
+                  556, 238, 440),
+             {"t": "chips", "x": 84, "y": 356, "title": "ARTEFATOS",
+              "items": [("tasks/task-01-slug.md", "a TaskCard"),
+                        ("task_plan.md", "só se 2+ cards"),
+                        ("_run/test-cases.json", "testes gerados")]},
+         ]},
+        _tc_exec,
+    ],
+    "links": _tc_links,
+    "cards": [
+        ("Standard", INK, YELLOW,
+         ["11 seções completas",
+          "decompõe em N cards se exigir"]),
+        ("CRUD Fast-Path", MAGENTA, MAGENTA,
+         ["2 perguntas, template enxuto",
+          "1 card do CRUD, gates só QA"]),
+    ],
+    "card_h": 150,
+    "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
 }
+
+_ms_exec, _ms_links = exec_panel(
+    "ms", "Por fases, dependências e lote seguro",
+    ["DAG do task_plan reconciliado com cada task",
+     "lote paralelo re-verificado, máx. 4; sem barreira entre tasks"])
+FLOW_GIFS["fluxograma-minispec.gif"] = {
+    "kicker": "* CAMINHO INTERMEDIÁRIO DO AGENTSPEC",
+    "title": ("miniSpec", "em", "2 a 3 rumos"),
+    "subtitle": ("Intent, scope e tasks aprovados ",
+                 "etapa a etapa", "."),
+    "h": 1680,
+    "panels": [
+        {"name": "Especificação", "full": "intent, scope e tasks",
+         "note": "salva antes de aprovar", "color": INK, "h": 470,
+         "items": [
+             step(1, "Intent: o quê e por quê",
+                  ["5 perguntas, zero técnico",
+                   "problema, histórias e critérios"],
+                  84, 18, 440, seal="você aprova"),
+             step(2, "Tech alignment opcional",
+                  ["você invoca entre intent e scope",
+                   "propõe soluções, não reabre produto"],
+                  556, 18, 440, seal="opcional"),
+             step(3, "Scope: o como",
+                  ["variante web, mobile ou backend",
+                   "incluído, fora e todos os arquivos"],
+                  84, 128, 440, seal="você aprova"),
+             step(4, "ADRs e candidatos",
+                  ["conformidade literal com ADRs",
+                   "candidato sinalizado, nunca criado"],
+                  556, 128, 440),
+             step(5, "Tasks atômicas",
+                  ["fases, dependências e símbolos",
+                   "paralelismo derivado, nunca autorado"],
+                  84, 238, 440, seal="você aprova"),
+             step(6, "Testes §5 delegados ao QA",
+                  ["consolidados por camada",
+                   "qa_context condensado p/ o QA"],
+                  556, 238, 440),
+             {"t": "chips", "x": 84, "y": 356, "title": "ARTEFATOS",
+              "items": [("intent.md", ""), ("scope.md", ""),
+                        ("task_plan.md", "índice"),
+                        ("tasks/Tn.md", ""),
+                        ("_run/minispec_state.yaml", "estado")]},
+         ]},
+        _ms_exec,
+    ],
+    "links": _ms_links,
+    "cards": [
+        ("Use miniSpec quando", INK, YELLOW,
+         ["incremento em módulo existente",
+          "sem decisão transversal nova"]),
+        ("Suba para SDD quando", MAGENTA, MAGENTA,
+         ["4+ rumos ou multi-persona",
+          "greenfield ou ADR nova"]),
+    ],
+    "card_h": 150,
+    "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
+}
+
+_sdd_exec, _sdd_links = exec_panel(
+    "sdd", "Por fases, dependências e lote seguro",
+    ["DAG do task_plan reconciliado com cada task",
+     "lote máx. 4; barreira: todos os QAs antes dos Tech Reviews"])
+FLOW_GIFS["fluxograma-sdd.gif"] = {
+    "kicker": "* CAMINHO COMPLETO DO AGENTSPEC",
+    "title": ("SDD", "com", "PRD"),
+    "subtitle": ("Produto e arquitetura aprovados ",
+                 "antes das tasks", "."),
+    "h": 1680,
+    "panels": [
+        {"name": "Especificação", "full": "prd, tech spec e task plan",
+         "note": "salva antes de aprovar", "color": INK, "h": 470,
+         "items": [
+             step(1, "PRD: o quê e por quê",
+                  ["11 perguntas; histórias e critérios",
+                   "US sem critério bloqueia salvar"],
+                  84, 18, 440, seal="você aprova"),
+             step(2, "Tech alignment opcional",
+                  ["perguntado após aprovar o PRD",
+                   "propõe soluções com alternativas"],
+                  556, 18, 440, seal="opcional"),
+             step(3, "Tech Spec: o como",
+                  ["variante web, mobile ou backend",
+                   "arquitetura, contratos e arquivos"],
+                  84, 128, 440, seal="você aprova"),
+             step(4, "Estratégia de Testes + ADR",
+                  ["testes delegados ao QA Generator",
+                   "candidatos a ADR só sinalizados"],
+                  556, 128, 440),
+             step(5, "Task Plan em fases",
+                  ["fases macro validadas por você",
+                   "rastreabilidade história p/ task"],
+                  84, 238, 440, seal="você aprova"),
+             step(6, "Testes §6 por task",
+                  ["CTs redistribuídos sem reinvocar",
+                   "você aprova a distribuição"],
+                  556, 238, 440, seal="você aprova"),
+             {"t": "chips", "x": 84, "y": 356, "title": "ARTEFATOS",
+              "items": [("prd.md", ""), ("tech_spec.md", ""),
+                        ("task_plan.md", "índice"),
+                        ("tasks/Tn.md", ""),
+                        ("_run/sdd_state.yaml", "estado")]},
+         ]},
+        _sdd_exec,
+    ],
+    "links": _sdd_links,
+    "cards": [
+        ("Use SDD quando", INK, YELLOW,
+         ["4+ rumos ou multi-persona",
+          "greenfield ou decisão nova"]),
+        ("Desça de caminho quando", MAGENTA, MAGENTA,
+         ["2 a 3 rumos: miniSpec",
+          "task pontual fechada: TaskCard"]),
+    ],
+    "card_h": 150,
+    "footer": "Dúvidas sobre este caminho? Pergunte ao /agent-spec-guide",
+}
+
+
+# ============================ DETALHES ============================
+# Parte 1 = geração, parte 2 = execução. Nó de ligação repetido:
+# "Pronto para executar" fecha a parte 1 e abre a parte 2.
+
+def _link_node(sid):
+    return nd("docplus", "Pronto para\nexecutar", 900, 96,
+              [], sid=sid, result=True, color=INK)
+
+
+def _detail1(kicker, title, subtitle, entrada, geracao, artefatos,
+             cards, prefix):
+    return {
+        "kicker": kicker, "part": "parte 1 de 2 · geração",
+        "title": title, "subtitle": subtitle, "h": 1660,
+        "panels": [
+            {"name": "Entrada", "full": "direto ou via discovery opcional",
+             "color": INK, "h": 196, "items": entrada},
+            {"name": "Geração", "full": "passo a passo, sem pular etapa",
+             "note": "nenhuma skill inicia a próxima", "color": INK,
+             "h": 512, "items": geracao},
+            {"name": "Artefatos e estado", "full": "o que fica em disco",
+             "color": INK, "h": 196,
+             "items": artefatos + [_link_node(f"{prefix}-link")]},
+        ],
+        "links": [L([(f"{prefix}-link", -120, 0),
+                     (f"{prefix}-link", -42, 0)], INK, window=(40, 15))],
+        "cards": cards, "card_h": 150,
+        "footer": "Continua no próximo GIF: execução e gates",
+    }
+
+
+FLOW_GIFS["fluxograma-taskcard-detalhe-1-geracao.gif"] = _detail1(
+    "* PIPELINE DO TASKCARD", ("TaskCard", "em", "detalhe"),
+    ("Geração completa, ", "sem aprovação prévia", "."),
+    [step(1, "Pedido direto ou recomendado",
+          ["discovery recomenda; override registrado",
+           "source na §1: recommended/overridden"], 84, 18, 440),
+     step(2, "Frente sempre perguntada",
+          ["web, mobile ou backend",
+           "calibra testes, model e risk"], 556, 18, 440),
+     {"t": "note", "x": 540, "y": 150,
+      "s": "modo: Standard ou CRUD Fast-Path (flag ou recomendação)",
+      "anchor": "ma"}],
+    [step(1, "Análise obrigatória do projeto",
+          ["regras, codebase, reuso e dependências",
+           "inventário de ADRs vira guardrail na §7"], 84, 18, 440),
+     step(2, "Perguntas, 1 a 1",
+          ["só lacunas; nunca inventa resposta",
+           "Fast-Path: só 2 perguntas + pattern"], 556, 18, 440,
+          seal="você responde"),
+     step(3, "Gate anti-agregação",
+          ["3+ contratos novos + handler com lógica",
+           "pergunta: quebrar em base + handler?"], 84, 128, 440,
+          seal="você decide"),
+     step(4, "Heurística model/risk/gates",
+          ["auth/security/migrations sobem o rigor",
+           "dúvida nos gates: os dois rodam"], 556, 128, 440),
+     step(5, "Salvar e versionar",
+          ["vN+1 ou sobrescrever: você escolhe",
+           "salva sem pedir aprovação"], 84, 238, 440,
+          seal="sem aprovação"),
+     step(6, "Seção 10 delegada ao QA",
+          ["QA Generator: JSON com 7 gates por CT",
+           "exceção: gates none vira N/A"], 556, 238, 440),
+     step(7, "Decomposição em N cards",
+          ["1 card por vez na geração",
+           "2+ cards: task_plan obrigatório"], 84, 348, 440),
+     step(8, "Coerência do plano",
+          ["símbolos criados/consumidos na §1",
+           "blast radius e dependentes listados"], 556, 348, 440),
+     {"t": "note", "x": 540, "y": 472,
+      "s": "3+ cards do mesmo domínio: QA em lote, 1 chamada por domínio",
+      "anchor": "ma"}],
+    [{"t": "chips", "x": 84, "y": 18, "title": "ARTEFATOS",
+      "items": [("tasks/task-01-slug.md", "11 seções"),
+                ("task_plan.md", "se 2+ cards")]},
+     {"t": "chips", "x": 84, "y": 118,
+      "items": [("_run/test-cases.json", "CTs gerados"),
+                ("sem state yaml", "status na card")]}],
+    [("Standard", INK, YELLOW,
+      ["11 seções completas", "gates conforme a §1"]),
+     ("CRUD Fast-Path", MAGENTA, MAGENTA,
+      ["template enxuto, 1 card", "gates só QA"])],
+    "tc1")
+
+FLOW_GIFS["fluxograma-minispec-detalhe-1-geracao.gif"] = _detail1(
+    "* PIPELINE DO MINISPEC", ("miniSpec", "em", "detalhe"),
+    ("Intent, scope e tasks ", "aprovados por você", "."),
+    [step(1, "Direto ou via discovery",
+          ["recomendação lida; override registrado",
+           "source: recommended/overridden"], 84, 18, 440),
+     step(2, "Glossário de domínio",
+          ["termos do projeto e da feature",
+           "conflito de termo vira pergunta"], 556, 18, 440),
+     {"t": "note", "x": 540, "y": 150,
+      "s": "arquivo salvo antes de apresentar; aprovação única no resumo",
+      "anchor": "ma"}],
+    [step(1, "Intent: 5 perguntas",
+          ["identificação, contexto, urgência",
+           "objetivo e restrições; zero técnico"], 84, 18, 440,
+          seal="você aprova"),
+     step(2, "Tech alignment opcional",
+          ["você invoca entre intent e scope",
+           "1 checkpoint; zero pontos é válido"], 556, 18, 440,
+          seal="opcional"),
+     step(3, "Scope na variante",
+          ["web, mobile ou backend: perguntado",
+           "incluído, fora, arquivos e aceite"], 84, 128, 440,
+          seal="você aprova"),
+     step(4, "ADRs: inventário e candidatos",
+          ["conformidade literal; conflito para",
+           "candidato sinalizado, nunca criado"], 556, 128, 440),
+     step(5, "Challenge opcional",
+          ["revisa o scope antes das tasks",
+           "pulado vira validation: skipped"], 84, 238, 440,
+          seal="opcional"),
+     step(6, "Decomposição em tasks",
+          ["atomicidade e anti-agregação",
+           "fases, dependências e símbolos"], 556, 238, 440),
+     step(7, "Testes §5 delegados ao QA",
+          ["consolidados por camada",
+           "qa_context condensado p/ o QA"], 84, 348, 440),
+     step(8, "Aprovar o conjunto",
+          ["não: ajusta e repete, sem gravar state",
+           "sim: state atualizado, nada auto-inicia"], 556, 348, 440,
+          seal="você aprova"),
+     {"t": "note", "x": 540, "y": 472,
+      "s": "paralelismo derivado das dependências, nunca autorado",
+      "anchor": "ma"}],
+    [{"t": "chips", "x": 84, "y": 18, "title": "ARTEFATOS",
+      "items": [("intent.md", ""), ("scope.md", ""),
+                ("tech-alignment.md", "opcional")]},
+     {"t": "chips", "x": 84, "y": 118,
+      "items": [("task_plan.md", "índice"), ("tasks/Tn.md", ""),
+                ("_run/minispec_state.yaml", "estado")]}],
+    [("Aprovação assimétrica", INK, YELLOW,
+      ["scope/tasks: não = ajustar e repetir",
+       "state só depois do seu sim"]),
+     ("Variante nomeada", MAGENTA, MAGENTA,
+      ["web, mobile ou backend",
+       "template próprio por variante"])],
+    "ms1")
+
+FLOW_GIFS["fluxograma-sdd-detalhe-1-geracao.gif"] = _detail1(
+    "* PIPELINE DO SDD", ("SDD", "em", "detalhe"),
+    ("PRD, tech spec e task plan ", "aprovados por você", "."),
+    [step(1, "Direto ou via discovery",
+          ["recomendação lida; override registrado",
+           "source: recommended/overridden"], 84, 18, 440),
+     step(2, "Glossário de domínio",
+          ["termos do projeto e da feature",
+           "conflito de termo vira pergunta"], 556, 18, 440),
+     {"t": "note", "x": 540, "y": 150,
+      "s": "arquivo salvo antes de apresentar; aprovação única no resumo",
+      "anchor": "ma"}],
+    [step(1, "PRD: 11 perguntas",
+          ["histórias, critérios, métricas",
+           "US sem critério bloqueia salvar"], 84, 18, 440,
+          seal="você aprova"),
+     step(2, "Tech alignment",
+          ["após aprovar o PRD, você decide",
+           "propõe soluções com alternativas"], 556, 18, 440,
+          seal="opcional"),
+     step(3, "Tech Spec na variante",
+          ["web, mobile ou backend: perguntado",
+           "6 perguntas técnicas da variante"], 84, 128, 440,
+          seal="você aprova"),
+     step(4, "Prioridade de fontes",
+          ["regras do projeto mandam",
+           "depois alignment, descoberta, proposta"], 556, 128, 440),
+     step(5, "Estratégia de Testes delegada",
+          ["QA Generator desenha os CTs",
+           "cobertura de todos os critérios"], 84, 238, 440),
+     step(6, "ADRs: inventário e candidatos",
+          ["conformidade literal; conflito para",
+           "candidato sinalizado, nunca criado"], 556, 238, 440),
+     step(7, "Task Plan em fases",
+          ["fases macro validadas por você",
+           "decomposição e rastreabilidade US"], 84, 348, 440,
+          seal="você aprova"),
+     step(8, "Testes §6 nas tasks",
+          ["CTs da estratégia sem reinvocar",
+           "você aprova a distribuição"], 556, 348, 440,
+          seal="você aprova"),
+     {"t": "note", "x": 540, "y": 472,
+      "s": "1 CT em no máximo 1 task; challenge opcional antes do task plan",
+      "anchor": "ma"}],
+    [{"t": "chips", "x": 84, "y": 18, "title": "ARTEFATOS",
+      "items": [("prd.md", "docs/prds"), ("tech_spec.md", ""),
+                ("tech-alignment.md", "opcional")]},
+     {"t": "chips", "x": 84, "y": 118,
+      "items": [("task_plan.md", "índice"), ("tasks/Tn.md", ""),
+                ("_run/sdd_state.yaml", "estado")]}],
+    [("ADR sem automatismo", INK, YELLOW,
+      ["5 critérios p/ virar ADR",
+       "criação manual, você invoca"]),
+     ("Rastreabilidade", MAGENTA, MAGENTA,
+      ["história, task e teste",
+       "critério órfão não passa"])],
+    "sdd1")
+
+
+def _detail2(kicker, title, subtitle, prep, orch_lines, closing_lines,
+             cards, prefix):
+    items_gates = [
+        nd("chip", "Executor", 190, 92,
+           ["task + Iron Rules + ADRs", "implementa testes do card"],
+           sid=f"{prefix}-exec", color=MAGENTA),
+        nd("shield", "Gate 1 · QA", 450, 92,
+           ["escopo, critérios, robustez", "executa a suíte"],
+           sid=f"{prefix}-g1", color=MAGENTA),
+        nd("scale", "Gate 2 · Staff", 710, 92,
+           ["arquitetura, padrões, ADRs", "segurança profunda"],
+           sid=f"{prefix}-g2", color=MAGENTA),
+        nd("doc", "git add", 920, 92,
+           ["sem commit", "status + relatório"],
+           sid=f"{prefix}-done", result=True, color=MAGENTA),
+        {"t": "list", "x": 84, "y": 276, "w": 440, "color": MAGENTA,
+         "title": "Vereditos",
+         "lines": ["QA: aprovado, observações, rejeitado",
+                   "Gate 2: + PARCIAL · PULADO se QA reprovou",
+                   "só baixo passa; médio bloqueia"]},
+        {"t": "list", "x": 556, "y": 276, "w": 440, "color": MAGENTA,
+         "title": "Loop de correção",
+         "lines": ["3 tentativas no total, contador único",
+                   "retry escala p/ opus[xhigh] se grave",
+                   "code-review puro pula o re-QA"]},
+    ]
+    links = [
+        L([(f"{prefix}-link", 42, 0), (f"{prefix}-link", 120, 0)],
+          INK, window=(0, 12)),
+        L([(f"{prefix}-exec", 36, 0), (f"{prefix}-g1", -42, 0)],
+          MAGENTA_SOFT, window=(14, 10)),
+        L([(f"{prefix}-g1", 36, 0), (f"{prefix}-g2", -42, 0)],
+          MAGENTA_SOFT, window=(24, 10)),
+        L([(f"{prefix}-g2", 36, 0), (f"{prefix}-done", -42, 0)],
+          MAGENTA_SOFT, window=(34, 10)),
+        # reprovação: desce dos gates e volta ao executor pela esquerda
+        L([(f"{prefix}-g2", 0, 36), (f"{prefix}-g2", 0, 164),
+           (f"{prefix}-exec", -84, 164), (f"{prefix}-exec", -84, 0),
+           (f"{prefix}-exec", -42, 0)], MAGENTA_SOFT, window=(46, 14)),
+    ]
+    return {
+        "kicker": kicker, "part": "parte 2 de 2 · execução",
+        "title": title, "subtitle": subtitle, "h": 1860,
+        "panels": [
+            {"name": "Preparação", "full": "continuação da parte 1",
+             "color": INK, "h": 300,
+             "items": [nd("docplus", "Pronto para\nexecutar", 180, 96,
+                          ["veio da parte 1"], sid=f"{prefix}-link",
+                          result=True, color=INK)] + prep},
+            {"name": "Gates por task",
+             "full": "sequenciais dentro da task",
+             "note": "Gate 2 só após QA aprovar", "color": MAGENTA,
+             "h": 424, "items": items_gates},
+            {"name": "Desfechos", "full": "débito, bloqueio e conclusão",
+             "color": MAGENTA, "h": 300,
+             "items": [
+                 step(1, "Débito baixo anotado",
+                      ["§2 do _run/run-report.md",
+                       "cleanup manual: debt-resolution"],
+                      84, 18, 440),
+                 step(2, "Cleanup de débitos",
+                      ["você seleciona os débitos",
+                       "v{N+1}-debits, gates só QA"],
+                      556, 18, 440, seal="você seleciona"),
+                 step(3, "Bloqueio: 3 tentativas",
+                      ["Status: Bloqueado, dependentes param",
+                       "escala para você decidir"],
+                      84, 128, 440, seal="bloqueia"),
+                 step(4, "Conclusão",
+                      closing_lines, 556, 128, 440),
+                 {"t": "note", "x": 540, "y": 248,
+                  "s": "telemetria em _run/workflow-report.md · relatório final = snapshot",
+                  "anchor": "ma"},
+             ]},
+        ],
+        "links": links,
+        "cards": cards, "card_h": 150,
+        "footer": "Reprovou 3 vezes? Bloqueia e escala para você decidir",
+    }
+
+
+FLOW_GIFS["fluxograma-taskcard-detalhe-2-execucao.gif"] = _detail2(
+    "* PIPELINE DO TASKCARD", ("TaskCard", "em", "detalhe"),
+    ("Execução 1 por vez, ", "gates sequenciais", "."),
+    [step(1, "Executor resolvido",
+          ["argumento ou descoberta",
+           "agente seu ou Default"], 330, 18, 330),
+     step(2, "Dependências",
+          ["não concluída: você decide",
+           "prosseguir ou abortar"], 692, 18, 330,
+          seal="você decide"),
+     step(3, "Aceite §9 pré-gates",
+          ["conferido contra o sumário",
+           "relançar conta como tentativa"], 330, 140, 330),
+     step(4, "Contexto mínimo",
+          ["card, ADRs e testes §10",
+           "base_sha e sumário p/ gates"], 692, 140, 330)],
+    None,
+    ["git add sem commit, Status Concluído",
+     "snapshot regenerado a cada card"],
+    [("Gates da card", INK, YELLOW,
+      ["[qa, tech_review] é o rigor cheio",
+       "[qa] no Fast-Path; none só docs"]),
+     ("Sem paralelismo", MAGENTA, MAGENTA,
+      ["1 card por run, sempre",
+       "próxima card é nova invocação"])],
+    "tc2")
+
+FLOW_GIFS["fluxograma-minispec-detalhe-2-execucao.gif"] = _detail2(
+    "* PIPELINE DO MINISPEC", ("miniSpec", "em", "detalhe"),
+    ("Fases, DAG e lote seguro, ", "gates por task", "."),
+    [step(1, "Executor resolvido",
+          ["argumento ou descoberta",
+           "agente seu ou Default"], 330, 18, 330),
+     step(2, "DAG reconciliado",
+          ["task_plan × §1 de cada task",
+           "divergência vira união"], 692, 18, 330),
+     step(3, "Lote re-verificado",
+          ["máx. 4, paths disjuntos",
+           "sem prova: sequencial"], 330, 140, 330),
+     step(4, "Sem barreira entre tasks",
+          ["Tech Review após QA aprovar",
+           "stage sequencial por ID"], 692, 140, 330)],
+    None,
+    ["git add sem commit, state atualizado",
+     "fim: critérios, build e testes"],
+    [("Guards do lote", INK, YELLOW,
+      ["alta contenção sai do lote",
+       "suítes pesadas serializam o QA"]),
+     ("Resume", MAGENTA, MAGENTA,
+      ["interrompeu? retoma nos gates",
+       "ou reexecuta do zero: você escolhe"])],
+    "ms2")
+
+FLOW_GIFS["fluxograma-sdd-detalhe-2-execucao.gif"] = _detail2(
+    "* PIPELINE DO SDD", ("SDD", "em", "detalhe"),
+    ("Fases, DAG e barreira de gates, ", "por task", "."),
+    [step(1, "Executor resolvido",
+          ["argumento ou descoberta",
+           "agente seu ou Default"], 330, 18, 330),
+     step(2, "DAG reconciliado",
+          ["task_plan × §1 de cada task",
+           "divergência vira união"], 692, 18, 330),
+     step(3, "Lote re-verificado",
+          ["máx. 4, paths disjuntos",
+           "sem prova: sequencial"], 330, 140, 330),
+     step(4, "Barreira de gates",
+          ["todos os QAs primeiro",
+           "depois os Tech Reviews"], 692, 140, 330)],
+    None,
+    ["git add sem commit, state atualizado",
+     "fim: critérios, build e testes"],
+    [("Conformidade ADR", INK, YELLOW,
+      ["Gate 2 confere ADRs aceitas",
+       "contradição direta: no mínimo alto"]),
+     ("Resume", MAGENTA, MAGENTA,
+      ["interrompeu? retoma nos gates",
+       "ou reexecuta do zero: você escolhe"])],
+    "sdd2")
+
+
 
 # Imagens da tabela do README: morfologia idêntica entre os 3 cartões
 # (mesma faixa de título, selo do caminho em posição fixa, mesmas 3 fases
@@ -807,12 +1461,12 @@ CARDS = {
         "kicker": "* CAMINHO LEVE", "name": "TaskCard", "badge": "bolt",
         "scope": "1 task pontual",
         "descs": ["1 TaskCard, 11 seções, Seção 10 do QA",
-                  "executor com contexto mínimo da task",
+                  "executor com a task e ADRs",
                   "QA executa a suíte + Staff Review"],
         "artifacts": ["task-01-slug.md · 11 seções",
                       "Seção 10 de testes delegada ao QA"],
         "when": ["Quando usar: bug, ajuste ou CRUD",
-                 "repetido, em 1 a 3 arquivos."],
+                 "repetido, escopo pontual."],
     },
     "caminho-minispec.png": {
         "kicker": "* CAMINHO INTERMEDIÁRIO", "name": "miniSpec",
@@ -831,8 +1485,8 @@ CARDS = {
         "descs": ["PRD, Tech Spec e Task Plan aprovados",
                   "fases e tasks rastreáveis até o teste",
                   "QA executa a suíte + Staff Review"],
-        "artifacts": ["prd.md · tech_spec.md",
-                      "task_plan.md · tasks/Tn.md · ADRs"],
+        "artifacts": ["prd.md · tech_spec.md · task_plan.md",
+                      "tasks/Tn.md · ADR se decisão nova"],
         "when": ["Quando usar: 4+ histórias ou",
                  "greenfield, com decisão nova."],
     },
@@ -898,7 +1552,10 @@ def render_card(spec, filename):
 
 
 if __name__ == "__main__":
-    for filename, spec in DIAGRAMS.items():
-        render_gif(spec, filename)
+    only = sys.argv[1:]
+    for filename, spec in FLOW_GIFS.items():
+        if not only or filename in only:
+            render_flow_gif(spec, filename)
     for filename, spec in CARDS.items():
-        render_card(spec, filename)
+        if not only or filename in only:
+            render_card(spec, filename)

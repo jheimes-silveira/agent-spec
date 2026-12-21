@@ -9,7 +9,7 @@ sidebar_position: 4
 
 Caminho intermediário. **Intent + (Tech Direction opcional) + Scope + Tasks**. Para features médias com 1-3 User Stories, módulo existente, sem ADR nova.
 
-![Fluxograma animado do miniSpec: Intent aprovado, tech alignment opcional, Scope aprovado na variante da stack e Tasks com testes da seção 5 delegados ao QA Test Generator geram intent.md, scope.md, task_plan.md e tasks/; por task, o executor implementa, o Gate 1 QA Validator aprova para o Gate 2 Staff Review rodar, reprovação volta em loop até 3 tentativas, só achados baixos viram débito anotado e a aprovação conclui em código confiável](../img/fluxograma-minispec.gif)
+![Fluxograma animado do miniSpec: Intent com 5 perguntas aprovado por você, tech alignment opcional invocado manualmente, Scope na variante web, mobile ou backend aprovado, ADRs com conformidade literal e candidatos só sinalizados, Tasks atômicas com testes da seção 5 delegados ao QA Test Generator consolidados por camada; artefatos intent.md, scope.md, task_plan.md, tasks/ e estado em _run/; execução por fases com dependências e lote paralelo re-verificado de no máximo 4, gates sequenciais por task, loop até 3 tentativas, só baixo virando débito anotado e conclusão com git add sem commit](../img/fluxograma-minispec.gif)
 
 > 🗺️ **[Fluxograma completo do miniSpec](fluxogramas/minispec.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
 
@@ -150,7 +150,11 @@ Paths resolvidos pelas rules `agent-spec-minispec-workflow-rules.md` e `agent-sp
 8. /agent-spec-minispec-run-tasks v{N+1}-debits/...       → executa cleanup
 ```
 
-![Fluxograma animado detalhado do pipeline miniSpec: Intent aprovado, tech alignment opcional, Scope aprovado e Tasks aprovadas com testes da seção 5 delegados ao QA Test Generator, artefatos intent.md, scope.md, task_plan.md e tasks/; execução por fases respeitando dependências, com lote paralelo só quando seguro, gates sequenciais por task, loop até 3 tentativas e depois bloqueio com escalada, débito baixo anotado no run-report e cleanup opcional gerando v{N+1}-debits executada com gates só QA](../img/fluxograma-minispec-detalhe.gif)
+![Parte 1 de 2 do pipeline miniSpec, geração: entrada direta ou via discovery com source no state, glossário de domínio, Intent com 5 perguntas aprovado, tech alignment opcional invocado por você, Scope na variante aprovado, ADRs com conformidade literal, challenge opcional, decomposição em tasks, testes da seção 5 delegados ao QA com qa_context e aprovação do conjunto com ramo de ajuste sem gravar state; artefatos intent.md, scope.md, task_plan.md, tasks/ e _run/minispec_state.yaml, terminando no nó Pronto para executar](../img/fluxograma-minispec-detalhe-1-geracao.gif)
+
+A parte 2 continua do nó **Pronto para executar**, com a execução e os gates:
+
+![Parte 2 de 2 do pipeline miniSpec, execução: continuação do nó Pronto para executar, executor resolvido, DAG reconciliado entre task_plan e tasks, lote paralelo re-verificado de no máximo 4 sem barreira entre tasks, gates sequenciais com vereditos, loop de correção com 3 tentativas no total e escalação de modelo, débito baixo anotado com cleanup manual v{N+1}-debits selecionado por você, bloqueio propagando a dependentes e conclusão com git add sem commit, state atualizado e critérios finais com build e testes](../img/fluxograma-minispec-detalhe-2-execucao.gif)
 
 Aprovação humana **mandatória entre cada etapa**. Claude não avança sem aprovação.
 

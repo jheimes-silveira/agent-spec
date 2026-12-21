@@ -9,7 +9,7 @@ sidebar_position: 3
 
 Caminho leve para tasks pontuais. **Uma TaskCard = uma entrega atômica** com escopo fechado, guardrails e critérios de aceite objetivos. Gera 1 arquivo `.md` e roda gates QA + Tech Review.
 
-![Fluxograma animado do TaskCard: o pedido pontual gera a TaskCard, a Seção 10 de testes contribuída pelo QA Test Generator entra na geração e os critérios de aceite ficam contidos no arquivo; por task, o executor implementa, o Gate 1 QA Validator aprova para o Gate 2 Staff Review rodar, reprovação volta em loop ao executor até 3 tentativas, só achados baixos viram débito anotado e a aprovação conclui em código confiável, com CRUD Fast-Path usando só o Gate 1](../img/fluxograma-taskcard.gif)
+![Fluxograma animado do TaskCard: frente web, mobile ou backend sempre perguntada, análise do projeto com inventário de ADRs, perguntas uma a uma com gate anti-agregação, heurística de model, risk e gates, 11 seções salvas sem aprovação prévia e Seção 10 de testes delegada ao QA Test Generator; execução de 1 card por vez com aceite conferido antes dos gates, Gate 1 QA executando a suíte e Gate 2 Staff Review só se o Gate 1 aprovar, reprovação em loop até 3 tentativas, só baixo virando débito anotado e conclusão com git add sem commit; CRUD Fast-Path com 2 perguntas, template enxuto e gates só QA](../img/fluxograma-taskcard.gif)
 
 > 🗺️ **[Fluxograma completo do TaskCard](fluxogramas/taskcard.md)** — ecossistema visual com o fluxo principal e todos os alternativos (reprovações nos gates, loops de correção, débito).
 
@@ -129,7 +129,11 @@ Path resolvido via `taskcard.tasks.dir` + `taskcard.tasks.pattern` na rule `agen
                                               (executor → Gate 1 → Gate 2 → git add)
 ```
 
-![Fluxograma animado detalhado do pipeline TaskCard: entrada direta ou discovery opcional que recomenda, geração com perguntas e 11 seções, Seção 10 delegada ao QA Test Generator entrando na geração, critérios de aceite contidos no arquivo e decomposição em N TaskCards com task_plan.md quando a entrega exige; execução 1 por vez com gates sequenciais por task, loop de correção até 3 tentativas no total e depois bloqueio com escalada para você, só débito baixo anotado sem bloquear, conclusão com git add sem commit, modo Standard com os 2 gates e CRUD Fast-Path com template enxuto e só Gate 1](../img/fluxograma-taskcard-detalhe.gif)
+![Parte 1 de 2 do pipeline TaskCard, geração: entrada direta ou via discovery com source registrado, frente sempre perguntada, análise do projeto com inventário de ADRs, perguntas uma a uma, gate anti-agregação que pergunta se quebra, heurística de model, risk e gates, 11 seções com versionamento salvas sem aprovação, Seção 10 delegada ao QA Test Generator, decomposição em N cards com task_plan obrigatório a partir de 2 e coerência de símbolos; artefatos tasks/task-01-slug.md, task_plan.md e _run/test-cases.json, terminando no nó Pronto para executar](../img/fluxograma-taskcard-detalhe-1-geracao.gif)
+
+A parte 2 continua do nó **Pronto para executar**, com a execução e os gates:
+
+![Parte 2 de 2 do pipeline TaskCard, execução: continuação do nó Pronto para executar, executor resolvido por argumento ou descoberta, dependências checadas com decisão sua, aceite da seção 9 conferido antes dos gates contando como tentativa, gates sequenciais com vereditos do QA e do Staff Review, loop de correção com 3 tentativas no total e escalação de modelo, débito baixo anotado no run-report com cleanup manual v{N+1}-debits, bloqueio após 3 tentativas escalando para você e conclusão com git add sem commit](../img/fluxograma-taskcard-detalhe-2-execucao.gif)
 
 Detalhes operacionais em [Pipeline — agent-spec-taskcard-run](../pipeline/taskcard-run.md).
 
