@@ -150,8 +150,6 @@ A documentação canônica para leitura e consulta está publicada em:
 
 Inclui o mapa completo do framework, trilha de capacitação, diagramas e páginas interativas (HTML) no **Firebase Hosting**. O diretório [`doc/`](doc/README.md) neste repositório espelha o conteúdo em Markdown.
 
-Repositório de publicação (privado): [agent-spec-doc](https://github.com/jheimes-silveira/agent-spec-doc). Cópia local no monorepo: pasta `agent-spec-doc/`.
-
 ## Mapa da documentação
 
 **Começar agora**
