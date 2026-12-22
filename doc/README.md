@@ -1,5 +1,8 @@
 # AgentSpec Framework — Documentação Oficial
 
+> **[Leia online (recomendado): https://agent-spec-doc.web.app](https://agent-spec-doc.web.app)**  
+> Versão publicada com navegação lateral, diagramas e páginas interativas. Os arquivos desta pasta `doc/` espelham o conteúdo no repositório do framework.
+
 O **AgentSpec** é um framework de engenharia de software para desenvolvimento orientado a especificações (*Spec-Driven Development* — SDD) com Inteligência Artificial. Ele transforma requisitos ambíguos em software confiável por meio de artefatos estruturados antes da codificação, revisão automática em duas camadas (*Quality Gates*) e gestão controlada da dívida técnica.
 
 ---

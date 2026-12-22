@@ -13,11 +13,16 @@
 </p>
 
 <p align="center">
+  <a href="https://agent-spec-doc.web.app"><img src="https://img.shields.io/badge/Documentação_oficial-agent--spec--doc.web.app-D6006D?style=for-the-badge&labelColor=1A1A1A" alt="Documentação oficial em agent-spec-doc.web.app" /></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/jheimes-silveira/agent-spec"><img src="https://img.shields.io/badge/GitHub-jheimes--silveira%2Fagent--spec-1A1A1A?logo=github&labelColor=1A1A1A" alt="Repositório no GitHub" /></a>
+  <a href="https://agent-spec-doc.web.app"><img src="https://img.shields.io/badge/Site-docs%20%2B%20diagramas-D6006D?labelColor=1A1A1A" alt="Site de documentação" /></a>
   <a href="doc/concepts/spec-driven.md"><img src="https://img.shields.io/badge/Metodologia-Spec--Driven%20Development-D6006D?labelColor=1A1A1A" alt="Spec-Driven Development" /></a>
   <a href="doc/concepts/gates-loops.md"><img src="https://img.shields.io/badge/Quality%20Gates-QA%20%2B%20Staff%20Review-1A1A1A?labelColor=D6006D" alt="Quality Gates" /></a>
   <a href="https://docs.claude.com/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Compatível-D6006D?labelColor=1A1A1A" alt="Claude Code" /></a>
-  <a href="doc/prefacio.md"><img src="https://img.shields.io/badge/Docs-Oficial-1A1A1A?labelColor=D6006D" alt="Documentação oficial" /></a>
+  <a href="doc/prefacio.md"><img src="https://img.shields.io/badge/Docs-Markdown%20no%20repo-1A1A1A?labelColor=D6006D" alt="Documentação em Markdown no repositório" /></a>
 </p>
 
 <p align="center">
@@ -26,7 +31,10 @@
 
 ## O que é, em 30 segundos
 
-O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA como o Claude Code. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **36 skills**, **3 agentes especializados**, **6 arquivos de regras** e **146 documentos** de documentação oficial em [`doc/`](doc/README.md).
+> **[Documentação oficial — https://agent-spec-doc.web.app](https://agent-spec-doc.web.app)**  
+> Guia completo no navegador: navegação, trilha de capacitação, diagramas e páginas interativas. No repositório, o mesmo conteúdo em Markdown está em [`doc/`](doc/README.md).
+
+O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA como o Claude Code. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **36 skills**, **3 agentes especializados**, **6 arquivos de regras** e **146 documentos** de documentação oficial — **[leia online](https://agent-spec-doc.web.app)** ou em [`doc/`](doc/README.md).
 
 > 🧭 **Tem dúvidas sobre o AgentSpec? Pergunte direto para a skill de guia.**
 >
@@ -134,10 +142,20 @@ agent-spec/
 
 Para começar a ler: [Capítulo 0 — O Framework em 5 Minutos](doc/capitulo-0.md) e depois o caminho que combina com a sua demanda na tabela acima.
 
+## Documentação oficial (site)
+
+A documentação canônica para leitura e consulta está publicada em:
+
+### [https://agent-spec-doc.web.app](https://agent-spec-doc.web.app)
+
+Inclui o mapa completo do framework, trilha de capacitação, diagramas e páginas interativas (HTML) no **Firebase Hosting**. O diretório [`doc/`](doc/README.md) neste repositório espelha o conteúdo em Markdown.
+
+Repositório de publicação (privado): [agent-spec-doc](https://github.com/jheimes-silveira/agent-spec-doc). Cópia local no monorepo: pasta `agent-spec-doc/`.
+
 ## Mapa da documentação
 
 **Começar agora**
-[Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
+**[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
 
 **Escolher o caminho**
 [Frameworks — Visão Geral](doc/frameworks/overview.md) · [Conversa Direta](doc/frameworks/conversa-direta.md) · [TaskCard](doc/frameworks/taskcard.md) · [miniSpec](doc/frameworks/minispec.md) · [SDD](doc/frameworks/sdd.md) · [Strategy Selector](doc/discovery/strategy-selector.md) · [Pré-Refinamento](doc/discovery/pre-refinement.md)
