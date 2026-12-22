@@ -132,4 +132,4 @@ Os paths canônicos do framework vivem em `.claude/rules/framework-paths.md`, um
 * [Os 4 Caminhos](four-paths.md) — escolher o caminho certo.
 * [Gates e Loops](gates-loops.md) — pipeline de validação.
 * [Discovery](../discovery/overview.md) — ponto de entrada (agent-spec-pre-refinement + Strategy Selector).
-* [Skills — Visão Geral](../skills/overview.md) — todas as 28 skills disponíveis.
+* [Skills — Visão Geral](../skills/overview.md) — todas as 36 skills disponíveis.

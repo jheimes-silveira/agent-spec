@@ -5,7 +5,7 @@ sidebar_position: 2
 ---
 # Criar Skill Nova
 
-Para casos onde as 28 skills existentes não cobrem o que você precisa.
+Para casos onde as 36 skills existentes não cobrem o que você precisa.
 
 ---
 

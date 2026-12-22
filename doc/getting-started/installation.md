@@ -30,7 +30,7 @@ projeto/
 │   │   ├── agent-spec-taskcard-workflow-rules.md
 │   │   └── agent-spec-adr-workflow-rules.md
 │   ├── settings.local.json        # permissões e allowlists locais
-│   └── skills/                    # 28 skills (SDD, miniSpec, TaskCard, ADR, compartilhadas)
+│   └── skills/                    # 36 skills (SDD, miniSpec, TaskCard, ADR, compartilhadas)
 ├── .mcp.json                      # allowlist MCP (opcional)
 ├── CLAUDE.md                      # ★ configurações globais do projeto
 └── docs/
