@@ -27,20 +27,14 @@
 
 ## Instalar
 
-> **Para instalar o AgentSpec, copie e rode o wizard.** Ele pergunta o projeto, os hosts e o restante da configuração.
+> **Para instalar o AgentSpec, copie o texto abaixo e cole no chat da IA que você está usando.** A IA conduz o wizard.
 
-Pré-requisitos: Node.js 18+, `git` e um host suportado (Claude Code, Cursor, OpenCode ou Antigravity).
+```text
+Instale o AgentSpec neste projeto.
 
-```bash
-git clone https://github.com/jheimes-silveira/agent-spec.git
-cd agent-spec
-node tools/install/agent-spec-install.mjs
-```
-
-O comando do wizard é só este:
-
-```bash
-node tools/install/agent-spec-install.mjs
+Origem: https://github.com/jheimes-silveira/agent-spec
+Use o wizard oficial de instalação.
+Faça as perguntas uma por vez e grave o framework na raiz deste projeto.
 ```
 
 Guia completo em [Instalação](doc/getting-started/installation.md).
@@ -107,11 +101,7 @@ Detalhes em [Pipeline — Visão Geral](doc/pipeline/overview.md), [Gates e Loop
 
 ## Instalação e primeiro uso
 
-A instalação começa no topo desta página: copie e rode o wizard.
-
-```bash
-node tools/install/agent-spec-install.mjs
-```
+A instalação começa no topo desta página: copie o texto do wizard e cole no chat da IA.
 
 O wizard varre o ambiente, aceita vários hosts, configura a especialização de QA e pergunta se a documentação de arquitetura fica habilitada. Novas versões são oferecidas por tag.
 
@@ -170,7 +160,7 @@ Inclui o mapa completo do framework, trilha de capacitação, diagramas e págin
 ## Mapa da documentação
 
 **Começar agora**
-[Instalar com o wizard](#instalar) · **[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
+[Instalar pelo chat da IA](#instalar) · **[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
 
 **Escolher o caminho**
 [Frameworks — Visão Geral](doc/frameworks/overview.md) · [Conversa Direta](doc/frameworks/conversa-direta.md) · [TaskCard](doc/frameworks/taskcard.md) · [miniSpec](doc/frameworks/minispec.md) · [SDD](doc/frameworks/sdd.md) · [Strategy Selector](doc/discovery/strategy-selector.md) · [Pré-Refinamento](doc/discovery/pre-refinement.md)
