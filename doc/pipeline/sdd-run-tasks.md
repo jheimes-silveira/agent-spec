@@ -193,7 +193,7 @@ Auto-escalações e tasks bloqueadas vão para `docs/specs/features/<feature>/<v
 
 ## Status humano
 
-A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`. Feature legada sem o arquivo: o run recria o índice e segue. No encerramento da versão, se `architectureDocs.enabled` for true, atualiza `docs/doc-architecture-technical/`.
+A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`, inclusive o percentual de cada `T1`…`TN`. Feature legada sem o arquivo: o run recria o índice e segue. No encerramento da versão, se `architectureDocs.enabled` for true, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100%, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

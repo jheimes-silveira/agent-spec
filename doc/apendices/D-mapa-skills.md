@@ -26,8 +26,8 @@ Execução (todos seguem: Executor → Gate 1 → Gate 2 → git add)
 └─ /agent-spec-taskcard-run
     └─ cada avanço reescreve status.md
 
-Ciclo de testes (depois da implementação)
-└─ /agent-spec-qa-cycle
+Ciclo de testes (só depois de TaskCard, miniSpec ou SDD em 100%)
+└─ oferta do teste real → /agent-spec-qa-cycle
     ├─ QA runner especializado
     ├─ fix runner(s) → reteste até 100%
     └─ cada rodada reescreve docs/plan-tests/.../status.md

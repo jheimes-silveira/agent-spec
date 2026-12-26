@@ -69,7 +69,7 @@ Usados pelos orquestradores `*-run-tasks` e por [agent-spec-qa-validator](../age
 | --- | --- | --- |
 | `pre_refinement.path` | `/docs/specs/features/{feature}/{version}/pre-refinement.md` | [agent-spec-pre-refinement](../skills/shared/pre-refinement.md), consumido por [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) e [agent-spec-minispec-generate-intent](../skills/minispec/minispec-generate-intent.md) |
 | `tech_alignment.path` | `/docs/specs/features/{feature}/{version}/tech-alignment.md` | [agent-spec-generate-tech-alignment](../skills/shared/generate-tech-alignment.md) — compartilhado entre SDD e miniSpec |
-| `shared.status.path` | `/docs/specs/features/{feature}/{version}/status.md` | Índice humano da spec e da implementação; criado no plano e reescrito a cada avanço |
+| `shared.status.path` | `/docs/specs/features/{feature}/{version}/status.md` | Índice humano da spec e da implementação; criado na inicialização e reescrito a cada avanço |
 | `shared.test_plan.path` | `/docs/plan-tests/features/{feature}/{version}/test-plan.md` | [agent-spec-qa-cycle](../skills/shared/qa-cycle.md) |
 | `shared.test_status.path` | `/docs/plan-tests/features/{feature}/{version}/status.md` | Índice humano do ciclo de testes; criado no início do ciclo e reescrito a cada rodada |
 | `shared.test_bugs.dir` | `/docs/plan-tests/features/{feature}/{version}/bugs/` | QA runner grava `BUG-*.md` |

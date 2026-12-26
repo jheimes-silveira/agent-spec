@@ -522,7 +522,7 @@ Leia a subseção **"ADRs Aplicáveis nesta Feature"** do `scope.md` (produzida 
 4. **Salvar cada `tasks/TN.md`** ANTES de avançar para a próxima task.
 5. **Salvar o `task_plan.md`** APÓS todas as tasks estarem salvas.
 6. Confirmar que todos os arquivos foram criados.
-7. Criar ou atualizar `shared.status.path` (`status.md`) conforme `skills/_shared/status-write.md`. Consolide intent + scope + plano + 3 processos por task. Informe o path ao usuário.
+7. Criar ou atualizar `shared.status.path` (`status.md`) conforme `skills/_shared/status-write.md`. Consolide intent + scope + plano + 3 processos por task. No Índice de Desenvolvimento, liste `T1`…`TN` com `0%`. Informe o path ao usuário.
 
 ### Templates
 

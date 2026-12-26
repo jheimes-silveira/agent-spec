@@ -103,6 +103,7 @@ Os 3 orquestradores `*-run-tasks` (SDD, miniSpec, TaskCard) compartilham o **mes
 * `git add` sem commit.
 * Reescrita de `status.md` a cada transição de task e de gate.
 * No encerramento da versão, atualização de `docs/doc-architecture-technical/` quando o recurso estiver habilitado.
+* Quando a implementação chega a 100%, o orquestrador informa a conclusão e pergunta se deseja um teste real na plataforma escolhida. O ciclo `/agent-spec-qa-cycle` só é sugerido nesse momento.
 
 ---
 

@@ -335,7 +335,8 @@ NÃO inicie `/agent-spec-minispec-run-tasks` automaticamente.
 Ao marcar débitos em cleanup, atualize `shared.status.path` da v{N} conforme `skills/_shared/status-write.md`:
 - se ainda restar débito anotado, mantenha a linha Débitos com a contagem restante;
 - se não restar nenhum, remova a linha Débitos (não escreva "Débitos: nenhum");
-- tire de "O que falta" o item `Recolher débitos baixos` quando não houver mais débito pendente.
+- tire de "O que falta" o item `Recolher débitos baixos` quando não houver mais débito pendente;
+- preserve o Índice de acompanhamento com todas as etapas e o Índice de Desenvolvimento com o percentual de cada parte.
 
 ---
 

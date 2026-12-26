@@ -275,7 +275,7 @@ Nesse exemplo, a demanda é fechada e reaproveita o padrão de validação que j
 
 ## Acompanhamento
 
-Ao salvar a TaskCard, o framework cria `docs/specs/features/{feature}/{version}/status.md`. O run reescreve esse índice a cada gate. Detalhes em [status.md](../observability/status.md).
+Ao salvar a TaskCard, o framework cria `docs/specs/features/{feature}/{version}/status.md` com as etapas do TaskCard e o Índice de Desenvolvimento de cada card. O run reescreve esse arquivo a cada gate. Detalhes em [status.md](../observability/status.md).
 
 ## Próximos passos
 

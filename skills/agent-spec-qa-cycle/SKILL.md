@@ -1,6 +1,6 @@
 ---
 name: agent-spec-qa-cycle
-description: Orquestra o ciclo especializado de QA, correção e reteste até 100% do plano de testes da feature/versão. Antes do QA começar, pergunta ambientes (se houver mais de uma frente) e o modo do bug (só registrar ou corrigir). Retomada automática não pergunta de novo. User-invocable via /agent-spec-qa-cycle.
+description: Orquestra o ciclo especializado de QA, correção e reteste até 100% do plano de testes. Só é sugerido ao fim de TaskCard, miniSpec ou SDD, quando a implementação chegou a 100%. Antes do QA começar, pergunta ambientes (se houver mais de uma frente) e o modo do bug. Retomada automática não pergunta de novo. User-invocable via /agent-spec-qa-cycle.
 user-invocable: true
 disable-model-invocation: true
 argument-hint: <feature> <version>   ex: login v1
@@ -23,9 +23,21 @@ Paths (resolva pelas rules, nunca hardcode):
 
 O `agent-spec-qa-validator` continua sendo o Gate 1 das tasks de implementação. Este ciclo fecha o **plano de testes** da feature/versão.
 
+## Quando pode começar
+
+Este ciclo só pode ser sugerido dentro de TaskCard, miniSpec ou SDD, e só depois que o ciclo de desenvolvimento da feature/versão chegou a 100%.
+
+Antes de uma **nova** execução:
+
+1. Leia `shared.status.path`. O andamento da spec precisa estar em `100%`.
+2. Confira que não há task bloqueada e que a implementação daquele caminho terminou (`execution: completed` no YAML do SDD/miniSpec, ou TaskCard `Concluído`).
+3. Se ainda não estiver em 100%, pare. Informe que o teste real só é oferecido quando o ciclo de implementação completa 100%. Não pergunte ambientes nem modo do bug.
+
+Retomada de ciclo `em-execucao` não passa por esta oferta de novo.
+
 ## Início de uma nova execução
 
-Nova execução, inclusive depois de um ciclo já concluído, pergunta de novo. Retomada não entra aqui.
+Nova execução, inclusive depois de um ciclo já concluído, só começa com a implementação em 100% e pergunta de novo. Retomada não entra aqui.
 
 1. Leia o plano em `shared.test_plan.path`. Se não existir, crie um plano mínimo a partir da spec da feature e grave-o.
 2. Leia as frentes em `especializacao.frentes`.
@@ -33,7 +45,7 @@ Nova execução, inclusive depois de um ciclo já concluído, pergunta de novo. 
 4. Pergunte sempre: **Quando um teste falhar, o que o ciclo deve fazer?**
    - Só registrar o bug na doc
    - Já acionar o agente dev para executar a correção
-5. Grave ambientes e modo em `shared.test_status.path` e no plano da rodada. Item de frente não escolhida fica fora do denominador desta execução.
+5. Grave ambientes e modo em `shared.test_status.path` e no plano da rodada. Na inicialização, liste todas as etapas do ciclo no Índice de acompanhamento e cada parte do recorte (`T-01`…`T-N`, e bugs no modo corrigir) no Índice de Desenvolvimento, conforme `skills/_shared/status-write.md`. Item de frente não escolhida fica fora do denominador desta execução.
 6. Despache o QA especializado (`especializacao.qaAgent`) com ambientes e modo.
 
 ## Retomada
@@ -45,7 +57,7 @@ Pedido de status com ciclo aberto **executa** o próximo item.
 ## Loop até 100%
 
 - QA executa o próximo item no ambiente escolhido.
-- Passou: marca aprovado, atualiza `shared.test_status.path`, próximo item.
+- Passou: marca aprovado, atualiza `shared.test_status.path` (etapas e percentual da parte), próximo item.
 - Falhou: grava `BUG-*.md` e evidência.
   - Modo só registrar: segue o próximo item. Não chama o fix-runner. 100% = todos os itens do recorte executados; bugs ficam abertos em "O que falta".
   - Modo corrigir: aciona o fix da área, espera `corrigido-aguardando-reteste`, retesta. 100% = itens aprovados e bugs fechados após reteste.

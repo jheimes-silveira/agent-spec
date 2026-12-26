@@ -341,7 +341,7 @@ Essas soluções técnicas representam as decisões corretas? (sim / ajustar)
 
 ## Status humano (`status.md`)
 
-Se o tech alignment foi iniciado, atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Opcional só entra no denominador se iniciado ou marcado como obrigatório.
+Se o tech alignment foi iniciado, atualize `shared.status.path` conforme `skills/_shared/status-write.md` e acrescente a etapa no Índice de acompanhamento. Opcional só entra no denominador se iniciado ou marcado como obrigatório.
 
 ## Entrada
 

@@ -62,3 +62,4 @@
 - [ ] `task_plan.md` (tabela + grafo + critérios gerais) atualizado ao final
 - [ ] `_run/minispec_state.yaml` atualizado para `execution: completed` ao final
 - [ ] Relatório Final apresentado ao usuário
+- [ ] Se a implementação chegou a 100%, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida

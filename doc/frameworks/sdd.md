@@ -339,7 +339,7 @@ Feature `backend-figurinhas-copa/v1`:
 
 ## Acompanhamento
 
-Ao salvar o plano, o framework cria `docs/specs/features/{feature}/{version}/status.md`. O run reescreve esse índice a cada task e a cada gate. Detalhes em [status.md](../observability/status.md).
+Na inicialização, o framework cria `docs/specs/features/{feature}/{version}/status.md` com todas as etapas do SDD e o Índice de Desenvolvimento. Ao salvar o plano, o índice passa a listar `T1`…`TN`. O run reescreve esse arquivo a cada task e a cada gate. Detalhes em [status.md](../observability/status.md).
 
 ## Próximos passos
 

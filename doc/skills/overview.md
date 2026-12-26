@@ -74,7 +74,7 @@ sidebar_position: 1
 | [agent-spec-generate-claude-md](shared/generate-claude-md.md) | Gera ou audita o always-on do projeto | Generator |
 | [agent-spec-readme-generator](shared/readme-generator.md) | Gera ou melhora o README.md | Generator |
 | [agent-spec-install](shared/install.md) | Wizard de instalação, especialização e atualização por tags | Maintenance |
-| [agent-spec-qa-cycle](shared/qa-cycle.md) | Ciclo de testes, correção e reteste até 100% | Orchestrator |
+| [agent-spec-qa-cycle](shared/qa-cycle.md) | Teste real após TaskCard, miniSpec ou SDD em 100%; correção e reteste até 100% | Orchestrator |
 | [agent-spec-architecture-docs](shared/architecture-docs.md) | Toggle e geração da documentação de arquitetura com Archify | Maintenance |
 
 ---

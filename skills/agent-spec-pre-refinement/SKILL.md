@@ -366,7 +366,7 @@ Esse pré-refinamento representa corretamente a sua ideia? (sim / ajustar)
 
 ## Status humano (`status.md`)
 
-Se a pasta `{feature}/{version}` já existir, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Interação: `aguardando aprovação do pré-refinamento` ou o passo seguinte. O mínimo obrigatório continua sendo o plano; criar cedo é desejável.
+Se a pasta `{feature}/{version}` já existir, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Liste todas as etapas já conhecidas no Índice de acompanhamento e abra o Índice de Desenvolvimento. Interação: `aguardando aprovação do pré-refinamento` ou o passo seguinte. A criação na inicialização é obrigatória quando a pasta da versão existir.
 
 ---
 

@@ -447,7 +447,7 @@ steps:
 
 ## Status humano (`status.md`)
 
-Ao salvar a tech spec, atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Interação: `aguardando aprovação da tech spec`.
+Ao salvar a tech spec, atualize `shared.status.path` conforme `skills/_shared/status-write.md`, inclusive a etapa Tech spec no Índice de acompanhamento. Interação: `aguardando aprovação da tech spec`.
 
 ## Entrada
 
