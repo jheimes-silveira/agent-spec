@@ -5,14 +5,16 @@ title: "agent-spec-qa-cycle"
 # agent-spec-qa-cycle
 
 `Orchestrator`
-> **Resumo**: Conduz o plano de testes da feature/versão até 100%. Antes do QA começar, pergunta ambientes (se houver mais de uma frente) e o modo do bug. Despacha o QA especializado e, no modo corrigir, os fixers materializados pelo wizard.
+> **Resumo**: Só entra depois que TaskCard, miniSpec ou SDD completa 100% da implementação. O run informa a conclusão e pergunta se deseja um teste real na plataforma escolhida. Aceito, conduz o plano de testes até 100%. Antes do QA começar, pergunta ambientes (se houver mais de uma frente) e o modo do bug. Despacha o QA especializado e, no modo corrigir, os fixers materializados pelo wizard.
 
 ---
 
 ## Quando usar
 
-* Depois da implementação, para fechar o plano de testes.
+* Ao fim de TaskCard, miniSpec ou SDD, quando a implementação chegou a 100% e o usuário aceitou o teste real.
 * Na retomada de um ciclo `em-execucao`.
+
+Não sugira este ciclo durante a geração da spec nem no meio da implementação.
 
 ## Relação com o Gate 1
 
@@ -20,11 +22,12 @@ O `agent-spec-qa-validator` continua sendo o Gate 1 das tasks. Este ciclo fecha 
 
 ## Início da rodada
 
-1. Lê o plano. Se não existir, cria um plano mínimo a partir da spec.
-2. Uma frente especializada: usa essa frente. Duas ou três: pergunta quais ambientes testar agora.
-3. Pergunta o modo do bug: só registrar na doc, ou acionar o agente dev.
-4. Grava ambientes e modo em `docs/plan-tests/features/{feature}/{version}/status.md` e no plano.
-5. Despacha o QA. Sem "posso continuar?" até 100% ou trava de 3 falhas no mesmo obstáculo.
+1. Confere se a implementação da feature/versão está em 100%. Se não estiver, recusa a nova execução.
+2. Lê o plano. Se não existir, cria um plano mínimo a partir da spec.
+3. Uma frente especializada: usa essa frente. Duas ou três: pergunta quais ambientes testar agora.
+4. Pergunta o modo do bug: só registrar na doc, ou acionar o agente dev.
+5. Grava ambientes e modo em `docs/plan-tests/features/{feature}/{version}/status.md` e no plano. Na inicialização, o arquivo lista todas as etapas da rodada e o percentual de cada parte.
+6. Despacha o QA. Sem "posso continuar?" até 100% ou trava de 3 falhas no mesmo obstáculo.
 
 Retomada automática não pergunta de novo.
 

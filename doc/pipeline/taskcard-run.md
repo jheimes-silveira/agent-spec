@@ -153,7 +153,7 @@ Mesmos cenários do [agent-spec-sdd-run-tasks](sdd-run-tasks.md). Note que:
 
 ## Status humano
 
-A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`. No encerramento do card, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`.
+A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`, inclusive o percentual de cada card. No encerramento do card, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100%, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

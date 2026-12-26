@@ -62,7 +62,7 @@ Skills e rules compartilhadas não divergem entre hosts no mesmo projeto.
 
 1. Registre o executor da stack seguindo [Custom Executor](../customization/custom-executor.md), se o wizard avisar que falta.
 2. Dispare `/agent-spec-pre-refinement`.
-3. Quando o plano existir, acompanhe `docs/specs/features/{feature}/{version}/status.md`. No ciclo de testes, acompanhe `docs/plan-tests/features/{feature}/{version}/status.md`.
+3. Desde a inicialização, acompanhe `docs/specs/features/{feature}/{version}/status.md`. Quando a implementação chegar a 100%, o run pergunta se deseja um teste real na plataforma escolhida. No ciclo de testes, acompanhe `docs/plan-tests/features/{feature}/{version}/status.md`.
 
 A cópia manual para `.claude/` continua possível, mas o caminho documentado é o wizard.
 

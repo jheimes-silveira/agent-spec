@@ -39,7 +39,7 @@ paths:
 - **shared.status.path**: `/docs/specs/features/{feature}/{version}/status.md`
 - **shared.status.template**: `skills/_shared/status-template.md` (no host: diretório de skills do host + `/_shared/status-template.md`)
 
-O `status.md` de `docs/specs/` é o índice humano da especificação e da implementação. Não substitui `_run/*_state.yaml`, `_run/run-report.md` nem `_run/workflow-report.md`. Arquivo e pastas em `docs/` usam nome em inglês; o conteúdo permanece em pt-BR. Features legadas sem o arquivo não abortam: a próxima escrita de progresso cria o arquivo.
+O `status.md` de `docs/specs/` é o índice humano da especificação e da implementação. Ele nasce na inicialização do ciclo, com o Índice de acompanhamento listando todas as etapas e o Índice de Desenvolvimento com o percentual de cada parte (`T1`…`TN` ou a divisão daquele caminho). Não substitui `_run/*_state.yaml`, `_run/run-report.md` nem `_run/workflow-report.md`. Arquivo e pastas em `docs/` usam nome em inglês; o conteúdo permanece em pt-BR. Features legadas sem o arquivo não abortam: a próxima escrita de progresso cria o arquivo.
 
 ### Plano de testes da feature (ciclo 1.5)
 - **shared.test_plan.path**: `/docs/plan-tests/features/{feature}/{version}/test-plan.md`
@@ -50,9 +50,12 @@ O `status.md` de `docs/specs/` é o índice humano da especificação e da imple
 
 Arquivo e pasta em `docs/plan-tests/` usam nome em inglês. O conteúdo permanece em pt-BR.
 
-O `status.md` de `docs/plan-tests/` é o índice humano do ciclo de testes. Ele nasce quando o ciclo começa e é reescrito a cada rodada. O `status.md` de `docs/specs/` permanece o índice da spec e da implementação.
+O `status.md` de `docs/plan-tests/` é o índice humano do ciclo de testes. Ele nasce quando o ciclo começa, com todas as etapas da rodada e o percentual de cada parte (`T-01`…`T-N` e bugs, quando houver), e é reescrito a cada rodada. O `status.md` de `docs/specs/` permanece o índice da spec e da implementação.
 
 Autonomia e retomada do ciclo:
+- O ciclo especializado só pode ser sugerido dentro de TaskCard, miniSpec ou SDD, e só depois que o ciclo de desenvolvimento da feature/versão chegou a 100%.
+- Ao completar 100% da implementação, o orquestrador informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+- `/agent-spec-qa-cycle` recusa uma nova execução se a implementação ainda não estiver em 100%.
 - Antes do QA começar, uma nova execução pergunta ambientes (se houver mais de uma frente especializada) e o modo do bug (`só registrar` ou `corrigir`).
 - Retomada de ciclo `em-execucao` não pergunta de novo: relê `shared.test_status.path` e o plano.
 - Pedido de status com ciclo aberto executa o próximo item.

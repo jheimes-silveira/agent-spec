@@ -150,7 +150,7 @@ Mesmas convenções e cenários de troubleshooting do [agent-spec-sdd-run-tasks]
 
 ## Status humano
 
-A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`. No encerramento da versão, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`.
+A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`, inclusive o percentual de cada `T1`…`TN`. No encerramento da versão, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100%, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

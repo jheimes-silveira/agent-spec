@@ -5,7 +5,11 @@ sidebar_position: 5
 ---
 # Ciclo de QA, correção e reteste
 
-Depois da implementação, `/agent-spec-qa-cycle` conduz o plano de testes da feature/versão até 100%.
+O ciclo especializado só pode ser sugerido dentro de TaskCard, miniSpec ou SDD. A oferta aparece quando todo o ciclo de desenvolvimento chegou a 100%: o run informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+
+Se a implementação ainda não estiver em 100%, o framework não sugere o teste real. `/agent-spec-qa-cycle` recusa uma nova execução nesse estado. Retomada de ciclo `em-execucao` continua sozinha.
+
+Aceito o teste, `/agent-spec-qa-cycle` conduz o plano de testes da feature/versão até 100%.
 
 ## Antes do QA começar
 
@@ -32,6 +36,6 @@ docs/plan-tests/features/{feature}/{version}/bugs/BUG-*.md
 docs/plan-tests/features/{feature}/{version}/evidence/
 ```
 
-O andamento da spec continua em `docs/specs/features/{feature}/{version}/status.md`. O ciclo de testes usa o `status.md` de `docs/plan-tests/`.
+O andamento da spec continua em `docs/specs/features/{feature}/{version}/status.md`. O ciclo de testes usa o `status.md` de `docs/plan-tests/`, com todas as etapas da rodada e o percentual de cada parte.
 
 O Gate 1 das tasks continua sendo o `agent-spec-qa-validator`. Este ciclo fecha o plano de testes.

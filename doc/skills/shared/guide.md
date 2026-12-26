@@ -14,7 +14,8 @@ title: "agent-spec-guide"
 * "Qual skill uso para...?"
 * "Como funcionam os gates?"
 * "Onde altero o path das specs?"
-* "Onde vejo o andamento da feature?" — aponta para `docs/specs/features/{feature}/{version}/status.md`. O andamento do ciclo de testes fica em `docs/plan-tests/features/{feature}/{version}/status.md`.
+* "Onde vejo o andamento da feature?" — aponta para `docs/specs/features/{feature}/{version}/status.md`, com todas as etapas e o percentual de cada parte. O andamento do ciclo de testes fica em `docs/plan-tests/features/{feature}/{version}/status.md`.
+* "Quando entra o teste real na plataforma?" — só depois que TaskCard, miniSpec ou SDD completa 100% da implementação. O run informa a conclusão e pergunta se deseja o teste.
 
 ## Fontes
 

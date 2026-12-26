@@ -1008,9 +1008,11 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 
 ## Status humano e documentação de arquitetura
 
-A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), reescreva `shared.status.path` conforme `skills/_shared/status-write.md`. Feature legada sem o arquivo: recrie, não aborte. Se a escrita falhar, reporte; o resume continua em `_run/`.
+A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), reescreva `shared.status.path` conforme `skills/_shared/status-write.md`. Atualize o Índice de acompanhamento e o percentual de cada `T1`…`TN` no Índice de Desenvolvimento. Feature legada sem o arquivo: recrie, não aborte. Se a escrita falhar, reporte; o resume continua em `_run/`.
 
 No encerramento da versão: atualize `status.md`; leia `.agent-spec/install.json`; se `architectureDocs.enabled` for true, invoque `/agent-spec-architecture-docs`. Falha da Archify não desfaz o ciclo.
+
+Se o ciclo de desenvolvimento chegou a 100% (todas as tasks concluídas, nenhuma bloqueada, `status.md` em 100%), siga `skills/_shared/qa-cycle-offer.md`: informe `Você completou 100% do ciclo de desenvolvimento.` e pergunte `Gostaria de um teste real na plataforma escolhida?`. Se sim, invoque `/agent-spec-qa-cycle`. Se o ciclo ainda não estiver em 100%, não sugira o teste real.
 
 ## Checklist Final (orquestrador, antes de encerrar)
 
@@ -1031,6 +1033,7 @@ No encerramento da versão: atualize `status.md`; leia `.agent-spec/install.json
 - [ ] `task_plan.md` (tabela + critérios gerais) atualizado ao final
 - [ ] `_run/sdd_state.yaml` atualizado para `execution: completed` ao final
 - [ ] Relatório Final apresentado ao usuário
+- [ ] Se a implementação chegou a 100%, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida
 
 ---
 

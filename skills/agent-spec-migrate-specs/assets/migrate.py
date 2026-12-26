@@ -201,6 +201,33 @@ def _legacy_status_body(vdir, feature, version):
         missing.append("Recalcular andamento no próximo avanço da feature")
     percent = round(100 * done / total)
     missing_block = "\n".join(f"- [ ] {item}" for item in missing) if missing else "- (nada pendente)"
+
+    stages = []
+    if os.path.exists(os.path.join(vdir, "prd.md")):
+        stages.append(("PRD", "concluído", 100))
+        stages.append(("Tech spec", "concluído" if os.path.exists(os.path.join(vdir, "tech_spec.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "tech_spec.md")) else 0))
+        stages.append(("Plano de tasks", "concluído" if os.path.exists(os.path.join(vdir, "task_plan.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "task_plan.md")) else 0))
+    elif os.path.exists(os.path.join(vdir, "intent.md")):
+        stages.append(("Intent", "concluído", 100))
+        stages.append(("Scope", "concluído" if os.path.exists(os.path.join(vdir, "scope.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "scope.md")) else 0))
+        stages.append(("Plano de tasks", "concluído" if os.path.exists(os.path.join(vdir, "task_plan.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "task_plan.md")) else 0))
+    elif task_files:
+        stages.append(("TaskCard", "concluído", 100))
+    else:
+        stages.append(("ciclo", "em andamento", percent))
+    stages.append(("Desenvolvimento", "pendente" if not task_files else "em andamento", 0))
+
+    stage_rows = "\n".join(f"| {name} | {state} | {pct}% |" for name, state, pct in stages)
+    if task_files:
+        part_rows = []
+        for fn in task_files:
+            part_id = os.path.splitext(fn)[0]
+            part_rows.append(f"| {part_id} | 0% (0 / 3) | pendente |")
+        part_rows.append(f"| Total | 0% (0 / {3 * len(task_files)}) | recalcular no próximo passo |")
+        parts_block = "\n".join(part_rows)
+    else:
+        parts_block = "| aguardando o plano | 0% (0 / 0) | as partes nascem com o plano |\n| Total | 0% (0 / 0) | as partes nascem com o plano |"
+
     return (
         f"# Status — {feature} / {version}\n\n"
         "## Índice de acompanhamento\n\n"
@@ -208,6 +235,11 @@ def _legacy_status_body(vdir, feature, version):
         f"| Andamento | {percent}% ({done} / {total}) |\n"
         "| Última atualização | migração |\n"
         "| Interação | status criado na migração; recalcular no próximo passo |\n\n"
+        "| Etapa | Estado | Andamento |\n|---|---|---|\n"
+        f"{stage_rows}\n\n"
+        "## Índice de Desenvolvimento\n\n"
+        "| Parte | Andamento | Etapa corrente |\n|---|---|---|\n"
+        f"{parts_block}\n\n"
         f"## O que falta\n\n{missing_block}\n"
     )
 

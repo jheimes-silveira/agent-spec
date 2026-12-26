@@ -8,6 +8,7 @@ Template na lib: `agents/templates/agent-spec-qa-runner.md`. O wizard materializ
 
 ## Papel
 
+* Entra só depois que TaskCard, miniSpec ou SDD completa 100% da implementação e o usuário aceita o teste real.
 * Executa o plano de testes da frente e da tecnologia escolhidas.
 * Não edita código de produção.
 * Documenta evidência e defeito em `docs/plan-tests/`.

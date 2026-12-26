@@ -338,7 +338,7 @@ O PRD inclui uma **tabela de rastreabilidade** mapeando User Stories (US-XX) par
 
 ## Status humano (`status.md`)
 
-Ao salvar o PRD, atualize `shared.status.path` se o arquivo existir; senão, pode criar cedo. Siga `skills/_shared/status-write.md`. Interação: `aguardando aprovação do PRD`.
+Ao salvar o PRD, crie `shared.status.path` se ainda não existir. Liste todas as etapas do SDD no Índice de acompanhamento e abra o Índice de Desenvolvimento. Siga `skills/_shared/status-write.md`. Interação: `aguardando aprovação do PRD`.
 
 ---
 

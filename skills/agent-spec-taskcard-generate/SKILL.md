@@ -512,7 +512,7 @@ Antes de fixar a ordem na tabela, valide três direções que historicamente for
 
 ## Status humano (`status.md`)
 
-Ao salvar a TaskCard, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Denominador típico: TaskCard gerada, execução, Gate 1, Gate 2. Se nascer um segundo card, o denominador sobe.
+Ao salvar a TaskCard, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Liste as etapas do TaskCard no Índice de acompanhamento e registre cada card no Índice de Desenvolvimento. Denominador típico: TaskCard gerada, execução, Gate 1, Gate 2. Se nascer um segundo card, o denominador sobe e entra outra parte no Índice de Desenvolvimento.
 
 ## FASE 9 — Saída Esperada (após salvar)
 

@@ -97,7 +97,7 @@ Existe ainda a [conversa direta](doc/frameworks/conversa-direta.md), sem artefat
 4. **Gate 1, QA Validator:** valida critérios de aceite e casos de uso e é o único gate que executa a suíte de testes.
 5. **Gate 2, Staff Architecture Review:** valida arquitetura, qualidade, segurança e conformidade com as ADRs, as decisões arquiteturais registradas.
 6. **Loop de correção:** achados críticos, altos e médios bloqueiam e voltam ao executor, até 3 tentativas com escalada de modelo. Só os baixos viram débito anotado em `_run/run-report.md`, para cleanup futuro com `/agent-spec-debt-resolution`.
-7. **Acompanhamento:** o plano gera `docs/specs/features/{feature}/{version}/status.md`. O ciclo `/agent-spec-qa-cycle` fecha o plano de testes e grava `docs/plan-tests/features/{feature}/{version}/status.md`. Com a documentação de arquitetura habilitada, o fim do ciclo atualiza `docs/doc-architecture-technical/`.
+7. **Acompanhamento:** na inicialização, o framework grava `docs/specs/features/{feature}/{version}/status.md` com todas as etapas e o percentual de cada parte. Quando TaskCard, miniSpec ou SDD chega a 100% da implementação, o run informa a conclusão e pergunta se deseja um teste real na plataforma escolhida. Aceito, `/agent-spec-qa-cycle` fecha o plano de testes e grava `docs/plan-tests/features/{feature}/{version}/status.md`. Com a documentação de arquitetura habilitada, o fim do ciclo atualiza `docs/doc-architecture-technical/`.
 
 Detalhes em [Pipeline — Visão Geral](doc/pipeline/overview.md), [Gates e Loops](doc/concepts/gates-loops.md) e [Os Quatro Caminhos](doc/concepts/four-paths.md).
 
