@@ -25,6 +25,26 @@
   <a href="doc/prefacio.md"><img src="https://img.shields.io/badge/Docs-Markdown%20no%20repo-1A1A1A?labelColor=D6006D" alt="Documentação em Markdown no repositório" /></a>
 </p>
 
+## Instalar
+
+> **Para instalar o AgentSpec, copie e rode o wizard.** Ele pergunta o projeto, os hosts e o restante da configuração.
+
+Pré-requisitos: Node.js 18+, `git` e um host suportado (Claude Code, Cursor, OpenCode ou Antigravity).
+
+```bash
+git clone https://github.com/jheimes-silveira/agent-spec.git
+cd agent-spec
+node tools/install/agent-spec-install.mjs
+```
+
+O comando do wizard é só este:
+
+```bash
+node tools/install/agent-spec-install.mjs
+```
+
+Guia completo em [Instalação](doc/getting-started/installation.md).
+
 <p align="center">
   <img src="doc/img/fluxograma-visao-geral.gif" alt="Fluxograma animado do AgentSpec: comece pela conversa direta com a IA para aprender, explorar, debug ou decisão curta, sem artefato e sem gates; se a demanda crescer, a ideia estiver vaga ou você estiver indeciso sobre o caminho, invoque /agent-spec-pre-refinement com o que aprendeu e refine junto com a IA, com ancoragem no projeto, esqueleto de rumos validado por você, Tree of Thought e convergência separando fato, hipótese e dúvida; a IA mede a complexidade por amplitude, personas, novidade e decisão transversal nova, recomenda o caminho mais leve entre TaskCard, miniSpec ou SDD em ramificação OU, salva pre-refinement.md e mostra o comando exato sem iniciar sozinha, e você decide, com override respeitado e registrado; especificação com aprovação onde o caminho pede e testes delegados ao QA; execução por task com Gate 1 QA executando a suíte e Gate 2 Staff conferindo arquitetura e ADRs, reprovação em loop até 3 tentativas, só achados baixos virando débito anotado, bloqueio escalando para você e conclusão com git add sem commit" width="720" />
 </p>
@@ -87,14 +107,10 @@ Detalhes em [Pipeline — Visão Geral](doc/pipeline/overview.md), [Gates e Loop
 
 ## Instalação e primeiro uso
 
-Pré-requisitos: Node.js 18+, `git` no projeto e um host suportado (Claude Code, Cursor, OpenCode ou Antigravity).
+A instalação começa no topo desta página: copie e rode o wizard.
 
 ```bash
-# 1. Clone o framework
-git clone https://github.com/jheimes-silveira/agent-spec.git
-
-# 2. Na raiz do seu projeto, rode o wizard
-node /caminho/para/agent-spec/tools/install/agent-spec-install.mjs
+node tools/install/agent-spec-install.mjs
 ```
 
 O wizard varre o ambiente, aceita vários hosts, configura a especialização de QA e pergunta se a documentação de arquitetura fica habilitada. Novas versões são oferecidas por tag.
@@ -154,7 +170,7 @@ Inclui o mapa completo do framework, trilha de capacitação, diagramas e págin
 ## Mapa da documentação
 
 **Começar agora**
-**[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
+[Instalar com o wizard](#instalar) · **[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
 
 **Escolher o caminho**
 [Frameworks — Visão Geral](doc/frameworks/overview.md) · [Conversa Direta](doc/frameworks/conversa-direta.md) · [TaskCard](doc/frameworks/taskcard.md) · [miniSpec](doc/frameworks/minispec.md) · [SDD](doc/frameworks/sdd.md) · [Strategy Selector](doc/discovery/strategy-selector.md) · [Pré-Refinamento](doc/discovery/pre-refinement.md)
