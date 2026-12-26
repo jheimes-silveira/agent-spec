@@ -9,6 +9,7 @@ Marco de trabalho da branch `feat/propostas-aprovadas-2026-12`. Ainda não é um
 - Licença MIT, `.gitignore` e remoção de `__MACOSX/` e `.DS_Store`.
 - Documentação alinhada ao runtime: débito (críticos/altos/médios bloqueiam; só baixos anotam), paralelismo com guards e catálogo completo de skills.
 - `status.md` humano em `docs/specs/features/{feature}/{version}/status.md`.
+- `status.md` do ciclo de testes em `docs/plan-tests/features/{feature}/{version}/status.md`, separado do índice da spec.
 - Wizard de instalação multi-host com especialização de QA, documentação de arquitetura e atualização por tags.
 - Ciclo de QA, correção e reteste até 100% (`/agent-spec-qa-cycle`).
 - Documentação técnica de arquitetura opcional em `docs/doc-architecture-technical/`, gerada com a Archify.

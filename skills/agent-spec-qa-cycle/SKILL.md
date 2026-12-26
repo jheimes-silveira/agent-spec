@@ -14,9 +14,9 @@ Leia `.agent-spec/install.json`. Sem bloco `especializacao`, pare e peça para r
 
 Paths (resolva pelas rules, nunca hardcode):
 - `shared.test_plan.path`
+- `shared.test_status.path`
 - `shared.test_bugs.dir`
 - `shared.test_evidence.dir`
-- `shared.status.path`
 - `shared.architecture_docs.path`
 
 ## Relação com o Gate 1
@@ -33,19 +33,19 @@ Nova execução, inclusive depois de um ciclo já concluído, pergunta de novo. 
 4. Pergunte sempre: **Quando um teste falhar, o que o ciclo deve fazer?**
    - Só registrar o bug na doc
    - Já acionar o agente dev para executar a correção
-5. Grave ambientes e modo no `status.md` (tabela Ciclo de testes) e no plano da rodada. Item de frente não escolhida fica fora do denominador desta execução.
+5. Grave ambientes e modo em `shared.test_status.path` e no plano da rodada. Item de frente não escolhida fica fora do denominador desta execução.
 6. Despache o QA especializado (`especializacao.qaAgent`) com ambientes e modo.
 
 ## Retomada
 
-Se o ciclo estiver `em-execucao`, **não** pergunte ambientes nem modo. Relê `status.md` e o plano e continue do próximo item obrigatório.
+Se o ciclo estiver `em-execucao`, **não** pergunte ambientes nem modo. Relê `shared.test_status.path` e o plano e continue do próximo item obrigatório. Se o ciclo antigo ainda tiver a tabela no `status.md` de `docs/specs/`, copie ambientes, modo e próximo item para `shared.test_status.path` e siga.
 
 Pedido de status com ciclo aberto **executa** o próximo item.
 
 ## Loop até 100%
 
 - QA executa o próximo item no ambiente escolhido.
-- Passou: marca aprovado, atualiza status, próximo item.
+- Passou: marca aprovado, atualiza `shared.test_status.path`, próximo item.
 - Falhou: grava `BUG-*.md` e evidência.
   - Modo só registrar: segue o próximo item. Não chama o fix-runner. 100% = todos os itens do recorte executados; bugs ficam abertos em "O que falta".
   - Modo corrigir: aciona o fix da área, espera `corrigido-aguardando-reteste`, retesta. 100% = itens aprovados e bugs fechados após reteste.
@@ -56,13 +56,13 @@ Pedido de status com ciclo aberto **executa** o próximo item.
 
 ## Trava
 
-Se o mesmo obstáculo (`checklist:ID`, `bug:ID`, `infra:recurso`) falhar 3 vezes seguidas sem progresso, registre a trava no `status.md` e só então pergunte.
+Se o mesmo obstáculo (`checklist:ID`, `bug:ID`, `infra:recurso`) falhar 3 vezes seguidas sem progresso, registre a trava em `shared.test_status.path` e só então pergunte.
 
 ## Encerramento
 
-1. Atualize `status.md`.
+1. Atualize `shared.test_status.path`.
 2. Leia `architectureDocs.enabled` no manifesto.
-3. Se habilitado, invoque `/agent-spec-architecture-docs` para atualizar `docs/doc-architecture-technical/`. Falha da Archify **não** desfaz o ciclo; registre `documentação de arquitetura não atualizada`.
+3. Se habilitado, invoque `/agent-spec-architecture-docs` para atualizar `docs/doc-architecture-technical/`. Passe `--status-scope tests` ao helper de geração, para a interação ir ao status do ciclo. Falha da Archify **não** desfaz o ciclo; registre `documentação de arquitetura não atualizada` em `shared.test_status.path`.
 4. Informe 100% (ou a trava) e o que foi retestado.
 
 ## Entrada

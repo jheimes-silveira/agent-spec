@@ -91,6 +91,7 @@ Use como índice. Ao responder, explique o PORQUÊ e o QUE a skill faz (abra o S
 | Stress-test de uma spec contra domínio/código/ADRs | `/agent-spec-challenge-spec` |
 | Pagar débitos técnicos anotados em `_run/run-report.md` | `/agent-spec-debt-resolution` |
 | Ver o andamento humano da feature | ler `docs/specs/features/{feature}/{version}/status.md` |
+| Ver o andamento do ciclo de testes | ler `docs/plan-tests/features/{feature}/{version}/status.md` |
 | Executar o plano de testes até 100% | `/agent-spec-qa-cycle` |
 | Ligar/desligar documentação de arquitetura | `/agent-spec-architecture-docs on\|off` |
 | Instalar ou atualizar o framework | `/agent-spec-install` ou `node tools/install/agent-spec-install.mjs` |

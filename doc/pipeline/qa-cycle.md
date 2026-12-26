@@ -12,7 +12,7 @@ Depois da implementação, `/agent-spec-qa-cycle` conduz o plano de testes da fe
 1. Quais ambientes testar agora? (só se houver mais de uma frente especializada)
 2. Quando um teste falhar: só registrar o bug na doc, ou já acionar o agente dev?
 
-Retomada automática não pergunta de novo. Nova execução, depois de um ciclo concluído, pergunta de novo. Item de frente não escolhida fica fora do denominador daquela rodada.
+Retomada automática não pergunta de novo: relê `docs/plan-tests/features/{feature}/{version}/status.md` e o plano. Nova execução, depois de um ciclo concluído, pergunta de novo. Item de frente não escolhida fica fora do denominador daquela rodada.
 
 No modo só registrar, falha grava `BUG-*.md` e o QA segue, sem chamar o fixer. No modo corrigir, o QA aciona o fixer da área, espera `corrigido-aguardando-reteste` e retesta. A única pergunta no meio do ciclo é a trava de 3 falhas no mesmo obstáculo.
 
@@ -27,8 +27,11 @@ Artefatos:
 
 ```text
 docs/plan-tests/features/{feature}/{version}/test-plan.md
+docs/plan-tests/features/{feature}/{version}/status.md
 docs/plan-tests/features/{feature}/{version}/bugs/BUG-*.md
 docs/plan-tests/features/{feature}/{version}/evidence/
 ```
+
+O andamento da spec continua em `docs/specs/features/{feature}/{version}/status.md`. O ciclo de testes usa o `status.md` de `docs/plan-tests/`.
 
 O Gate 1 das tasks continua sendo o `agent-spec-qa-validator`. Este ciclo fecha o plano de testes.

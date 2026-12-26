@@ -30,4 +30,4 @@ Os HTML abrem no navegador sem a Archify instalada.
 - wizard de instalação;
 - `/agent-spec-architecture-docs on|off`.
 
-Desligar não apaga a pasta. Falha da Archify não desfaz o ciclo; o `status.md` registra que a documentação não foi atualizada.
+Desligar não apaga a pasta. Falha da Archify não desfaz o ciclo. No ciclo de testes, `docs/plan-tests/features/{feature}/{version}/status.md` registra que a documentação não foi atualizada. No fim do run de implementação, o registro vai para o `status.md` de `docs/specs/`.

@@ -27,6 +27,6 @@ Helper de geração: `node tools/architecture-docs/generate.mjs` no clone, ou `.
 
 Helper de toggle: `node tools/architecture-docs/toggle.mjs --root <hospedeiro> [on|off]` no clone, ou `.agent-spec/tools/architecture-docs/toggle.mjs` no hospedeiro.
 
-Falha da Archify não desfaz o ciclo. O `status.md` registra `documentação de arquitetura não atualizada`.
+Falha da Archify não desfaz o ciclo. No ciclo de testes, `docs/plan-tests/features/{feature}/{version}/status.md` registra `documentação de arquitetura não atualizada`. No fim do run de implementação, o registro vai para `docs/specs/features/{feature}/{version}/status.md`.
 
 Origem: [Archify](https://github.com/tt-a1i/archify) (Apache-2.0). O AgentSpec não vendorize o repositório da Archify.

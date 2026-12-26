@@ -14,7 +14,7 @@ title: "agent-spec-guide"
 * "Qual skill uso para...?"
 * "Como funcionam os gates?"
 * "Onde altero o path das specs?"
-* "Onde vejo o andamento da feature?" — aponta para `docs/specs/features/{feature}/{version}/status.md`.
+* "Onde vejo o andamento da feature?" — aponta para `docs/specs/features/{feature}/{version}/status.md`. O andamento do ciclo de testes fica em `docs/plan-tests/features/{feature}/{version}/status.md`.
 
 ## Fontes
 

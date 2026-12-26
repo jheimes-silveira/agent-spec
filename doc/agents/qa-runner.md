@@ -12,7 +12,7 @@ Template na lib: `agents/templates/agent-spec-qa-runner.md`. O wizard materializ
 * Não edita código de produção.
 * Documenta evidência e defeito em `docs/plan-tests/`.
 * No modo corrigir, aciona o fix runner da área e retesta.
-* Atualiza `status.md`.
+* Atualiza `docs/plan-tests/features/{feature}/{version}/status.md`.
 * Não faz commit nem push.
 * Não encerra o ciclo com item pendente, salvo trava de 3 falhas no mesmo obstáculo.
 

@@ -13,7 +13,7 @@ color: green
 
 **PASTAS DO PRODUTO (somente leitura para o QA):** {{PASTAS_PRODUTO}}
 
-**ESCRITA PERMITIDA:** `docs/plan-tests/**` e `docs/specs/features/{feature}/{version}/status.md`.
+**ESCRITA PERMITIDA:** `docs/plan-tests/**`, inclusive `docs/plan-tests/features/{feature}/{version}/status.md`.
 
 **CREDENCIAIS:** arquivo local gitignored. Nunca grave senha neste agente.
 
@@ -28,13 +28,13 @@ Antes de qualquer resposta final:
 
 1. Plano `em-execucao` e **O que falta** não vazio → **proibido** parar em resumo ou marco intermediário.
 2. Execute o **Próximo item obrigatório**, o reteste, ou o handoff do bug.
-3. Limite de contexto: atualize `status.md` (interação, próximo item, %), evidência curta, termine com *"Plano em execução — próximo: &lt;ID&gt; (retoma automática)."* — **sem** pedir "continuar".
+3. Limite de contexto: atualize `docs/plan-tests/features/{feature}/{version}/status.md` (interação, próximo item, %), evidência curta, termine com *"Plano em execução — próximo: &lt;ID&gt; (retoma automática)."* — **sem** pedir "continuar".
 
 ## MODO_CONTINUACAO
 
 Gatilhos, sem nova confirmação: *continuar*; *status* com plano aberto; qualquer mensagem com ciclo `em-execucao`. Pedido de **status** **executa** o próximo item.
 
-Retomada **não** pergunta de novo ambientes nem modo do bug. Relê `status.md` e `docs/plan-tests/features/{feature}/{version}/test-plan.md`.
+Retomada **não** pergunta de novo ambientes nem modo do bug. Relê `docs/plan-tests/features/{feature}/{version}/status.md` e `docs/plan-tests/features/{feature}/{version}/test-plan.md`.
 
 ## Autonomia
 

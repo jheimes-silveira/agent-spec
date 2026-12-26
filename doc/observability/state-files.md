@@ -20,7 +20,7 @@ Resolvidos via [framework-paths.md](../configuration/framework-paths.md):
 
 > TaskCard **não** tem state file YAML — cada TaskCard é independente.
 
-O índice humano de todos os modelos é `shared.status.path` → `/docs/specs/features/{feature}/{version}/status.md`. Ele não substitui o YAML de máquina. Veja [status.md](status.md).
+O índice humano da spec é `shared.status.path` → `/docs/specs/features/{feature}/{version}/status.md`. O índice humano do ciclo de testes é `shared.test_status.path` → `/docs/plan-tests/features/{feature}/{version}/status.md`. Eles não substituem o YAML de máquina. Veja [status.md](status.md).
 
 ---
 
@@ -120,7 +120,7 @@ Permite medir taxa de aderência ao discovery ao longo do tempo.
 
 * **Orquestradores** verificam que pré-requisitos estão completos antes de prosseguir.
 * **Comando de status** (se existir) imprime resumo legível.
-* **Você** ao retomar uma feature: leia `status.md` para o andamento humano e `_run/sdd_state.yaml` (ou `_run/minispec_state.yaml`) para o estado de máquina.
+* **Você** ao retomar uma feature: leia o `status.md` de `docs/specs/` para o andamento da spec, o `status.md` de `docs/plan-tests/` para o ciclo de testes, e `_run/sdd_state.yaml` (ou `_run/minispec_state.yaml`) para o estado de máquina.
 
 ---
 

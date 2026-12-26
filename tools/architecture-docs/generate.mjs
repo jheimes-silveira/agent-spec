@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Atualiza docs/doc-architecture-technical/ do projeto hospedeiro com a Archify.
- * Uso: node tools/architecture-docs/generate.mjs --root <projeto> [--cycle "SDD login / v1"] [--feature login] [--version v1]
+ * Uso: node tools/architecture-docs/generate.mjs --root <projeto> [--cycle "SDD login / v1"] [--feature login] [--version v1] [--status-scope specs|tests]
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -114,7 +114,10 @@ function writeLast(result, detail, versionLabel = "3.4.0") {
 
 function touchStatus(interaction) {
   if (!feature || !version) return;
-  const statusPath = path.join(root, "docs/specs/features", feature, version, "status.md");
+  const statusScope = (arg("--status-scope", "specs") || "specs").toLowerCase();
+  const statusPath = statusScope === "tests"
+    ? path.join(root, "docs/plan-tests/features", feature, version, "status.md")
+    : path.join(root, "docs/specs/features", feature, version, "status.md");
   if (!exists(statusPath)) return;
   const current = fs.readFileSync(statusPath, "utf8");
   const next = current.replace(/\| Interação \| (.*) \|/, (_, prev) => {

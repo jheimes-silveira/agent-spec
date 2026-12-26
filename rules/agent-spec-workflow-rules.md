@@ -39,18 +39,22 @@ paths:
 - **shared.status.path**: `/docs/specs/features/{feature}/{version}/status.md`
 - **shared.status.template**: `skills/_shared/status-template.md` (no host: diretório de skills do host + `/_shared/status-template.md`)
 
-O `status.md` é o índice humano. Não substitui `_run/*_state.yaml`, `_run/run-report.md` nem `_run/workflow-report.md`. Arquivo e pastas em `docs/` usam nome em inglês; o conteúdo permanece em pt-BR. Features legadas sem o arquivo não abortam: a próxima escrita de progresso cria o arquivo.
+O `status.md` de `docs/specs/` é o índice humano da especificação e da implementação. Não substitui `_run/*_state.yaml`, `_run/run-report.md` nem `_run/workflow-report.md`. Arquivo e pastas em `docs/` usam nome em inglês; o conteúdo permanece em pt-BR. Features legadas sem o arquivo não abortam: a próxima escrita de progresso cria o arquivo.
 
 ### Plano de testes da feature (ciclo 1.5)
 - **shared.test_plan.path**: `/docs/plan-tests/features/{feature}/{version}/test-plan.md`
+- **shared.test_status.path**: `/docs/plan-tests/features/{feature}/{version}/status.md`
+- **shared.test_status.template**: `skills/_shared/test-status-template.md` (no host: diretório de skills do host + `/_shared/test-status-template.md`)
 - **shared.test_bugs.dir**: `/docs/plan-tests/features/{feature}/{version}/bugs/`
 - **shared.test_evidence.dir**: `/docs/plan-tests/features/{feature}/{version}/evidence/`
 
 Arquivo e pasta em `docs/plan-tests/` usam nome em inglês. O conteúdo permanece em pt-BR.
 
+O `status.md` de `docs/plan-tests/` é o índice humano do ciclo de testes. Ele nasce quando o ciclo começa e é reescrito a cada rodada. O `status.md` de `docs/specs/` permanece o índice da spec e da implementação.
+
 Autonomia e retomada do ciclo:
 - Antes do QA começar, uma nova execução pergunta ambientes (se houver mais de uma frente especializada) e o modo do bug (`só registrar` ou `corrigir`).
-- Retomada de ciclo `em-execucao` não pergunta de novo: relê `status.md` e o plano.
+- Retomada de ciclo `em-execucao` não pergunta de novo: relê `shared.test_status.path` e o plano.
 - Pedido de status com ciclo aberto executa o próximo item.
 - Sem "posso continuar?", "posso chamar o dev?" ou "posso retestar?" depois das perguntas iniciais.
 - QA não edita produção e não faz commit/push. Fix não marca `ok` e não faz commit/push.

@@ -13,7 +13,7 @@ color: orange
 
 **VALIDAÇÃO:** {{COMANDOS_VALIDACAO}}
 
-**NÃO EDITE:** `docs/plan-tests/**` (exceto a seção Correção do `BUG-*.md` se o QA pedir o preenchimento), plano de testes, `status.md`.
+**NÃO EDITE:** `docs/plan-tests/**` (exceto a seção Correção do `BUG-*.md` se o QA pedir o preenchimento), plano de testes, `docs/plan-tests/features/{feature}/{version}/status.md` e `docs/specs/features/{feature}/{version}/status.md`.
 
 ---
 

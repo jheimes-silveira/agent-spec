@@ -29,7 +29,8 @@ Execução (todos seguem: Executor → Gate 1 → Gate 2 → git add)
 Ciclo de testes (depois da implementação)
 └─ /agent-spec-qa-cycle
     ├─ QA runner especializado
-    └─ fix runner(s) → reteste até 100%
+    ├─ fix runner(s) → reteste até 100%
+    └─ cada rodada reescreve docs/plan-tests/.../status.md
 
 ADRs                                   Manutenção
 ├─ /agent-spec-adr-bootstrap (retroativo)         ├─ /agent-spec-debt-resolution
@@ -49,4 +50,4 @@ ADRs                                   Manutenção
 * **[Skills — visão geral](../skills/overview.md)** — descrição completa de cada skill.
 * **[Pipeline — visão geral](../pipeline/overview.md)** — como os orquestradores `*-run-tasks` operam.
 * **[Agents — visão geral](../agents/overview.md)** — `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`.
-* **[status.md](../observability/status.md)** — índice humano da feature/versão.
+* **[status.md](../observability/status.md)** — índices humanos da spec e do ciclo de testes.
