@@ -6,6 +6,7 @@
  *   node tools/status/assert-execution-close.mjs --root . --feature login --version v1
  *   node tools/status/assert-execution-close.mjs --root . --feature login --version v1 --require-complete
  *   node tools/status/assert-execution-close.mjs --root . --feature login --version v1 --task TC-001
+ *   node tools/status/assert-execution-close.mjs --root . --feature login --version v1 --list-invalid
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -81,6 +82,21 @@ function hasLine(report, id, pattern) {
   return re.test(report);
 }
 
+function isAgentName(value) {
+  const text = String(value || "").trim();
+  if (text === "__default__") return true;
+  return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(text);
+}
+
+function executorNameFromReport(report, id) {
+  const lines = taskLines(report, id);
+  for (const line of lines) {
+    const match = line.match(/^executor(?:\s+invocado)?\s*:\s*(.+)$/i);
+    if (match && isAgentName(match[1])) return match[1].trim();
+  }
+  return "";
+}
+
 function taskLines(report, id) {
   const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(`^\\[${escaped}\\]\\s+(.+)$`, "gim");
@@ -104,10 +120,10 @@ function isApproved(verdict) {
 }
 
 function hasExecutorEvidence(report, id) {
-  if (hasLine(report, id, "executor invocado:")) return true;
   const lines = taskLines(report, id);
-  if (lines.some((line) => /^executor(?:\s+invocado)?\s*:/i.test(line))) return true;
-  const runResolved = /\[run\]\s+executor resolvido:/i.test(report);
+  const invoked = lines.filter((line) => /^executor(?:\s+invocado)?\s*:/i.test(line));
+  if (invoked.length) return Boolean(executorNameFromReport(report, id));
+  const runResolved = /\[run\]\s+executor resolvido:\s*\S+/i.test(report);
   const taskTouched = lines.some((line) =>
     /^(?:re-)?(?:QA|Tech Review|Gate [12]|executada sem gates|staged|— staged)/i.test(line),
   );
@@ -202,6 +218,19 @@ export function checkExecutionClose({ root, feature, version, requireComplete = 
   return { ok: errors.length === 0, errors, completed, total: files.length };
 }
 
+export function listInvalidCompleted({ root, feature, version }) {
+  const versionDir = path.join(root, "docs/specs/features", feature, version);
+  const invalid = [];
+  for (const file of listTaskFiles(versionDir)) {
+    const markdown = read(file);
+    const id = logId(taskId(markdown, file));
+    if (!isCompleted(field(markdown, "Status"))) continue;
+    const result = checkExecutionClose({ root, feature, version, task: id });
+    if (!result.ok) invalid.push(id);
+  }
+  return invalid;
+}
+
 function isCli() {
   const entry = process.argv[1];
   if (!entry) return false;
@@ -215,6 +244,16 @@ if (isCli()) {
   if (!feature) {
     console.error("Informe --feature");
     process.exit(1);
+  }
+  if (hasFlag("--list-invalid")) {
+    const invalid = listInvalidCompleted({ root, feature, version });
+    if (invalid.length) {
+      console.error("Tasks Concluído sem evidência válida:");
+      for (const id of invalid) console.error(`- ${id}`);
+      process.exit(1);
+    }
+    console.log("Nenhuma task Concluído sem evidência de executor e gates");
+    process.exit(0);
   }
   const result = checkExecutionClose({
     root,

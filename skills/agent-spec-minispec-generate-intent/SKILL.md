@@ -206,10 +206,9 @@ Essa Intent representa corretamente o que você quer resolver? (sim/não)
 **IMPORTANTE:**
 
 - **NÃO** exiba a INTENT completa no terminal — o usuário lerá o arquivo diretamente.
-- **NÃO** inicie `/agent-spec-minispec-generate-scope` automaticamente.
-- **NÃO** sugira executar o próximo comando.
-- **NÃO** sugira próximos passos do framework.
-- Após confirmação do usuário, execute o **Estado do Pipeline** (FASE 6) e encerre.
+- **NÃO** inicie `/agent-spec-minispec-generate-scope` no mesmo turno do "sim".
+- Após o "sim", peça `continuar`. Se o usuário enviar `continuar`, inicie `/agent-spec-minispec-generate-scope` (`skills/_shared/sim-continuar.md`).
+- Após confirmação do usuário, execute o **Estado do Pipeline** (FASE 6) e encerre o turno.
 
 ---
 
@@ -257,7 +256,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 3. **NUNCA invente informações** — se faltar dado, **PERGUNTE**.
 4. **NUNCA inclua detalhes técnicos** — zero código, arquitetura, banco, COMO, nomes de tecnologias/ferramentas/bibliotecas. Se mencionado pelo usuário, registre de forma abstrata.
 5. **SEMPRE salvar arquivo físico ANTES de apresentar** — arquivo deve existir no disco antes de pedir aprovação.
-6. **NUNCA inicie automaticamente a próxima etapa** — apenas encerre e aguarde.
+6. **NUNCA inicie a próxima etapa no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia o scope (`skills/_shared/sim-continuar.md`).
 7. **Template COMPLETO** — todas as seções preenchidas (ou marcadas N/A com justificativa).
 8. **Escopo fechado** — INTENT auto-suficiente e sem ambiguidades.
 9. **AskUserQuestion** — use esta ferramenta para esclarecer dúvidas com o usuário.

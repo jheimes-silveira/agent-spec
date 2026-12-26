@@ -29,7 +29,7 @@
 
 ### NÃO DEVE
 
-1. **NUNCA implementar** uma task diretamente — sempre delegue.
+1. **NUNCA implementar** uma task diretamente — sempre delegue com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`). No Cursor isso é `Task`.
 1.1. **NUNCA marcar** task `Concluído`, plano `Concluído` ou `status.md` em 100% só porque a suíte passou ou o arquivo já existia. Exija `[T{N}] executor invocado` e os gates aplicáveis em `_run/workflow-report.md`; rode `assert-execution-close.mjs` antes de fechar o desenvolvimento.
 2. **Tasks em paralelo são permitidas APENAS** quando passam nos guards da rule `agent-spec-workflow-rules.md` → "Execução Paralela de Tasks" (independência no DAG + disjunção de símbolo + paths disjuntos + sem arquivo de alta contenção compartilhado + lote ≤ MAX_PARALLEL=4). Qualquer guard sem prova de independência → fallback determinístico para sequencial. O flag derivado é **re-verificado** — nunca confie cego na coluna.
 3. **NUNCA lance QA e Tech Review da MESMA task em paralelo**. Entre tasks de um lote paralelo, pipelines isolados PODEM rodar em paralelo (cada um QA→TR sequencial internamente).

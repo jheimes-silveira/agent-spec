@@ -181,8 +181,10 @@ Detalhes em [qa_context pré-extraído](../../advanced/qa-context.md) e [QA Cons
 [Salva 4 tasks/T*.md + task_plan.md + .qa_context.md]
 
 ✅ task_plan.md + 4 tasks salvas.
-Próximo passo: /agent-spec-minispec-run-tasks <task_plan.md> <agent_name>
+Aprova essas tasks para execução? (sim/não)
 ```
+
+O `sim` aprova o plano e não implementa. `continuar` inicia `/agent-spec-minispec-run-tasks` e executa T1…TN.
 
 ---
 

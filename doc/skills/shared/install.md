@@ -37,7 +37,7 @@ node tools/install/agent-spec-install.mjs --hosts cursor,opencode --yes --target
 2. Raiz do projeto hospedeiro.
 3. Varredura de IDE, extensões, pastas e CLIs.
 4. Destino com multi-select.
-5. Gravação por host, sem apagar a visão do outro ambiente.
+5. Gravação por host, sem apagar a visão do outro ambiente. No Cursor, agents também vão para `.cursor/agents/` (o `Task` não lê `.agents/agents/`).
 6. Recomendação de modelos.
 7. Especialização: frentes, tecnologias, ferramentas, fixers, integração e pré-flight.
 8. Documentação de arquitetura habilitada ou desabilitada.

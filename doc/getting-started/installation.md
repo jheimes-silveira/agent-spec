@@ -50,7 +50,7 @@ O manifesto fica em `.agent-spec/install.json`.
 | Ambiente | Destino típico |
 |---|---|
 | Claude Code | `.claude/skills`, `.claude/agents`, `.claude/rules`, `CLAUDE.md` |
-| Cursor | `.agents/skills`, `.agents/rules`, `.agents/agents`, `AGENTS.md` |
+| Cursor | `.agents/skills`, `.agents/rules`, `.agents/agents`, `.cursor/agents`, `AGENTS.md` |
 | OpenCode | `.agents/skills`, `.opencode/agents`, `.opencode/commands` |
 | Antigravity | `.agents/skills`, `.agents/agents`, `.agents/rules`, `AGENTS.md` |
 
@@ -61,8 +61,10 @@ Skills e rules compartilhadas não divergem entre hosts no mesmo projeto.
 ## Depois de instalar
 
 1. Registre o executor da stack seguindo [Custom Executor](../customization/custom-executor.md), se o wizard avisar que falta.
-2. Dispare `/agent-spec-pre-refinement`.
+2. Dispare `/agent-spec-pre-refinement`. Depois, avance com `sim` e `continuar`.
 3. Desde a inicialização, acompanhe `docs/specs/features/{feature}/{version}/status.md`. Quando a implementação chegar a 100%, o run pergunta se deseja um teste real na plataforma escolhida. No ciclo de testes, acompanhe `docs/plan-tests/features/{feature}/{version}/status.md`.
+
+No Cursor, recarregue a janela depois da instalação para o `Task` registrar os subagentes de `.cursor/agents/`. Sem esses arquivos, o run não consegue invocar o executor nem os gates.
 
 A cópia manual para `.claude/` continua possível, mas o caminho documentado é o wizard.
 

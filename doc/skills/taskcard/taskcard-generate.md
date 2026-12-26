@@ -222,7 +222,7 @@ Resolve path com `taskcard.tasks.dir` + `taskcard.tasks.pattern`. Com **≥ 2 Ta
 [Cria task-01-validar-cpf-cadastro.md]
 
 ✅ TaskCard salva em /docs/specs/features/cadastro-cpf/v1/tasks/task-01-validar-cpf-cadastro.md
-Próximo passo: /agent-spec-taskcard-run <task_path> [agent_name]
+O `sim` aprova a card e não implementa. `continuar` inicia `/agent-spec-taskcard-run`.
 ```
 
 ---

@@ -15,6 +15,8 @@ Foco operacional do orquestrador SDD. Para o contrato da skill (inputs/outputs),
 /agent-spec-sdd-run-tasks <task_plan.md> [agent_name]
 ```
 
+Depois do `sim` que aprova o plano, `continuar` inicia este run e executa T1…TN. Contrato: `skills/_shared/sim-continuar.md`.
+
 | Argumento | Obrigatório | Exemplo |
 | --- | --- | --- |
 | `task_plan.md` | sim | `docs/specs/features/pagamentos/v1/task_plan.md` |
@@ -193,7 +195,7 @@ Tasks bloqueadas entram na seção 3 de `docs/specs/features/<feature>/<version>
 
 ## Status humano
 
-A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md` pelo helper, inclusive o percentual de cada `T1`…`TN`. Feature legada sem o arquivo: o run recria o índice e segue. Código já existente não pula executor nem gates. Desenvolvimento em 100% exige `assert-execution-close.mjs --require-complete`. No encerramento da versão, se `architectureDocs.enabled` for true, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100% com essa evidência, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md` pelo helper, inclusive o percentual de cada `T1`…`TN`. Feature legada sem o arquivo: o run recria o índice e segue. Código já existente não pula executor nem gates. `Concluído` sem evidência é reaberto com `--list-invalid`. Desenvolvimento em 100% exige `assert-execution-close.mjs --require-complete`. No encerramento da versão, se `architectureDocs.enabled` for true, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100% com essa evidência, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

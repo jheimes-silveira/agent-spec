@@ -15,6 +15,8 @@ Exemplo real: **"sistema de filtros e ordenação no catálogo de figurinhas"**.
 /agent-spec-pre-refinement "sistema de filtros e ordenação no catálogo de figurinhas"
 ```
 
+O ciclo avança com `sim` (aprova a etapa) e `continuar` (inicia a próxima). Depois do plano aprovado, `continuar` executa T1…TN.
+
 A skill [agent-spec-pre-refinement](../skills/shared/pre-refinement.md) classifica:
 
 * **S1 = 2-3 US** (filtrar por time, álbum, posse).

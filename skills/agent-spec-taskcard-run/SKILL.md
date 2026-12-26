@@ -16,10 +16,12 @@ Estilo: Objetivo. Sequencial. Sem redundância. Técnico.
 
 ## Parâmetros
 
+Esta skill também inicia quando o usuário envia `continuar` depois da TaskCard aprovada (`skills/_shared/sim-continuar.md`). Nesse caso, resolva `taskcard_path` pelo `status.md` da feature corrente.
+
 `$ARGUMENTS` deve conter:
 
-1. **taskcard_path** (obrigatório) — Caminho da TaskCard (ex.: `docs/specs/features/cardapio-digital/v1/tasks/task-01-criar-endpoint.md`).
-2. **agent_name** (opcional) — Nome do subagente executor da stack do projeto (registrado em `.claude/agents/`). Se omitido, o orquestrador faz **descoberta interativa** (ver "Resolução do Executor — descoberta interativa" abaixo).
+1. **taskcard_path** (obrigatório, salvo no gatilho `continuar`) — Caminho da TaskCard (ex.: `docs/specs/features/cardapio-digital/v1/tasks/task-01-criar-endpoint.md`).
+2. **agent_name** (opcional) — Nome do subagente executor da stack do projeto. Se omitido, resolva pelo contrato abaixo.
 
 **Formato:** `<taskcard_path> [agent_name]`
 
@@ -31,14 +33,16 @@ Antes do Passo 1 (Preparar), resolva `agent_name`:
 
 1. **Se `agent_name` foi informado** → usar diretamente, prosseguir.
 2. **Se `agent_name` está ausente**:
-   1. Liste os subagentes disponíveis em `.claude/agents/` (cada arquivo `.md` é um agente; o nome do agente é o nome do arquivo sem extensão).
-   2. **Filtre os candidatos a executor**: remova os agentes reservados aos gates (`agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`) — esses NÃO são executores.
-   3. **Pergunte ao usuário** via `AskUserQuestion`:
+   1. Liste os subagentes nos diretórios do host: `.cursor/agents/`, `.claude/agents/`, `.agents/agents/`, `.opencode/agents/` (cada arquivo `.md` é um agente; o nome do agente é o nome do arquivo sem extensão).
+   2. **Filtre os candidatos a executor**: remova os agentes reservados aos gates (`agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`) e demais `agent-spec-*` — esses NÃO são executores.
+   3. **Um único executor da stack** → use esse `agent_name` e siga, sem perguntar.
+   4. **Nenhum executor** → use `__default__` e siga.
+   5. **Mais de um** → **Pergunte ao usuário** via `AskUserQuestion`:
       - Pergunta: `"Qual agente executor deve rodar esta TaskCard?"`
       - Opções: cada agente filtrado vira uma opção (label = nome do agente, description = primeira linha do frontmatter `description` do arquivo, se houver).
       - Adicione SEMPRE a opção final `"Default (orquestrador genérico)"` — caso escolhida, o executor será invocado SEM `subagent_type` (Claude Code usa o agente padrão).
-   4. **Persista** o `agent_name` resolvido para uso nesta TaskCard.
-3. **Logue no `shared.workflow_report.path`** a escolha resolvida (origem: argumento explícito | descoberta interativa | default), para rastreabilidade da execução.
+   6. **Persista** o `agent_name` resolvido para uso nesta TaskCard.
+3. **Logue no `shared.workflow_report.path`** a escolha resolvida (origem: argumento explícito | único executor | default | descoberta interativa), para rastreabilidade da execução.
 
 > **Por que descoberta interativa em vez de fail-fast**: skills `*-run-tasks`/`agent-spec-taskcard-run` são chamadas com frequência; obrigar o usuário a lembrar o nome exato do agente da stack causa atrito desnecessário. A descoberta lista o que existe localmente e deixa o usuário escolher — incluindo o fallback para o agente default quando não há especialista adequado.
 
@@ -246,6 +250,7 @@ Aplique durante TODA a execução:
 
 1. Extraia `taskcard_path` e `agent_name` (opcional) de `$ARGUMENTS`. Se `agent_name` ausente → execute "Resolução do Executor — descoberta interativa" (seção Parâmetros) ANTES de prosseguir; o valor escolhido (incluindo o sentinel `__default__` quando o usuário escolhe "Default") passa a ser `agent_name` para esta TaskCard.
 2. Derive `{feature}` e `{version}` do `taskcard_path`.
+2.1. **Leia [`skills/_shared/host-subagent-invoke.md`](../_shared/host-subagent-invoke.md)** — no Cursor use `Task`, não `Agent`. Se o tipo do executor ou do gate não estiver disponível, siga o fallback `generalPurpose` desse arquivo. **Não** implemente a card na sessão principal.
 3. **Verificar git** (`diff_strategy.git_required: true`):
    ```bash
    git rev-parse --is-inside-work-tree
@@ -260,6 +265,7 @@ Aplique durante TODA a execução:
 5. **Cleanup idempotente** da memória temporária: delete arquivos em `shared.temp_memory.dir` com idade > 24h (`cleanup_stale_hours`). Verifique que `_run/tmp/` está no `.gitignore` — adicione se não estiver.
 5.0.1. **Resume pós-interrupção**: se QUALQUER um destes sinais existir antes de qualquer execução — (i) `_run/tmp/TC-[id].md` recente (< 24h) desta TaskCard; (ii) `Status: Em Progresso` na seção 1 da TaskCard (setado no item 12 e nunca fechado); (iii) diff não-staged nos paths declarados (5.2/5.3); (iv) arquivo declarado em 5.2 (a criar) já existente como **untracked** — a sessão anterior caiu no meio. Pergunte via `AskUserQuestion`: **(a) Retomar nos gates** (código parcial existe; use `base_sha` da memória lazy se houver — se não, grepe `shared.workflow_report.path` por `[TC-[id]] base_sha=` e use a linha persistida pela execução interrompida; este run ainda não gravou a sua, ver 5.0.2); **(b) Reexecutar do zero** (`git checkout -- <paths declarados>` restaura os modificados; arquivos declarados em 5.2 que existam como **untracked** devem ser **deletados explicitamente** — `git checkout` não remove untracked; confirme antes); **(c) Resolver manualmente**. Logue a escolha em `shared.workflow_report.path`.
 5.0.2. **Persistir `base_sha`**: appende uma linha em `shared.workflow_report.path`: `[TC-[id]] base_sha=<sha>` — permite ao resume de uma sessão futura reconstruir o diff se esta sessão cair antes de qualquer rejeição (a memória lazy, que também guarda o `base_sha`, só nasce em rejeição de gate). **Exceção**: se o resume (5.0.1) retomou nos gates, NÃO persista nova linha — o `base_sha` herdado da execução interrompida já está registrado e é ele que vale.
+5.0.3. **`Concluído` sem evidência volta para execução.** Rode `assert-execution-close.mjs --task TC-<id>`. Se a card estiver `Concluído` e o assert falhar, reverta o Status para `A Fazer` e execute o executor e os gates. Não ofereça o teste real enquanto o fechamento da versão não estiver comprovado.
 5.1. **Leia [`references/executor-discipline.md`](references/executor-discipline.md)** (symlink que aponta para o canônico em `agent-spec-minispec-run-tasks/references/`) — extraia o bloco entre `<<<EXECUTOR_DISCIPLINE` e `EXECUTOR_DISCIPLINE>>>` e mantenha em memória. Será injetado **verbatim** no prompt do executor (Passo 2). Logue UMA vez no `shared.workflow_report.path`: `[run] executor_discipline injetado (fonte: references/executor-discipline.md)`.
 
 5.2. **Instrumentação de rule mining (não-bloqueante)** — durante o run, persista candidatos a regra em `shared.rule_candidates.path` conforme a subseção **"Persistência pelo orquestrador"** de [`agent-spec-workflow-rules.md`](.claude/rules/agent-spec-workflow-rules.md) → "Candidatos a Regra". Trigger points no fluxo TaskCard (1 task por run):
@@ -290,7 +296,7 @@ Após despachar o executor, appende `[TC-<id>] executor invocado: <agent_name>`.
 
 **Invocação do executor**:
 
-Após a resolução de `agent_name` (Passo 1.1 + seção "Resolução do Executor — descoberta interativa"), você terá um destes valores: nome de subagente da stack OU o sentinel `__default__`. Em ambos os casos, delegue via `Agent`:
+Após a resolução de `agent_name` (Passo 1.1 + seção "Resolução do Executor — descoberta interativa"), você terá um destes valores: nome de subagente da stack OU o sentinel `__default__`. Em ambos os casos, delegue com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`). No Cursor isso é `Task`, não `Agent`:
 
 ```
 # Caso A — agent_name é um especialista resolvido (string normal):
@@ -310,7 +316,7 @@ Agent(
 )
 ```
 
-> **Nota**: a variante "execução direta pelo orquestrador" (sem `Agent()`) foi removida — sempre delegamos para `Agent`, garantindo isolamento de contexto e logs uniformes. Se o usuário deseja o agente padrão, escolhe "Default" na descoberta e o Caso B é usado.
+> **Nota**: a variante "execução direta pelo orquestrador" foi removida — sempre delegamos ao subagente do host (`skills/_shared/host-subagent-invoke.md`), garantindo isolamento de contexto e logs uniformes. Se o usuário deseja o agente padrão, escolhe "Default" na descoberta e o Caso B é usado. No Cursor, Caso B usa `Task` com `subagent_type: "generalPurpose"`.
 
 **Prompt de delegação ao executor — TEMPLATE ESTRUTURAL (ordem prescrita, NÃO reorganize)**:
 
@@ -412,7 +418,7 @@ Inclua:
 
 ### Passo 4.3 — Disparar o QA
 
-Resolva `qa_model` (ver "Lógica de Seleção §4"):
+Resolva `qa_model` (ver "Lógica de Seleção §4"). Invoque com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`). No Cursor, `Task`.
 
 ```
 Agent(
@@ -517,7 +523,7 @@ Extraia do JSON completo do QA (preservado no Passo 4.3) **APENAS os campos** de
 
 ### Passo 5.3 — Disparar o Tech Review
 
-Resolva `tech_model` (ver "Lógica de Seleção §4").
+Resolva `tech_model` (ver "Lógica de Seleção §4"). Invoque com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`). No Cursor, `Task`.
 
 ```
 Agent(

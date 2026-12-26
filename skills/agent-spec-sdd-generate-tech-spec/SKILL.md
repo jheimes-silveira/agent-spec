@@ -345,9 +345,8 @@ Essa especificação técnica está aprovada? (sim/não)
 
 **IMPORTANTE:**
 - **NÃO** exiba o Tech Spec completo — apenas o resumo.
-- **NÃO** inicie automaticamente a próxima etapa (TASK PLAN).
-- **NÃO** sugira executar o próximo comando do framework.
-- Após confirmação do usuário, execute a **FASE 7 (Estado do Pipeline)** e encerre.
+- **NÃO** inicie a próxima etapa (TASK PLAN) no mesmo turno do "sim".
+- Após o "sim", execute a **FASE 7 (Estado do Pipeline)**, peça `continuar` e encerre. Se o usuário enviar `continuar`, inicie `/agent-spec-sdd-generate-task-plan` (`skills/_shared/sim-continuar.md`).
 
 ---
 
@@ -409,8 +408,8 @@ steps:
 1. **NUNCA** peça aprovação ou "concorda?" entre perguntas — perguntas são para coletar decisões, não para validar seções.
 2. **NUNCA** invente informações ou deduza escopo — na DÚVIDA, **PERGUNTE**.
 3. **NUNCA** repita conteúdo do PRD — apenas traduza em engenharia.
-4. **NUNCA** inicie automaticamente a próxima etapa (TASK PLAN).
-5. **NUNCA** sugira executar o próximo comando do framework.
+4. **NUNCA** inicie a próxima etapa (TASK PLAN) no mesmo turno do "sim"; o `continuar` seguinte inicia o task plan (`skills/_shared/sim-continuar.md`).
+5. Depois do "sim", peça `continuar` em vez de encerrar sem próximo passo.
 6. **NUNCA** proponha soluções que conflitem com a arquitetura existente do projeto.
 7. **NUNCA** misture requisitos de produto (O QUE) com solução técnica (COMO).
 8. **NUNCA** escreva textos genéricos ou vagos — seja específico e técnico.

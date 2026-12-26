@@ -285,7 +285,7 @@ Se o usuário estiver gerando **múltiplas TaskCards** em sequência (ex.: 5 Tas
 
 ### Disparar o agent-spec-qa-test-generator
 
-Lance usando a ferramenta `Agent` com:
+Lance com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`; no Cursor, `Task`) com:
 - **subagent_type**: `agent-spec-qa-test-generator`
 - **description**: "Gerar testes TaskCard TC-XXX"
 - **prompt**:
@@ -532,11 +532,14 @@ Resumo:
 - Nome: <nome>
 - Escopo: <1-2 linhas>
 - model: <sonnet|opus>  risk: <low|medium|high>  gates: <[...]>
+
+Aprova esta TaskCard para execução? (sim/não)
 ```
 
 **IMPORTANTE:**
 
 - **NÃO** exiba a TaskCard completa no terminal — o usuário lerá o arquivo diretamente.
+- O "sim" aprova a card e **não** implementa. Peça `continuar`. O `continuar` seguinte inicia `agent-spec-taskcard-run` (`skills/_shared/sim-continuar.md`).
 - Se trabalho for grande, quebre em múltiplas (gere apenas a primeira).
 - Se múltiplas TaskCards, pergunte se quer gerar a próxima.
 - Ao final de todas, **crie o `task_plan.md`** (FASE 8 — obrigatório quando ≥ 2 TaskCards; não é oferta). Se o usuário interromper a sequência antes de gerar todas ("gere apenas a primeira"), crie um task_plan **parcial** com as cards já geradas + linhas placeholder para as previstas, ou avise explicitamente que o plano fica pendente até a próxima rodada.
@@ -555,7 +558,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 6. **Processo interativo** — faça uma pergunta por vez para preencher lacunas (use `AskUserQuestion`).
 7. **Gerar sem pedir aprovação** — NUNCA peça aprovação para gerar os arquivos. Gere os arquivos da TaskCard imediatamente e apresente apenas um resumo curto do que foi criado.
 8. **Análise obrigatória do projeto** — explore o codebase, ADRs, CLAUDE.md, `.claude/rules/` antes de planejar.
-9. **NUNCA inicie automaticamente a próxima etapa** (`agent-spec-taskcard-run`) — apenas encerre e aguarde. **Não** implemente código e **não** marque a card `Concluído` nesta skill (`skills/_shared/execution-close-guard.md`).
+9. **NUNCA inicie a execução no mesmo turno do "sim"** (`agent-spec-taskcard-run`) — peça `continuar`. **Não** implemente código e **não** marque a card `Concluído` nesta skill. O `continuar` seguinte inicia `agent-spec-taskcard-run` (`skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`).
 10. **NUNCA use paths hardcoded** — sempre resolva via `taskcard.*` definidos em `.claude/rules/agent-spec-taskcard-workflow-rules.md`.
 
 ---

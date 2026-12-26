@@ -117,7 +117,7 @@ Delegue a classificação ao agente da stack (descoberto em FASE 0). Leia [`refe
 Procedimento:
 
 1. **Monte a lista de débitos** em JSON estruturado (output da FASE 1).
-2. **Invoke o agente**:
+2. **Invoke o agente** com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`; no Cursor, `Task`):
    ```
    Agent(
      subagent_type = agent_name,        # ou OMITIDO se __default__

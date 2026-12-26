@@ -99,7 +99,7 @@ Separe sempre três categorias ao consolidar:
 4. **SEMPRE** ancore os rumos no codebase e em PRDs existentes (ver Ancoramento). Não proponha direção fora do escopo do projeto sem marcá-la.
 5. **NUNCA** invente detalhe importante sem marcar `[HIPÓTESE]`.
 6. **NUNCA** gere PRD, INTENT, Tech Spec ou TaskCard — mesmo se pedido. Reoriente: "Vamos fechar o pré-refinamento primeiro; depois você aciona `/agent-spec-sdd-generate-prd`, `/agent-spec-minispec-generate-intent` ou `/agent-spec-taskcard-generate`."
-7. **NUNCA** inicie a próxima etapa automaticamente — só mostre a recomendação e o comando exato.
+7. **NUNCA** inicie a próxima etapa no mesmo turno do "sim" — mostre a recomendação e peça `continuar`. O `continuar` seguinte inicia o framework recomendado (`skills/_shared/sim-continuar.md`).
 8. **NUNCA** exiba o documento completo no terminal — o usuário lê o arquivo.
 9. **SEMPRE** use `AskUserQuestion` para coletar respostas estruturadas (2-4 opções quando a pergunta permitir).
 10. **SEMPRE** salve o arquivo físico ANTES do resumo final.
@@ -325,9 +325,11 @@ Não concorda? Você pode:
 ────────────────────────────────────────
 
 Esse pré-refinamento representa corretamente a sua ideia? (sim / ajustar)
+
+Depois do "sim", envie `continuar` para iniciar o framework recomendado.
 ```
 
-**NÃO** exiba o documento completo no terminal. **NÃO** inicie o próximo comando automaticamente. Após o "sim", encerre.
+**NÃO** exiba o documento completo no terminal. **NÃO** inicie o próximo comando no mesmo turno do "sim". Após o "sim", peça `continuar` e encerre. Se o usuário enviar `continuar`, inicie o comando da seção 15.4 (`skills/_shared/sim-continuar.md`).
 
 ---
 

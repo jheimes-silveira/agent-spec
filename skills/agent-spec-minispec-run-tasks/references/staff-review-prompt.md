@@ -63,7 +63,7 @@ NÃO execute `git diff` para categorizar — a categorização vem da task.
 
 ### 4.2 Disparar o Tech Review
 
-Resolva `tech_model` (ver `references/config.md` §4 da Lógica de Seleção de Modelo).
+Resolva `tech_model` (ver `references/config.md` §4 da Lógica de Seleção de Modelo). Invoque com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`). No Cursor, `Task` — nunca rode o Gate 2 na sessão principal.
 
 ```
 Agent(

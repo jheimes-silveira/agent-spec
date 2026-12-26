@@ -5,7 +5,7 @@ sidebar_position: 1
 ---
 # Agents — Visão Geral
 
-**Agents** são subagentes especializados invocados pelas skills do framework. Vivem em `.claude/agents/<nome>.md` e são acionados via `subagent_type` da ferramenta `Agent`.
+**Agents** são subagentes especializados invocados pelas skills do framework. No Claude Code vivem em `.claude/agents/<nome>.md` e são acionados via `Agent`. No Cursor o `Task` só registra arquivos em `.cursor/agents/` ou `.claude/agents/` — o wizard grava `.cursor/agents/` além de `.agents/agents/`. Contrato: `skills/_shared/host-subagent-invoke.md`.
 
 > **Diferença para skills**: skills são **instruções carregadas no contexto principal**; agents são **subprocessos** com janela de contexto própria, ideal para tarefas que precisam isolamento (gates de validação, executor especialista).
 

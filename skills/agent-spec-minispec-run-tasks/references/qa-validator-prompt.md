@@ -52,7 +52,7 @@ Inclua:
 
 ### 3.3 Disparar o QA
 
-Resolva `qa_model` (ver `references/config.md` §4 da Lógica de Seleção de Modelo):
+Resolva `qa_model` (ver `references/config.md` §4 da Lógica de Seleção de Modelo). Invoque com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`). No Cursor, `Task` — nunca rode o Gate 1 na sessão principal.
 
 ```
 Agent(

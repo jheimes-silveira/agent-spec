@@ -316,10 +316,8 @@ Task Plan aprovado para execução? (sim/não)
 ```
 
 **IMPORTANTE:**
-- **NÃO** inicie a execução das tasks automaticamente.
-- **NÃO** sugira executar o próximo comando.
-- **NÃO** sugira próximos passos do framework.
-- Após confirmação do usuário, execute a **FASE 8 (Estado do Pipeline)** e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. A execução começa só em `/agent-spec-sdd-run-tasks` (`skills/_shared/execution-close-guard.md`).
+- **NÃO** inicie a execução das tasks no mesmo turno do "sim".
+- Após o "sim", execute a **FASE 8 (Estado do Pipeline)**, peça `continuar` e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. Se o usuário enviar `continuar`, inicie `/agent-spec-sdd-run-tasks` e execute T1…TN (`skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`).
 
 ---
 
@@ -373,8 +371,8 @@ steps:
 
 1. **NUNCA** invente informações ou deduza escopo — na DÚVIDA, **PERGUNTE**.
 2. **NUNCA** misture O QUE de produto com COMO técnico — somente o COMO.
-3. **NUNCA** inicie automaticamente a próxima etapa (execução).
-4. **NUNCA** sugira executar o próximo comando do framework.
+3. **NUNCA** inicie a execução no mesmo turno do "sim"; o `continuar` seguinte inicia `/agent-spec-sdd-run-tasks` (`skills/_shared/sim-continuar.md`).
+4. Depois do "sim", peça `continuar` em vez de encerrar sem próximo passo.
 5. **NUNCA** coloque o corpo detalhado de uma task dentro do `task_plan.md`.
 6. **NUNCA** preencha a Seção 6 manualmente — sempre delegue ao `agent-spec-qa-test-generator` (ou redistribua via heurística da Estratégia de Testes).
 7. **NUNCA** use Haiku no executor de uma task.

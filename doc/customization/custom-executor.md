@@ -21,7 +21,7 @@ Não confunda com os papéis do ciclo de testes: o **QA runner** executa o plano
 
 ## Estrutura de um agent
 
-Crie `.claude/agents/<nome>.md`:
+Crie o arquivo no diretório de agents do host: `.claude/agents/<nome>.md`, `.agents/agents/<nome>.md` e, no Cursor, também `.cursor/agents/<nome>.md` (o `Task` não lê `.agents/agents/`).
 
 ```markdown
 ---

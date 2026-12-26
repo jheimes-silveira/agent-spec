@@ -6,8 +6,8 @@ Este contrato vale para `/agent-spec-minispec-run-tasks`, `/agent-spec-sdd-run-t
 
 Uma task só pode ir para `Concluído` quando **todos** estes fatos existirem:
 
-1. O executor da stack foi **invocado** nesta task (`Agent` / subagente). O orquestrador não implementa.
-2. `_run/workflow-report.md` contém a linha canônica `[T{N}] executor invocado: <agent_name>` (TaskCard: `[TC-<id>] executor invocado: <agent_name>`). Runs legados também valem se houver `[T{N}] executor:` ou `[run] executor resolvido:` junto de evidência daquela task.
+1. O executor da stack foi **invocado** nesta task (subagente do host: `Agent`, `Task`, `invoke_subagent` ou `subagent`). O orquestrador não implementa. Contrato de invocação: `skills/_shared/host-subagent-invoke.md`.
+2. `_run/workflow-report.md` contém a linha canônica `[T{N}] executor invocado: <agent_name>` (TaskCard: `[TC-<id>] executor invocado: <agent_name>`). `<agent_name>` é o identificador do agente, não uma frase. Runs legados também valem se houver `[T{N}] executor: <agent_name>` ou `[run] executor resolvido:` junto de evidência daquela task.
 3. Os gates declarados na task rodaram e aprovaram:
    - `gates: [qa]` → `[T{N}] Gate 1: APROVADO` (legado: último `[T{N}] QA:` / `[T{N}] re-QA:` aprovado)
    - `gates: [qa, tech_review]` (ou gates omitido) → Gate 1 e `[T{N}] Gate 2: APROVADO` (legado: último Tech Review / re-Tech Review aprovado)
@@ -15,6 +15,26 @@ Uma task só pode ir para `Concluído` quando **todos** estes fatos existirem:
 4. Os JSONs dos gates aplicáveis, quando a skill os persiste, batem com o veredito.
 
 Suíte verde, arquivo já presente no working tree, checklist marcado à mão e `status.md` em 100% **não** substituem esses fatos.
+
+## Task marcada Concluído sem evidência
+
+`Status: Concluído` no disco **não** encerra a task se `assert-execution-close.mjs --task` falhar.
+
+No início de `*-run-tasks` / `taskcard-run`:
+
+```text
+node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --list-invalid
+```
+
+No host: `.agent-spec/tools/status/assert-execution-close.mjs`.
+
+Para cada ID listado:
+
+1. Reverta o Status para `A Fazer` na task e no `task_plan.md`.
+2. Execute o executor e os gates dessa task.
+3. Não ofereça o teste real enquanto `--list-invalid` ou `--require-complete` falhar.
+
+Pular T1…TN porque já estão `Concluído` só vale quando a evidência daquela task passou no assert.
 
 ## Código já existente
 
@@ -43,8 +63,9 @@ A oferta do teste real (`qa-cycle-offer.md`) só ocorre depois desse fechamento 
 
 Depois do "sim" que aprova `task_plan.md` / TaskCard:
 
-- Atualize o estado do pipeline e encerre.
+- Atualize o estado do pipeline e encerre o turno.
 - **Não** implemente código.
 - **Não** marque tasks como `Concluído`.
 - **Não** grave desenvolvimento em 100%.
+- Peça `continuar`. O `continuar` seguinte inicia `*-run-tasks` / `taskcard-run` (`skills/_shared/sim-continuar.md`).
 - A execução começa somente em `*-run-tasks` / `taskcard-run`.

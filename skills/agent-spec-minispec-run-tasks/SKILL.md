@@ -16,10 +16,12 @@ Estilo: Objetivo. Sequencial. Sem redundância. Técnico.
 
 ## Parâmetros
 
+Esta skill também inicia quando o usuário envia `continuar` depois do plano aprovado (`skills/_shared/sim-continuar.md`). Nesse caso, resolva `task_plan_path` pelo `status.md` / `_run/minispec_state.yaml` da feature corrente.
+
 `$ARGUMENTS` deve conter:
 
-1. **task_plan_path** (obrigatório) — Caminho do `task_plan.md` (ex: `/docs/specs/features/cardapio-digital/v1/task_plan.md`).
-2. **agent_name** (opcional) — Nome do subagente executor da stack do projeto (agente especialista registrado em `.claude/agents/`). Se omitido, o orquestrador faz **descoberta interativa** (ver "Resolução do Executor — descoberta interativa" abaixo).
+1. **task_plan_path** (obrigatório, salvo no gatilho `continuar`) — Caminho do `task_plan.md` (ex: `/docs/specs/features/cardapio-digital/v1/task_plan.md`).
+2. **agent_name** (opcional) — Nome do subagente executor da stack do projeto. Se omitido, resolva pelo contrato abaixo.
 
 **Formato:** `<task_plan_path> [agent_name]`
 
@@ -31,14 +33,16 @@ Antes da FASE 0 (Inicialização), resolva `agent_name`:
 
 1. **Se `agent_name` foi informado** → usar diretamente, prosseguir.
 2. **Se `agent_name` está ausente**:
-   1. Liste os subagentes disponíveis em `.claude/agents/` (cada arquivo `.md` é um agente; o nome do agente é o nome do arquivo sem extensão).
-   2. **Filtre os candidatos a executor**: remova os agentes reservados aos gates (`agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`) — esses NÃO são executores.
-   3. **Pergunte ao usuário** via `AskUserQuestion`:
+   1. Liste os subagentes nos diretórios do host: `.cursor/agents/`, `.claude/agents/`, `.agents/agents/`, `.opencode/agents/` (cada arquivo `.md` é um agente; o nome do agente é o nome do arquivo sem extensão).
+   2. **Filtre os candidatos a executor**: remova os agentes reservados aos gates (`agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`) e demais `agent-spec-*` — esses NÃO são executores.
+   3. **Um único executor da stack** → use esse `agent_name` e siga, sem perguntar.
+   4. **Nenhum executor** → use `__default__` e siga.
+   5. **Mais de um** → **Pergunte ao usuário** via `AskUserQuestion`:
       - Pergunta: `"Qual agente executor deve rodar as tasks deste task_plan?"`
       - Opções: cada agente filtrado vira uma opção (label = nome do agente, description = primeira linha do frontmatter `description` do arquivo, se houver).
       - Adicione SEMPRE a opção final `"Default (orquestrador genérico)"` — caso escolhida, o executor será invocado SEM `subagent_type` (Claude Code usa o agente padrão).
-   4. **Persista** o `agent_name` resolvido para uso em todas as tasks deste run.
-3. **Logue no `shared.workflow_report.path`** a escolha resolvida (origem: argumento explícito | descoberta interativa | default), para rastreabilidade da execução.
+   6. **Persista** o `agent_name` resolvido para uso em todas as tasks deste run.
+3. **Logue no `shared.workflow_report.path`** a escolha resolvida (origem: argumento explícito | único executor | default | descoberta interativa), para rastreabilidade da execução.
 
 > **Por que descoberta interativa em vez de fail-fast**: skills `*-run-tasks` são chamadas com frequência; obrigar o usuário a lembrar o nome exato do agente da stack causa atrito desnecessário. A descoberta lista o que existe localmente e deixa o usuário escolher — incluindo o fallback para o agente default quando não há especialista adequado.
 
@@ -102,6 +106,7 @@ Use **exclusivamente** os templates de `.claude/rules/agent-spec-minispec-workfl
 
 1. Extraia `task_plan_path` e `agent_name` (opcional) de `$ARGUMENTS`. Se `agent_name` ausente → execute "Resolução do Executor — descoberta interativa" (seção Parâmetros) ANTES de prosseguir; o valor escolhido (incluindo o sentinel `__default__` quando o usuário escolhe "Default") passa a ser `agent_name` para o restante deste run.
 2. Derive `{feature}` e `{version}` do `task_plan_path`.
+2.1. **Leia [`skills/_shared/host-subagent-invoke.md`](../_shared/host-subagent-invoke.md)** — no Cursor use `Task`, não `Agent`. Se o tipo do executor ou do gate não estiver disponível, siga o fallback `generalPurpose` desse arquivo. **Não** implemente T1…TN na sessão principal.
 3. **Leia [`references/config.md`](references/config.md)** — internalize `subagentes dos gates`, `critical_paths`, `executor_model_rules`, `auto-escalate`, `escalação dos gates`, `diff_strategy`, `cleanup`.
 4. **Leia [`references/guardrails.md`](references/guardrails.md)** — internalize os DEVE / NÃO DEVE antes de qualquer ação.
 4.1. **Leia [`references/executor-discipline.md`](references/executor-discipline.md)** — extraia o bloco entre `<<<EXECUTOR_DISCIPLINE` e `EXECUTOR_DISCIPLINE>>>` e mantenha em memória. Será injetado **verbatim** no prompt de cada executor (FASE 2.3). Logue UMA vez no `shared.workflow_report.path`: `[run] executor_discipline injetado (fonte: references/executor-discipline.md)`.
@@ -125,6 +130,7 @@ Use **exclusivamente** os templates de `.claude/rules/agent-spec-minispec-workfl
 6. **Cleanup idempotente** da memória temporária: delete arquivos em `shared.temp_memory.dir` com idade > 24h (`cleanup_stale_hours`). Verifique que `_run/tmp/` está no `.gitignore` — adicione se não estiver.
 6.1. **Resume pós-interrupção** (sessão anterior caiu no meio de uma task): se QUALQUER um dos sinais existir — task com Status `Em Progresso` no task_plan.md; `_run/tmp/T{N}.md` recente (< 24h) de task não-`Concluído`; diff não-staged em paths declarados de task não-`Concluído` — pergunte via `AskUserQuestion` com 3 opções: **(a) Retomar nos gates** (código parcial existe; use `base_sha` da memória lazy se houver — se ela não existir, grepe `shared.workflow_report.path` por `[T{N}] base_sha=`, persistido na pré-execução 2.1); **(b) Reexecutar do zero** (`git checkout -- <paths declarados>` da task restaura os modificados; arquivos declarados em "Arquivos a Criar" que existam como **untracked** devem ser **deletados explicitamente** — `git checkout` não remove untracked; confirme antes); **(c) Resolver manualmente**. Logue a escolha em `shared.workflow_report.path`.
 6.1.1. **Código já no working tree não é resume e não fecha task.** Leia `skills/_shared/execution-close-guard.md`. Arquivo da task já existir **não** autoriza pular o executor nem os gates. Sem a linha `[T{N}] executor invocado` em `_run/workflow-report.md`, invoque o executor de novo.
+6.1.2. **`Concluído` sem evidência volta para execução.** Rode `assert-execution-close.mjs --list-invalid`. Para cada ID listado, reverta o Status para `A Fazer` na task e no `task_plan.md` e execute o executor e os gates. Não pule T1…TN só porque o disco já diz `Concluído`. Não ofereça o teste real enquanto `--list-invalid` falhar.
 6.2. **Validade do `qa_context.md`** (se existir, via `minispec.qa_context.path`): se o `scope.md` tiver mtime mais recente que o `qa_context.md`, logue em `shared.workflow_report.path` (`[run] qa_context.md stale — scope.md editado após a geração`) e trate-o como **não-confiável** neste run (gates consultam INTENT/SCOPE diretamente quando precisarem de contexto).
 7. Atualize `_run/minispec_state.yaml` (path via `minispec.state.path`):
    ```yaml
@@ -203,7 +209,7 @@ Para cada task pronta restante (não-paralelizável) em ordem topológica, respe
 
 **Obrigatório após despachar o executor**: appende em `shared.workflow_report.path` a linha `[T{N}] executor invocado: <agent_name>`. Sem essa linha a task **não** pode ir a `Concluído`.
 
-**Invocação do executor**:
+**Invocação do executor**: use a ferramenta do host em `skills/_shared/host-subagent-invoke.md`. Os blocos abaixo são o formato Claude Code; no Cursor equivalem a `Task(subagent_type=..., prompt=..., description=...)`.
 
 ```
 # Caso A — agent_name é um especialista resolvido (string normal):
@@ -389,7 +395,7 @@ A cada regeneração, o orquestrador monta as 4 seções a partir do estado acum
    - [ ] Testes de integração passando (se aplicável)
    - [ ] Testes E2E passando (se aplicável)
    - Se algum critério NÃO atendido → investigue e corrija antes de marcar.
-2. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --require-complete` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Se falhar, **não** marque o plano nem o `status.md` como concluídos.
+2. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --require-complete` e `--list-invalid` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Se falhar, **não** marque o plano nem o `status.md` como concluídos e **não** ofereça o teste real.
 3. Atualize Status geral do `task_plan.md` (seção 1) para `Concluído`.
 4. Atualize `_run/minispec_state.yaml`:
    ```yaml

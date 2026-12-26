@@ -61,7 +61,7 @@ O SCOPE transforma a INTENT em **definições técnicas concretas**. Responde **
 - Ser **específico** sobre o que está DENTRO e FORA do escopo
 - **NUNCA** deduzir escopo ou inventar informações — na DÚVIDA, **PERGUNTE** ao usuário
 - **SEMPRE** salvar o arquivo físico antes de pedir aprovação
-- **NUNCA** iniciar automaticamente a próxima etapa
+- **NUNCA** iniciar a próxima etapa no mesmo turno do "sim"; o `continuar` seguinte inicia as tasks (`skills/_shared/sim-continuar.md`)
 - Use a ferramenta `AskUserQuestion` para esclarecer dúvidas
 
 ---
@@ -267,10 +267,8 @@ Esse escopo está fechado e aprovado? (sim/não)
 **IMPORTANTE:**
 
 - **NÃO** exiba o SCOPE completo no terminal — o usuário lerá o arquivo diretamente.
-- **NÃO** inicie `/agent-spec-minispec-generate-tasks` automaticamente.
-- **NÃO** sugira executar o próximo comando.
-- **NÃO** sugira próximos passos do framework.
-- **Se "sim"** → execute a FASE 5 (Estado do Pipeline) e encerre.
+- **NÃO** inicie `/agent-spec-minispec-generate-tasks` no mesmo turno do "sim".
+- **Se "sim"** → execute a FASE 5 (Estado do Pipeline), peça `continuar` e encerre. Se o usuário enviar `continuar`, inicie `/agent-spec-minispec-generate-tasks` (`skills/_shared/sim-continuar.md`).
 - **Se "não"** → **NÃO atualize o estado** (o state não pode registrar `completed` para um scope reprovado). Colete os ajustes do usuário, revise o `scope.md` e repita esta FASE 4.
 
 ---
@@ -354,7 +352,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 7. **Pesquisa obrigatória** — **SEMPRE** pesquise o projeto antes de definir o SCOPE (FASE 0).
 8. **Baseado na INTENT** — **NUNCA** adicione funcionalidades não mencionadas na INTENT.
 9. **Tech Alignment como direcionamento** — se existir, use como ponto de partida; em caso de conflito com codebase, levante antes de prosseguir.
-10. **NUNCA inicie automaticamente a próxima etapa** — apenas encerre e aguarde.
+10. **NUNCA inicie a próxima etapa no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia as tasks (`skills/_shared/sim-continuar.md`).
 11. **Detecção de ADR (hook)** — sinalize candidatos na seção 5, mas **NÃO** crie ADR automaticamente.
 12. **Listagem completa de arquivos** — liste **TODOS** os arquivos envolvidos com ação (criar/modificar/remover) para economizar tokens e scans.
 

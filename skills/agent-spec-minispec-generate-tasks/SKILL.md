@@ -82,7 +82,7 @@ As TASKS transformam o SCOPE aprovado em **unidades atômicas de trabalho** exec
 - **NÃO** adicionar funcionalidades não mencionadas
 - **NUNCA** deduzir escopo ou inventar informações — na DÚVIDA, **PERGUNTE** ao usuário
 - **SEMPRE** salvar os arquivos físicos antes de pedir aprovação
-- **NUNCA** iniciar automaticamente a próxima etapa
+- **NUNCA** iniciar a próxima etapa no mesmo turno do "sim"; o `continuar` seguinte inicia o run (`skills/_shared/sim-continuar.md`)
 - Use a ferramenta `AskUserQuestion` para esclarecer dúvidas
 
 ---
@@ -206,7 +206,7 @@ Monte o campo `instrucoes` com:
 
 ### Passo 3: Disparar o subagente
 
-Lance o subagente usando a ferramenta `Agent` com:
+Lance o subagente com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`; no Cursor, `Task`) com:
 
 - **subagent_type**: `agent-spec-qa-test-generator` (configurado em `shared.gates.qa_test_generator`).
 - **description**: "QA gerar testes task TN" (ou "QA gerar testes camada X" no modo consolidado).
@@ -553,10 +553,8 @@ Aprova essas tasks para execução? (sim/não)
 
 **IMPORTANTE:**
 
-- **NÃO** inicie `/agent-spec-minispec-run-tasks` automaticamente.
-- **NÃO** sugira executar o próximo comando.
-- **NÃO** sugira próximos passos do framework.
-- **Se "sim"** → execute a FASE 7 (Estado do Pipeline) e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. A execução começa só em `/agent-spec-minispec-run-tasks` (`skills/_shared/execution-close-guard.md`).
+- **NÃO** inicie `/agent-spec-minispec-run-tasks` no mesmo turno do "sim".
+- **Se "sim"** → execute a FASE 7 (Estado do Pipeline), peça `continuar` e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. Se o usuário enviar `continuar`, inicie `/agent-spec-minispec-run-tasks` e execute T1…TN (`skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`).
 - **Se "não"** → **NÃO atualize o estado** (o state não pode registrar `completed` para um task plan reprovado). Colete os ajustes, revise tasks/task_plan e repita esta FASE 6.
 
 ---
@@ -614,7 +612,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 11. **Regras de decomposição 1-10** — aplique antes de finalizar cada task (FASE 4), incluindo a Regra 10 (coerência de dependências/símbolos e derivação do flag de paralelismo).
 12. **Separação de documentos** — `task_plan.md` é APENAS referência/índice; corpo detalhado vive EXCLUSIVAMENTE em `tasks/TN.md`.
 13. **Listagem completa de arquivos** — liste **TODOS** os arquivos envolvidos em cada task com ação (criar/modificar/referência) para economizar tokens e scans.
-14. **NUNCA inicie automaticamente a próxima etapa** — apenas encerre e aguarde aprovação.
+14. **NUNCA inicie a execução no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia `/agent-spec-minispec-run-tasks` (`skills/_shared/sim-continuar.md`).
 15. **NUNCA** use Haiku no executor de uma task — Sonnet (default) ou Opus (áreas críticas).
 16. **NUNCA** peça aprovação individual de cada task — avance automaticamente após salvar.
 17. **NÃO** peça aprovação isolada da seção de Testes — apresente as tasks completas para validação.

@@ -205,6 +205,33 @@ function adaptAntigravityAgent(text, fileName) {
   return `---\nname: ${name}\ndescription: ${yamlQuote(desc)}\nmodel: inherit\nmainAgent: false\nsubagent: true\n---\n\n${adaptedBody.replace(/^\n+/, "")}`;
 }
 
+function adaptCursorAgent(text, fileName) {
+  const { body, data } = splitFrontmatter(text);
+  const name = data.name || fileName.replace(/\.md$/, "");
+  const desc = cleanDesc(adaptClaudeToAgents(data.description || ""));
+  const adaptedBody = adaptClaudeToAgents(body);
+  return `---\nname: ${name}\ndescription: ${yamlQuote(desc)}\nmodel: inherit\n---\n\n${adaptedBody.replace(/^\n+/, "")}`;
+}
+
+function mirrorCustomExecutorsToCursor(projectRoot) {
+  const sources = [".agents/agents", ".claude/agents", ".opencode/agents"];
+  const destDir = path.join(projectRoot, ".cursor/agents");
+  const written = [];
+  for (const rel of sources) {
+    const srcDir = path.join(projectRoot, rel);
+    if (!exists(srcDir)) continue;
+    for (const file of fs.readdirSync(srcDir)) {
+      if (!file.endsWith(".md") || file.startsWith("agent-spec-")) continue;
+      fs.mkdirSync(destDir, { recursive: true });
+      const target = path.join(destDir, file);
+      if (exists(target)) continue;
+      fs.writeFileSync(target, adaptCursorAgent(fs.readFileSync(path.join(srcDir, file), "utf8"), file));
+      written.push(target);
+    }
+  }
+  return written;
+}
+
 const OPENCODE_PERMS = {
   "agent-spec-qa-validator": [["edit", "deny"], ["shell", "allow"], ["skill", "deny"]],
   "agent-spec-staff-architecture-review": [["edit", "deny"], ["shell", "deny"], ["skill", "deny"]],
@@ -286,6 +313,7 @@ function materializeAgents(projectRoot, hosts, spec) {
   const dests = [];
   if (hosts.includes("claude")) dests.push({ dir: path.join(projectRoot, ".claude/agents"), dialect: "claude" });
   if (hosts.includes("antigravity") || hosts.includes("cursor")) dests.push({ dir: path.join(projectRoot, ".agents/agents"), dialect: "agents" });
+  if (hosts.includes("cursor")) dests.push({ dir: path.join(projectRoot, ".cursor/agents"), dialect: "cursor" });
   if (hosts.includes("opencode") || hosts.includes("vscode-opencode")) dests.push({ dir: path.join(projectRoot, ".opencode/agents"), dialect: "opencode" });
 
   const writeAgent = (dest, fileName, raw) => {
@@ -295,7 +323,9 @@ function materializeAgents(projectRoot, hosts, spec) {
       ? adaptOpenCodeAgent(raw, fileName)
       : dest.dialect === "agents"
         ? adaptAntigravityAgent(raw, fileName)
-        : raw;
+        : dest.dialect === "cursor"
+          ? adaptCursorAgent(raw, fileName)
+          : raw;
     fs.writeFileSync(target, body);
     writes.push(target);
   };
@@ -352,6 +382,17 @@ function installHost(projectRoot, host) {
       );
     }
     written.push(".agents/agents");
+  }
+  if (host === "cursor") {
+    fs.mkdirSync(path.join(projectRoot, ".cursor/agents"), { recursive: true });
+    for (const file of fs.readdirSync(agentsSrc)) {
+      if (!file.endsWith(".md")) continue;
+      fs.writeFileSync(
+        path.join(projectRoot, ".cursor/agents", file),
+        adaptCursorAgent(fs.readFileSync(path.join(agentsSrc, file), "utf8"), file),
+      );
+    }
+    written.push(".cursor/agents");
   }
   if (host === "antigravity") {
     const gemini = path.join(projectRoot, "GEMINI.md");
@@ -749,6 +790,7 @@ async function main() {
     `QA: ${spec.qaAgent}`,
     `Fixers: ${spec.fixers.map((f) => f.name).join(", ")}`,
     `Documentação de arquitetura: ${architectureEnabled ? "habilitada" : "desabilitada"}`,
+    "Ciclo: `sim` aprova a etapa. `continuar` inicia a próxima. Depois do plano aprovado, `continuar` executa T1…TN.",
     "Próximo passo: `/agent-spec-pre-refinement`",
   ].join("\n");
   for (const file of alwaysOnFiles) appendAlwaysOn(path.join(projectRoot, file), alwaysOnBlock);
@@ -761,7 +803,12 @@ async function main() {
   console.log(`- QA: ${spec.qaAgent}`);
   console.log(`- fixers: ${spec.fixers.map((f) => f.name).join(", ")}`);
   console.log(`- arquitetura: ${architectureEnabled ? "habilitada" : "desabilitada"}`);
-  const hasExecutor = [".claude/agents", ".agents/agents", ".opencode/agents"].some((dir) => {
+  if (hosts.includes("cursor")) {
+    const mirrored = mirrorCustomExecutorsToCursor(projectRoot);
+    if (mirrored.length) console.log(`- executor espelhado em .cursor/agents: ${mirrored.map((file) => path.basename(file)).join(", ")}`);
+    console.log("- no Cursor, recarregue a janela para o Task registrar os subagentes de .cursor/agents/");
+  }
+  const hasExecutor = [".claude/agents", ".agents/agents", ".cursor/agents", ".opencode/agents"].some((dir) => {
     const abs = path.join(projectRoot, dir);
     if (!exists(abs)) return false;
     return fs.readdirSync(abs).some((name) => name.endsWith(".md") && !name.startsWith("agent-spec-"));

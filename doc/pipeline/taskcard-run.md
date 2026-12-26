@@ -17,6 +17,8 @@ Foco operacional do orquestrador TaskCard. Para o contrato da skill, veja [skill
 /agent-spec-taskcard-run <taskcard_path> [agent_name]
 ```
 
+Depois do `sim` que aprova a card, `continuar` inicia esta execução. Contrato: `skills/_shared/sim-continuar.md`.
+
 | Argumento | Obrigatório | Exemplo |
 | --- | --- | --- |
 | `taskcard_path` | Sim | `docs/specs/features/cadastro-cpf/v1/tasks/task-01-validar-cpf.md` |

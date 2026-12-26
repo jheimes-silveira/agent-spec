@@ -15,6 +15,8 @@ Foco operacional do orquestrador miniSpec. Para o contrato da skill, veja [skill
 /agent-spec-minispec-run-tasks <task_plan.md> [agent_name]
 ```
 
+Depois do `sim` que aprova o plano, `continuar` inicia este run e executa T1…TN. Contrato: `skills/_shared/sim-continuar.md`.
+
 ---
 
 ## Pré-requisitos
@@ -150,7 +152,7 @@ Mesmas convenções e cenários de troubleshooting do [agent-spec-sdd-run-tasks]
 
 ## Status humano
 
-A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md` pelo helper, inclusive o percentual de cada `T1`…`TN`. Código já existente no working tree não pula o executor nem os gates. Uma task só vai a `Concluído` com `[T{N}] executor invocado` e os gates aplicáveis em `_run/workflow-report.md`. No encerramento, `assert-execution-close.mjs --require-complete` precisa passar antes de gravar desenvolvimento em 100%. Só então, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md` pelo helper, inclusive o percentual de cada `T1`…`TN`. Código já existente no working tree não pula o executor nem os gates. Uma task só vai a `Concluído` com `[T{N}] executor invocado` e os gates aplicáveis em `_run/workflow-report.md`. Se o disco já diz `Concluído` sem essa evidência, o run reabre a task (`--list-invalid`) e executa de novo. No encerramento, `assert-execution-close.mjs --require-complete` precisa passar antes de gravar desenvolvimento em 100%. Só então, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

@@ -141,7 +141,7 @@ Monte o campo `instrucoes` com:
 
 ## Passo 3: Disparar o subagente
 
-Lance o subagente usando a ferramenta `Agent` com:
+Lance o subagente com a ferramenta do host (`skills/_shared/host-subagent-invoke.md`; no Cursor, `Task`) com:
 
 - **subagent_type**: `agent-spec-qa-test-generator`
 - **description**: "QA gerar testes task TN"

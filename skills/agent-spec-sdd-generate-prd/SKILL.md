@@ -218,10 +218,8 @@ Esse PRD representa corretamente o que você quer? (sim/não)
 
 **IMPORTANTE:**
 - **NÃO** exiba o PRD completo — apenas o resumo.
-- **NÃO** inicie `/agent-spec-sdd-generate-tech-spec` automaticamente.
-- **NÃO** sugira executar o próximo comando.
-- **NÃO** sugira próximos passos do framework.
-- Após confirmação do usuário, execute o fluxo de **Tech Alignment** (FASE 6) e depois o **Estado do Pipeline** (FASE 7).
+- **NÃO** inicie `/agent-spec-sdd-generate-tech-spec` no mesmo turno do "sim".
+- Após o "sim", execute o fluxo de **Tech Alignment** (FASE 6) e o **Estado do Pipeline** (FASE 7), peça `continuar` e encerre. O `continuar` seguinte inicia o tech spec, salvo se o usuário pediu tech alignment (`skills/_shared/sim-continuar.md`).
 
 ---
 
@@ -250,7 +248,7 @@ compartilhada com o miniSpec) e salva o `tech-alignment.md` com as decisões no 
 
 ### Se "não"
 
-Encerre normalmente. O TECH_SPEC será gerado sem alinhamento técnico prévio.
+Peça `continuar` e encerre o turno. O TECH_SPEC será gerado sem alinhamento técnico prévio quando o usuário enviar `continuar` (`skills/_shared/sim-continuar.md`).
 
 ---
 
@@ -298,7 +296,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 3. **NUNCA invente informações** — se faltar dado, **PERGUNTE**.
 4. **NUNCA inclua detalhes técnicos** — zero endpoints, arquitetura, banco, COMO, nomes de tecnologias/ferramentas/bibliotecas (Firebase, FCM, APNs, React, PostgreSQL, Redis). Se mencionado pelo usuário, registre de forma abstrata e marque `[DELEGAR_TECH_SPEC]` sem citar o nome.
 5. **SEMPRE salvar arquivo físico ANTES de apresentar** — arquivo deve existir no disco antes de pedir aprovação.
-6. **NUNCA inicie automaticamente a próxima etapa (TECH_SPEC)** — apenas encerre e aguarde.
+6. **NUNCA inicie a próxima etapa (TECH_SPEC) no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia o tech spec, salvo se o usuário pediu tech alignment (`skills/_shared/sim-continuar.md`).
 7. **Template COMPLETO** — todas as 13 seções preenchidas (ou marcadas N/A com justificativa).
 8. **AskUserQuestion** — use esta ferramenta para esclarecer dúvidas com o usuário.
 9. **Escopo fechado** — PRD auto-suficiente e sem ambiguidades.

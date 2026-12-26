@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes deste repositório são registradas aqui.
 
+## Unreleased
+
+## v0.2.2 — 2026-12-26
+
+- O ciclo avança com `sim` e `continuar`: `sim` aprova a etapa sem implementar; `continuar` inicia a próxima etapa e, depois do plano aprovado, executa T1…TN. Com um único executor da stack, o run não pergunta o agente.
+- No Cursor, o wizard grava os agents em `.cursor/agents/` para o `Task` conseguir invocar executor e gates. Sem isso, o run marcava T1…TN sem implementar pelo subagente.
+- As skills de run invocam a ferramenta de subagente do host. No Cursor isso é `Task`; se o tipo ainda não estiver na sessão, o fallback é `generalPurpose` com o markdown do agente no prompt.
+- `assert-execution-close.mjs` só aceita `[T{N}] executor invocado: <agent_name>` com o identificador do agente. Frase descritiva não fecha a task.
+- Run de tasks reabre `Concluído` sem evidência (`--list-invalid`) e só então oferece o teste real. A oferta usa as frases canônicas e não aparece depois de um fechamento falso.
+
 ## v0.2.1 — 2026-12-26
 
 - O run não marca task `Concluído` nem grava desenvolvimento em 100% só porque o código já existe ou a suíte passou. O executor precisa ter sido invocado e os gates aplicáveis precisam estar em `_run/workflow-report.md`.
