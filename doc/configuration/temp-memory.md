@@ -5,7 +5,7 @@ sidebar_position: 5
 ---
 # Memória Temporária
 
-Memória descartável por task, vive em `tasks/.tmp/` dentro da feature (paths em `shared.temp_memory.*` em [`agent-spec-workflow-rules.md`](path-templates.md)). **Hoje só existe um tipo: memória lazy de retry**.
+Memória descartável por task, vive em `_run/tmp/` dentro da feature (paths em `shared.temp_memory.*` em [`agent-spec-workflow-rules.md`](path-templates.md)). **Hoje só existe um tipo: memória lazy de retry**.
 
 ---
 
@@ -13,7 +13,7 @@ Memória descartável por task, vive em `tasks/.tmp/` dentro da feature (paths e
 
 ```markdown
 ### Memória Temporária (lazy — só nasce em rejeição de gate)
-- **shared.temp_memory.dir**: `/docs/specs/features/{feature}/{version}/tasks/.tmp/`
+- **shared.temp_memory.dir**: `/docs/specs/features/{feature}/{version}/_run/tmp/`
 - **shared.temp_memory.pattern**: `{task_id}.md`
 ```
 
@@ -57,7 +57,7 @@ internal/pings/service.go       | 42 ++
 
 Consumida pelo executor na **próxima tentativa** — ele lê **antes** de corrigir, evitando investigar do zero.
 
-> **`base_sha` e resume**: além de viver na memória lazy (que só nasce em rejeição), o `base_sha` é gravado na pré-execução de cada task como linha `[T{N}] base_sha=<sha>` em `qa-observations.md`. É esse log que permite ao resume pós-interrupção (FASE 0, item 6.1) reconstruir o diff quando a sessão caiu antes de qualquer rejeição e a memória lazy ainda não existe.
+> **`base_sha` e resume**: além de viver na memória lazy (que só nasce em rejeição), o `base_sha` é gravado na pré-execução de cada task como linha `[T{N}] base_sha=<sha>` em `_run/run-report.md`. É esse log que permite ao resume pós-interrupção (FASE 0, item 6.1) reconstruir o diff quando a sessão caiu antes de qualquer rejeição e a memória lazy ainda não existe.
 
 ---
 
@@ -88,7 +88,7 @@ Protege contra órfãos por crashes ou interrupções.
 Adicione sempre:
 
 ```
-docs/specs/features/*/*/tasks/.tmp/
+docs/specs/features/*/*/_run/tmp/
 ```
 
 Memória lazy **não** deve ir para Git — é volátil e específica da execução.
@@ -110,7 +110,7 @@ Memória lazy **não** deve ir para Git — é volátil e específica da execuç
 
 | Tipo | Onde vive | Lifecycle |
 | --- | --- | --- |
-| **Memória lazy do framework** | `tasks/.tmp/` dentro da feature | Descartável por task (só nasce em rejeição) |
+| **Memória lazy do framework** | `_run/tmp/` dentro da feature | Descartável por task (só nasce em rejeição) |
 | **Memória persistente do Claude Code** | `~/.claude/projects/.../memory/` | Persistente entre sessões |
 
 São mecanismos **diferentes**. A memória do framework é específica para o pipeline de execução.

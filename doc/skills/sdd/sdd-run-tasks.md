@@ -33,7 +33,7 @@ Detalhes operacionais (logs, exemplos de retry) em [Pipeline — agent-spec-sdd-
 | `agent_name` (executor da stack — ex.: `node-task-developer`, `python-task-developer`) | Usuário (argumento) | Não — se omitido, descoberta interativa |
 | `tasks/T{n}.md` | Geradas em [agent-spec-sdd-generate-task-plan](sdd-generate-task-plan.md) | Sim |
 | `tech_spec.md`, `prd.md`, `.qa_context.md` | Referência sob demanda | Sim |
-| `sdd_state.yaml` | Atualizado durante execução | Sim |
+| `_run/sdd_state.yaml` | Atualizado durante execução | Sim |
 | Repositório git inicializado | Pré-requisito (aborta se ausente) | Sim |
 | `CLAUDE.md` + `.claude/rules/*` | System-prompt | Sim |
 
@@ -43,8 +43,8 @@ Detalhes operacionais (logs, exemplos de retry) em [Pipeline — agent-spec-sdd-
 | --- | --- | --- |
 | Código implementado (stage real via `git add`) | Repositório | Após gates aplicáveis aprovarem (Gate 2 para `[qa, tech_review]`; fechamento da task para `[qa]`/`none`) |
 | `task_plan.md` atualizado (status das tasks) | `sdd.task_plan.path` | Após cada task |
-| `sdd_state.yaml` atualizado | `sdd.state.path` | Início e fim |
-| `qa-observations.md` (auto-escalações, tasks bloqueadas) | `shared.qa_observations.path` | Quando aplicável |
+| `_run/sdd_state.yaml` atualizado | `sdd.state.path` | Início e fim |
+| `_run/run-report.md` (auto-escalações, tasks bloqueadas) | `shared.run_report.path` | Quando aplicável |
 | `base_sha` + sumário do executor | em memória do orquestrador (inline no prompt dos gates) | Após cada executor concluir; sem arquivo em disco |
 | `T{N}.md` (memória lazy) | `shared.temp_memory.dir` | Apenas em rejeição |
 
@@ -56,14 +56,14 @@ Detalhes operacionais (logs, exemplos de retry) em [Pipeline — agent-spec-sdd-
 
 ### Resolução do executor — descoberta interativa
 
-Quando `agent_name` é **omitido**, o orquestrador **não aborta**: lista os subagentes em `.claude/agents/` (excluindo os reservados aos gates — `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`), pergunta via `AskUserQuestion` qual executor usar e oferece sempre a opção final **"Default (orquestrador genérico)"** — sentinel `__default__`, que invoca o executor **sem `subagent_type`** (agente padrão do Claude Code). A escolha (argumento explícito | descoberta interativa | default) é logada em `qa-observations.md` e vale para todas as tasks do run.
+Quando `agent_name` é **omitido**, o orquestrador **não aborta**: lista os subagentes em `.claude/agents/` (excluindo os reservados aos gates — `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`), pergunta via `AskUserQuestion` qual executor usar e oferece sempre a opção final **"Default (orquestrador genérico)"** — sentinel `__default__`, que invoca o executor **sem `subagent_type`** (agente padrão do Claude Code). A escolha (argumento explícito | descoberta interativa | default) é logada em `_run/run-report.md` e vale para todas as tasks do run.
 
 ### FASE 0 — Inicialização
 
 * Valida git (`git rev-parse --is-inside-work-tree`).
-* Cleanup de memória stale (>24h em `/docs/specs/features/{feature}/{version}/tasks/.tmp/`).
-* Atualiza `sdd_state.yaml` para `execution: in_progress`.
-* **Resume pós-interrupção**: se há sinal de execução interrompida (task `Em Progresso` no task_plan, memória lazy recente de task não-concluída ou diff não-staged em paths declarados), pergunta via `AskUserQuestion`: **(a)** retomar nos gates (usa o `base_sha` da memória lazy; se ela ainda não existe, recupera via grep da linha `[T{N}] base_sha=` persistida em `qa-observations.md` na pré-execução) e vai direto ao Gate 1; **(b)** reexecutar do zero (`git checkout -- <paths declarados>` restaura os modificados; arquivos declarados a criar que existam como untracked são deletados explicitamente — `git checkout` não os remove —, com confirmação); **(c)** resolver manualmente. Escolha logada em `qa-observations.md`.
+* Cleanup de memória stale (>24h em `/docs/specs/features/{feature}/{version}/_run/tmp/`).
+* Atualiza `_run/sdd_state.yaml` para `execution: in_progress`.
+* **Resume pós-interrupção**: se há sinal de execução interrompida (task `Em Progresso` no task_plan, memória lazy recente de task não-concluída ou diff não-staged em paths declarados), pergunta via `AskUserQuestion`: **(a)** retomar nos gates (usa o `base_sha` da memória lazy; se ela ainda não existe, recupera via grep da linha `[T{N}] base_sha=` persistida em `_run/run-report.md` na pré-execução) e vai direto ao Gate 1; **(b)** reexecutar do zero (`git checkout -- <paths declarados>` restaura os modificados; arquivos declarados a criar que existam como untracked são deletados explicitamente — `git checkout` não os remove —, com confirmação); **(c)** resolver manualmente. Escolha logada em `_run/run-report.md`.
 * **Carrega o bloco "Disciplina do Executor (Iron Rules)"** da referência [`references/executor-discipline.md`](../../configuration/executor-discipline.md) (symlink para o canônico em `agent-spec-minispec-run-tasks/references/` — **não é rule** do system-prompt; é lida sob demanda) — será injetado verbatim no prompt de cada executor na FASE 2. Sem isso, o sub-agente (contexto isolado) não recebe as **6 Iron Laws** (Pense antes de codar / Simplicidade primeiro / Cirúrgico / Goal-driven / Testes honestos / Lei do seam). Violações da Lei #2 viram problemas `speculative_complexity` no Gate 2.
 * **Instrumenta rule mining (não-bloqueante)** — durante o run, persiste candidatos a regra em `shared.rule_candidates.path` para a skill [`agent-spec-mine-rule-candidates`](../shared/mine-rule-candidates.md) consolidar offline. Trigger points: (1) se existir `pre-refinement.md`, emite `pre_refinement_decision` para cada item da subseção "Decisões já tomadas (fora de negociação)" (seção 11); (2) executor disparou `AskUserQuestion` → `executor_askquestion`; (3) executor leu arquivo "exemplar" → `exemplar_file_read`; (4) pós-QA → consome `rule_candidates_emitidos[]` do JSON do [Gate 1](../../agents/qa-validator.md); (5) pós-Tech Review → idem do [Gate 2](../../agents/staff-architecture-review-agent.md). Arquivo é lazy (só nasce no primeiro sinal qualificado); falhas de append são não-bloqueantes; deduplicação intra-run via grep `{signal} | {evidence}`.
 
@@ -115,7 +115,7 @@ Falha em qualquer guard → **fallback automático para sequencial** com log do 
 
 1. Cria/atualiza `T{N}.md` (memória lazy) com JSON completo + `attempt_count` + `last_severity` + `base_sha`.
 2. Aplica auto-escalação para `opus[xhigh]` se `attempt_count >= 2` ou `last_severity == high`.
-3. Monta prompt de correção **débito-controlado**: bloqueantes = críticos+altos; médios/baixos entram como "Observações" opcionais (registrados em `qa-observations.md`).
+3. Monta prompt de correção **débito-controlado**: bloqueantes = críticos+altos+médios; baixos entram como "Observações" opcionais (registrados em `_run/run-report.md`).
 4. Re-invoca executor. Em retry, o QA recebe o path da memória lazy + resumo da tentativa anterior (instrução AP-24: teste removido/asserção afrouxada sem `SUT_IS_CORRECT_BECAUSE:` = CRÍTICO).
 5. Re-roda **apenas Gate 1** (não Gate 2).
 
@@ -125,16 +125,16 @@ Falha em qualquer guard → **fallback automático para sequencial** com log do 
 * Tech Review gera diffs sozinho via `git diff <base_sha> -- <path>`.
 * 5 status possíveis:
   + `approved` (0 problemas) → FASE 4.5.
-  + `approved_with_observations` (só medium/low) → FASE 4.5 + registra débito em `qa-observations.md`.
+  + `approved_with_observations` (só low) → FASE 4.5 + registra débito em `_run/run-report.md`.
   + `partial` (≥1 high) → FASE 4.4.
   + `rejected` (≥1 critical) → FASE 4.4.
   + `skipped_qa_rejected` (TR invocado com QA reprovado — erro de orquestração) → loga e volta ao loop do QA (FASE 3.5).
 
 ### FASE 4.4 — Loop Tech Review (em rejeição)
 
-1. Atualiza `T{N}.md` com JSON do Tech Review; registra os médios/baixos em `qa-observations.md`.
+1. Atualiza `T{N}.md` com JSON do Tech Review; registra os baixos em `_run/run-report.md`.
 2. Aplica auto-escalação para `opus[xhigh]`.
-3. Monta prompt de correção (bloqueantes = critical/high; médios/baixos como Observações).
+3. Monta prompt de correção (bloqueantes = critical/high/medium; baixos como Observações).
 4. Re-invoca executor. O TR em retry recebe o bloco "Memória de retry" (path da memória lazy).
 5. **Re-valida conforme `requires_qa_revalidation`**: se TODOS os problemas bloqueantes do TR estão em `code_quality`/`project_pattern`/`best_practices` → **pula o QA** e vai direto a novo Tech Review; caso contrário, QA → Tech Review. (Rejeição do QA, na FASE 3.5, sempre re-passa pelo QA.) Detalhes em [Conditional Gates](../../advanced/conditional-gates.md).
 
@@ -146,11 +146,11 @@ Falha em qualquer guard → **fallback automático para sequencial** com log do 
 ### FASE 5 — Atualização de estado
 
 * Marca task como concluída em `task_plan.md`.
-* Atualiza `sdd_state.yaml`.
+* Atualiza `_run/sdd_state.yaml`.
 
 ### Hard stop em 3 tentativas
 
-Se `attempt_count >= 3` em qualquer ponto: marca task como **Bloqueada** em `task_plan.md`, registra em `qa-observations.md` e escala ao usuário com relatório completo.
+Se `attempt_count >= 3` em qualquer ponto: marca task como **Bloqueada** em `task_plan.md`, registra em `_run/run-report.md` e escala ao usuário com relatório completo.
 
 ---
 
@@ -168,9 +168,9 @@ Detalhes completos em [Gates e Loops](../../concepts/gates-loops.md).
 ## Loops e correção
 
 * **Limite**: 3 tentativas TOTAIS compartilhadas QA + Tech Review (contador NÃO reseta entre gates).
-* **Memória lazy**: `/docs/specs/features/{feature}/{version}/tasks/.tmp/T{N}.md` (criada apenas em rejeição; co-localizada com as tasks da feature).
+* **Memória lazy**: `/docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md` (criada apenas em rejeição; co-localizada com as tasks da feature).
 * **Auto-escala** sonnet→`opus[xhigh]` se: `attempt_count >= 2` OR `last_severity` ∈ {`high`, `critical`} OR `diff_touches_critical_path` OR `task_risk: high` OR (Gate 2) `qa_security_flags` não vazio OR (Gate 2) `retry_attempt >= 1`. `attempt_count` conta **rejeições** (execução inicial = tentativa 1; 3 tentativas = inicial + 2 correções).
-* **Política débito-controlado**: críticos/altos rejeitam (loop); médios/baixos viram débito anotado em `qa-observations.md`.
+* **Política débito-controlado**: críticos, altos e médios bloqueiam (loop); só baixos viram débito anotado em `_run/run-report.md`.
 
 > Detalhes e diagrama em [Gates e Loops](../../concepts/gates-loops.md).
 
@@ -213,7 +213,7 @@ Para cada task, o orquestrador executa em ordem:
 | **3. Auto-escalação em retry** | Se `attempt_count >= 2` OR `last_severity` ∈ {`high`, `critical`} → força `opus[xhigh]` na próxima tentativa |
 | **4. Resolução de gates** | Se `gates` declarado → usa. Senão: aplica [Gates inference rules](../../concepts/framework-paths.md) por tipo (wiring=`[qa]`, crud_handler=`[qa]`, padrao_novo=`[qa,tech_review]`, etc.) |
 | **5. Fast-path** | Se `gates: none` → executor apenas + git add (sem gates). Se `gates: [qa]` → pula Tech Review (staged no fechamento). Se `gates: [qa, tech_review]` → fluxo completo. Toda task aprovada é staged (inclusive `[qa]`/`none`). |
-| **6. Log obrigatório** | Persiste em `qa-observations.md` antes de invocar executor (fonte autoritativa para auditoria de modelo e gates) |
+| **6. Log obrigatório** | Persiste em `_run/run-report.md` antes de invocar executor (fonte autoritativa para auditoria de modelo e gates) |
 
 **Formato do log** (obrigatório):
 
@@ -259,7 +259,7 @@ O flag `Pode Rodar em Paralelo?` é **derivado** (nunca autorado por intuição)
 5. **Stage determinístico** — após todos os **gates aplicáveis** do lote aprovarem (Tech Review quando declarado; apenas QA para `gates: [qa]`; nenhum gate para `gates: none`), `git add` em ordem `T1 → T2 → ... → Tn`. Tasks fast-path **também são staged**.
 6. **Falha isolada** — 1 task em retry não trava as outras do lote. **Guard executor×QA (correção concorrente)**: despache o executor de correção só quando nenhum QA de outra task do lote estiver executando suíte (integração/E2E/completa); drene os QAs pendentes antes de corrigir. QAs de testes unitários puros não disparam o guard.
 
-**Fallback**: qualquer guard falhando → **sequencial** com log do motivo em `qa-observations.md`.
+**Fallback**: qualquer guard falhando → **sequencial** com log do motivo em `_run/run-report.md`.
 
 > **Motivação (post-mortem `cadastro-pratos-franquia`)**: T1-T4 declaradas paralelas no task_plan rodaram sequenciais (~40min). Em paralelo real: ~10min. Economia: ~30min por feature com fase paralela.
 
@@ -328,4 +328,4 @@ O flag `Pode Rodar em Paralelo?` é **derivado** (nunca autorado por intuição)
 
 ## Configuração via framework-paths.md
 
-Paths usados: `sdd.task_plan.path`, `sdd.tasks.dir`, `sdd.tech_spec.path`, `sdd.prd.path`, `sdd.state.path`, `sdd.qa_context.path`, `shared.qa_observations.path`, `shared.temp_memory.dir`, `shared.temp_memory.pattern`, `adr.index_file`. Veja [Path Templates](../../configuration/path-templates.md).
+Paths usados: `sdd.task_plan.path`, `sdd.tasks.dir`, `sdd.tech_spec.path`, `sdd.prd.path`, `sdd.state.path`, `sdd.qa_context.path`, `shared.run_report.path`, `shared.temp_memory.dir`, `shared.temp_memory.pattern`, `adr.index_file`. Veja [Path Templates](../../configuration/path-templates.md).

@@ -145,12 +145,12 @@ O veredito é **determinado pela contagem por severidade**, não por julgamento 
 | Condição | Veredito |
 | --- | --- |
 | `criticos == [] && altos == [] && medios == [] && baixos == []` | `APROVADO` |
-| Só há `medios` e/ou `baixos` (sem críticos nem altos) | `APROVADO_COM_OBSERVACOES` |
-| Há `criticos` ou `altos` | `REJEITADO` |
+| Só há `baixos` (sem críticos, altos nem médios) | `APROVADO_COM_OBSERVACOES` |
+| Há `criticos`, `altos` ou `medios` | `REJEITADO` |
 
-> **Filosofia (pensa como dev sênior)**: bloqueia o que é **risco real** — bug funcional, vulnerabilidade, teste flaky, antipadrão que mascara regressão (`criticos` e `altos`). Anota o que é **débito de manutenibilidade** — magic string, naming subótimo, duplicação leve, padrão de teste discutível (`medios` e `baixos`).
+> **Filosofia (pensa como dev sênior)**: bloqueia o que é **risco real** — bug funcional, vulnerabilidade, teste flaky, antipadrão que mascara regressão (`criticos` e `altos`). Anota o que é **débito de manutenibilidade** — magic string, naming subótimo, duplicação leve, padrão de teste discutível (`baixos`).
 >
-> **`APROVADO_COM_OBSERVACOES` ≠ "ignorar"**: cada `medio`/`baixo` continua em `problemas.*` com `correcao_sugerida`. O orquestrador propaga para [`qa-observations.md`](../observability/qa-observations.md) e a skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe o débito acumulado para gerar uma `v{N+1}-debits/` da feature com tasks de cleanup. O loop de correção só dispara em `REJEITADO`.
+> **`APROVADO_COM_OBSERVACOES` ≠ "ignorar"**: cada `baixo` continua em `problemas.*` com `correcao_sugerida`. O orquestrador propaga para [`_run/run-report.md`](../observability/qa-observations.md) e a skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe o débito acumulado para gerar uma `v{N+1}-debits/` da feature com tasks de cleanup. O loop de correção só dispara em `REJEITADO`.
 
 Veja [Gates e Loops — Política débito-controlado](../concepts/gates-loops.md).
 
@@ -271,7 +271,7 @@ Recebe do orquestrador:
 | `rastreabilidade_cts` | Camada 7 — apuração auditável da cobertura CT→teste. `total` = nº de CTs exigidos pela seção de Testes da task; `sem_teste[]` = IDs dos CTs sem teste implementado (cada um vira problema CRÍTICO + veredito `REJEITADO`). `{ "total": N, "sem_teste": [] }` é o estado saudável. Quando a task tem a subseção **Detalhamento dos Casos de Teste** (§6.6 SDD / §5.6 miniSpec / §10.2.1 TaskCard), o card é a especificação canônica do CT — o teste implementado é verificado contra **Invariant** e **Resultado esperado** do card; teste que não prova a invariante = CT sem teste válido. A task markdown é a fonte de verdade (o validator **nunca** lê `test-cases.json`) |
 | `security_flags[]` | Se não vazio → orquestrador escala Gate 2 para Opus |
 | `criterio_aceitacao_violado` | ID do CA violado (ex.: `"CA-02"`) — orienta executor a priorizar correções |
-| `passos_reproducao` | **Obrigatório em criticos[]**; opcional em altos/medios/baixos |
+| `passos_reproducao` | **Obrigatório em criticos[]**; opcional em altos/baixos |
 | `problemas.*[].categoria` | **Obrigatório**. Categoria canônica da rule `agent-spec-workflow-rules.md` (`logic`, `tests`, `data_handling`, `adr_compliance`, `code_quality`, `naming`, etc.). Orquestrador usa para **classificação de débito e auditoria do loop de correção** — rejeição do QA SEMPRE re-passa pelo QA; o skip de QA é decidido apenas sobre `problems[]` do Tech Review |
 | `adr_compliance.violacoes_grep_detectaveis[]` | Cada hit do grep que viola ADR ativa, com `problema_relacionado` apontando ao ID em `problemas.*` |
 | `problemas.*[].smell` | Nome canônico do antipadrão de teste (snake_case) quando o problema deriva de um testing smell; vazio caso contrário |
@@ -294,7 +294,7 @@ Recebe do orquestrador:
 9. NÃO invada escopo do Gate 2 (arquitetura, ADRs).
 10. SEMPRE sinalize `tocou_area_critica`.
 11. SEMPRE retorne JSON válido.
-12. **Política débito-controlado**: `APROVADO` exige ZERO problemas em todas as severidades. `APROVADO_COM_OBSERVACOES` quando só há médios e/ou baixos (débito anotado, sem bloqueio). `REJEITADO` somente quando há crítico ou alto.
+12. **Política débito-controlado**: `APROVADO` exige ZERO problemas em todas as severidades. `APROVADO_COM_OBSERVACOES` quando só há baixos (débito anotado, sem bloqueio). `REJEITADO` quando há crítico, alto OU médio.
 13. **Leia (Read) a doutrina [`agent-spec-testing-best-practices`](../concepts/testing-best-practices.md)** antes de produzir o JSON (`SKILL.md` + references — subagentes NÃO invocam skills). Aplique a Camada 5 (Qualidade dos Testes) usando `references/antipadroes.md` como checklist. Cada antipadrão detectado vira um item em `problemas.*` com o campo `smell` preenchido.
 14. **Aplique a Camada 6 (ADR Compliance Light)** — leia `docs/adr/INDEX.md`, identifique ADRs grep-detectáveis e procure violações nos arquivos tocados. Violações viram `problemas.*` com `categoria: "adr_compliance"` + entrada em `adr_compliance.violacoes_grep_detectaveis[]`.
 15. **Detecte duplicatas semânticas (AP-26)**: pares de testes nos arquivos tocados cuja tupla `(test_name_normalizado, alvo_chamado, parametros_chave, resultado_esperado)` coincide em ≥ 3 dos 4 campos sem justificativa → reporte como `MÉDIO` em `problemas.medios[]` com `categoria: "code_quality"`. Table-driven (1 teste parametrizado) NÃO é duplicata.

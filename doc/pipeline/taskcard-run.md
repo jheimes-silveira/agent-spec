@@ -86,8 +86,8 @@ Mesmo numa TaskCard isolada, o orquestrador injeta **verbatim** o bloco entre `<
 
 Exemplo:
 
-* `docs/specs/features/<feature>/<v>/tasks/.tmp/TC-001.md` — memória lazy (só nasce em rejeição)
-* `base_sha` e sumário do executor passam **inline em `instrucoes`** aos gates (sem arquivo intermediário); o `base_sha` é adicionalmente registrado como linha `[TC-[id]] base_sha=` em `qa-observations.md` para o resume pós-interrupção recuperá-lo
+* `docs/specs/features/<feature>/<v>/_run/tmp/TC-001.md` — memória lazy (só nasce em rejeição)
+* `base_sha` e sumário do executor passam **inline em `instrucoes`** aos gates (sem arquivo intermediário); o `base_sha` é adicionalmente registrado como linha `[TC-[id]] base_sha=` em `_run/run-report.md` para o resume pós-interrupção recuperá-lo
 
 ---
 
@@ -150,6 +150,10 @@ Mesmos cenários do [agent-spec-sdd-run-tasks](sdd-run-tasks.md). Note que:
 | `task_plan.md` não atualizado | Esperado se a TaskCard é stand-alone (sem `task_plan.md` da feature) |
 
 ---
+
+## Status humano
+
+A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`. No encerramento do card, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`.
 
 ## Próximos passos
 

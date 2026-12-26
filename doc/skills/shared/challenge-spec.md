@@ -66,7 +66,7 @@ Responde: **a spec sobrevive a um interrogatório agressivo contra código real,
 | `tech_spec.md` ou `scope.md` (input) | **Atualizado inline** conforme issues são resolvidos |
 | `/docs/specs/domain-glossary.md` (global) | Criado/atualizado para termos cross-feature canonizados |
 | `/docs/specs/features/{feature}/domain-glossary.md` (feature) | Criado/atualizado para termos específicos canonizados |
-| `qa-observations.md` (feature) | Append: log da sessão challenge (auditoria) |
+| `_run/run-report.md` (feature) | Append: log da sessão challenge (auditoria) |
 | ADRs novas | **NÃO** criadas diretamente — skill **sugere** invocar `/agent-spec-adr-create` |
 
 ---
@@ -183,7 +183,7 @@ Para cada **decisão técnica significativa** canonizada/justificada durante o i
 
 1. Re-salva o artefato modificado (`tech_spec.md`/`scope.md`) com atualizações inline.
 2. Salva o(s) glossário(s) se foram criados/modificados.
-3. Append em `qa-observations.md` (feature):
+3. Append em `_run/run-report.md` (feature):
 
 ```markdown
 ## Challenge Session — YYYY-MM-DD HH:MM (artifact: {nome})
@@ -219,13 +219,13 @@ Para cada **decisão técnica significativa** canonizada/justificada durante o i
 5. Aplicar **5 critérios canônicos de ADR** antes de sugerir.
 6. **NÃO criar ADR diretamente** — sempre orienta usuário a rodar `/agent-spec-adr-create` (revalida critérios).
 7. Atualizar glossários **nos 2 níveis** (global cross-feature; feature específico). Decisão de nível segue FASE 3.1.
-8. Registrar sessão em `qa-observations.md` para rastreabilidade.
+8. Registrar sessão em `_run/run-report.md` para rastreabilidade.
 9. Priorizar 5-10 questões de maior impacto. Sessão longa demais desengaja.
 
 ### NÃO DEVE
 
 1. **NUNCA** operar sobre PRD, Intent, Task Plan ou TaskCard.
-2. **NUNCA** modificar arquivos fora de: o próprio artefato, os 2 `domain-glossary.md`, e append em `qa-observations.md`.
+2. **NUNCA** modificar arquivos fora de: o próprio artefato, os 2 `domain-glossary.md`, e append em `_run/run-report.md`.
 3. **NUNCA** criar ADR diretamente — apenas sugerir.
 4. **NUNCA** prosseguir sem aguardar resposta a cada `AskUserQuestion`.
 5. **NUNCA** ignorar conflitos com ADRs existentes — sinaliza sempre (mesmo que usuário queira manter divergência → registra como exceção justificada).
@@ -257,7 +257,7 @@ Sessão interativa (5-10 perguntas com `AskUserQuestion`), seguida de:
 * Artefato atualizado inline (decisões resolvidas, ambiguidades explicitadas, conflitos com ADRs sinalizados).
 * Glossário(s) atualizados (termos canonizados com aliases).
 * Sugestões de `/agent-spec-adr-create` para decisões que batem nos 5 critérios.
-* Log no `qa-observations.md`.
+* Log no `_run/run-report.md`.
 * Mensagem final orientando o próximo passo (`/agent-spec-sdd-generate-task-plan` ou `/agent-spec-minispec-generate-tasks`).
 
 ---
@@ -280,7 +280,7 @@ Paths resolvidos via:
 * `sdd.tech_spec.path`, `minispec.scope.path` — artefatos de entrada.
 * `domain_glossary.global.path`, `domain_glossary.feature.path` — glossários (2 níveis).
 * `adr.index_file`, `adr.dir` — ADRs existentes.
-* `shared.qa_observations.path` — log da sessão.
+* `shared.run_report.path` — log da sessão.
 
 ---
 

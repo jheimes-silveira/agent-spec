@@ -29,7 +29,7 @@ A skill [agent-spec-sdd-generate-tech-spec](../skills/sdd/sdd-generate-tech-spec
 
 **Persistência:** A variante é gravada em:
 
-* `sdd_state.yaml` (raiz + `steps.tech_spec.variant`)
+* `_run/sdd_state.yaml` (raiz + `steps.tech_spec.variant`)
 * Seção 1 (Identificação) do `tech_spec.md`
 * Parâmetro `frente` enviado ao [agent-spec-qa-test-generator](../agents/qa-test-generator.md) na FASE 4
 

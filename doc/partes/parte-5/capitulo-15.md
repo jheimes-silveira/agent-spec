@@ -27,11 +27,12 @@ Operacionalmente, isso vira a tabela de vereditos dos dois gates:
 | Severidade presente | Gate 1 (QA) | Gate 2 (Tech Review) |
 | --- | --- | --- |
 | Nenhum problema | `APROVADO` | `approved` |
-| Só médio/baixo | `APROVADO_COM_OBSERVACOES` | `approved_with_observations` |
+| Só baixo | `APROVADO_COM_OBSERVACOES` | `approved_with_observations` |
+| Médio | `REJEITADO` | `partial` |
 | Alto (sem crítico) | `REJEITADO` | `partial` |
 | Crítico | `REJEITADO` | `rejected` |
 
-Em forma de gradiente: verde e amarelo viram débito anotado; vermelho bloqueia e dispara o loop de correção.
+Em forma de gradiente: só o baixo vira débito anotado; médio, alto e crítico bloqueiam e disparam o loop de correção.
 
 Baixo
 
@@ -43,7 +44,7 @@ Médio
 
 ⚠️⚠️
 
-anota débito
+rejeita (partial)
 
 Alto
 
@@ -58,11 +59,11 @@ Crítico
 rejeita (rejected)
 
 ::: tip 💡 Dica
-`APROVADO_COM_OBSERVACOES` **não é "ignorar"**. Cada médio/baixo continua em `problemas.*` com `correcao_sugerida` e é propagado para `qa-observations.md`. A diferença é só **quando** se paga a dívida — em lote depois, não em micro-loops durante a execução.
+`APROVADO_COM_OBSERVACOES` **não é "ignorar"**. Cada baixo continua em `problemas.*` com `correcao_sugerida` e é propagado para `_run/run-report.md`. A diferença é só **quando** se paga a dívida — em lote depois, não em micro-loops durante a execução.
 :::
 
 ## 📚 Aprofundamento na Referência
 
 * **[Gates e Loops](../../concepts/gates-loops.md)** — a política em contexto de pipeline.
 * **[agent-spec-qa-validator (Gate 1)](../../agents/qa-validator.md)** — onde o veredito por severidade é decidido.
-* **[qa-observations.md](../../observability/qa-observations.md)** — onde o débito anotado vive.
+* **[_run/run-report.md](../../observability/qa-observations.md)** — onde o débito anotado vive.

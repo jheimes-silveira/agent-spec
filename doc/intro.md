@@ -15,7 +15,7 @@ Um conjunto de **skills**, **agents** e **convenções** para o [Claude Code](ht
 | --- | --- |
 | **Escolha de ferramenta errada** | `/agent-spec-pre-refinement` aplica uma checklist objetiva ([Strategy Selector](discovery/strategy-selector.md)) e recomenda TaskCard / miniSpec / SDD / Conversa direta |
 | **Contexto perdido entre sessões** | Artefatos versionados (`prd.md`, `intent.md`, `taskcard.md`) em `docs/specs/features/` |
-| **Qualidade inconsistente** | Gates **QA** + **Tech Review** rodam automaticamente em cada task; críticos/altos bloqueiam e disparam loop, médios/baixos viram débito anotado (política débito-controlado) |
+| **Qualidade inconsistente** | Gates **QA** + **Tech Review** rodam automaticamente em cada task; críticos, altos e médios bloqueiam e disparam loop; só baixos viram débito anotado (política débito-controlado) |
 | **Custo alto de IA** | Modelo Sonnet por padrão; Opus só em crítico; memória proativa; qa_context pré-extraído |
 
 ---
@@ -82,7 +82,7 @@ Ideia crua
 1. **Spec antes de código** — modelo não improvisa.
 2. **Contexto mínimo** — cada subagente recebe só o necessário.
 3. **Modelo mínimo** — Sonnet por padrão; Opus só onde justifica.
-4. **Política débito-controlado** — críticos/altos rejeitam e disparam loop; médios/baixos viram débito anotado em `qa-observations.md` (cleanup futuro via `/agent-spec-debt-resolution`).
+4. **Política débito-controlado** — críticos, altos e médios rejeitam e disparam loop; só baixos viram débito anotado em `_run/run-report.md` (cleanup futuro via `/agent-spec-debt-resolution`).
 5. **`framework-paths.md` como fonte única de verdade dos paths** — rule global carregada no system-prompt; skills resolvem chaves canônicas, nunca caminhos fixados no código.
 6. **Rastreabilidade total** — US → Task → CT → código.
 

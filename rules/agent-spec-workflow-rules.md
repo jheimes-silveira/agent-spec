@@ -16,6 +16,11 @@ paths:
   - ".claude/skills/agent-spec-backend-contract-handoff/**"
   - ".claude/skills/agent-spec-debt-resolution/**"
   - ".claude/skills/agent-spec-mine-rule-candidates/**"
+  - ".claude/skills/agent-spec-qa-cycle/**"
+  - ".claude/skills/agent-spec-architecture-docs/**"
+  - ".claude/skills/agent-spec-install/**"
+  - "docs/plan-tests/**"
+  - "docs/doc-architecture-technical/**"
 ---
 
 # agent-spec — Regras Comuns dos Workflows
@@ -29,6 +34,34 @@ paths:
 
 > Variáveis dinâmicas: `{feature}`, `{version}`, `{task_id}` (ex.: `T1`, `T2`, `TC-001`). Substitua antes de ler/salvar.
 > **NUNCA** use paths hardcoded — use os templates abaixo.
+
+### Status humano da feature
+- **shared.status.path**: `/docs/specs/features/{feature}/{version}/status.md`
+- **shared.status.template**: `skills/_shared/status-template.md` (no host: diretório de skills do host + `/_shared/status-template.md`)
+
+O `status.md` é o índice humano. Não substitui `_run/*_state.yaml`, `_run/run-report.md` nem `_run/workflow-report.md`. Arquivo e pastas em `docs/` usam nome em inglês; o conteúdo permanece em pt-BR. Features legadas sem o arquivo não abortam: a próxima escrita de progresso cria o arquivo.
+
+### Plano de testes da feature (ciclo 1.5)
+- **shared.test_plan.path**: `/docs/plan-tests/features/{feature}/{version}/test-plan.md`
+- **shared.test_bugs.dir**: `/docs/plan-tests/features/{feature}/{version}/bugs/`
+- **shared.test_evidence.dir**: `/docs/plan-tests/features/{feature}/{version}/evidence/`
+
+Arquivo e pasta em `docs/plan-tests/` usam nome em inglês. O conteúdo permanece em pt-BR.
+
+Autonomia e retomada do ciclo:
+- Antes do QA começar, uma nova execução pergunta ambientes (se houver mais de uma frente especializada) e o modo do bug (`só registrar` ou `corrigir`).
+- Retomada de ciclo `em-execucao` não pergunta de novo: relê `status.md` e o plano.
+- Pedido de status com ciclo aberto executa o próximo item.
+- Sem "posso continuar?", "posso chamar o dev?" ou "posso retestar?" depois das perguntas iniciais.
+- QA não edita produção e não faz commit/push. Fix não marca `ok` e não faz commit/push.
+- A única pergunta no meio do ciclo é a trava: o mesmo obstáculo (`checklist:ID`, `bug:ID`, `infra:recurso`) falhou 3 vezes seguidas sem progresso.
+- Item de frente não escolhida fica fora do denominador daquela execução.
+
+### Documentação técnica de arquitetura
+- **shared.architecture_docs.path**: `/docs/doc-architecture-technical/`
+
+### Manifesto de instalação
+- **shared.install_manifest.path**: `/.agent-spec/install.json`
 
 ### Pré-Refinamento (entrada opcional do discovery — compartilhado entre SDD e miniSpec)
 - **pre_refinement.path**: `/docs/specs/features/{feature}/{version}/pre-refinement.md`

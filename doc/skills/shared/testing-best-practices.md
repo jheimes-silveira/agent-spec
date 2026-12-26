@@ -121,7 +121,7 @@ A skill também pode ser acionada diretamente pelo usuário:
 * [`agent-spec-qa-test-generator`](../../agents/qa-test-generator.md) — gera CTs aplicando os 7 gates.
 * [`agent-spec-qa-validator`](../../agents/qa-validator.md) — Gate 1; aplica a Camada 5 com o checklist de antipadrões.
 * [`agent-spec-testing-stack-bootstrap`](testing-stack-bootstrap.md) — configura a engine de testes que a doutrina pressupõe existir.
-* [`agent-spec-debt-resolution`](debt-resolution.md) — resolve débitos médio/baixo de testes anotados pelos gates.
+* [`agent-spec-debt-resolution`](debt-resolution.md) — resolve débitos baixo de testes anotados pelos gates.
 
 ---
 

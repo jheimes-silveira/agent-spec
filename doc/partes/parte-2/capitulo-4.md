@@ -89,7 +89,7 @@ Digamos que no T2 o Gate 1 detecte que o serializador não trata lista vazia (um
 
 ## Passo 5 — Stage e dívida
 
-Com os dois gates aprovados, o orquestrador faz `git add` (stage, **sem commit** — o commit é seu). Se algum gate tivesse encontrado um problema **médio/baixo** (digamos, um nome de variável subótimo), a task ainda seria aprovada com observações, e a dívida iria para `qa-observations.md` — para ser limpa depois com `/agent-spec-debt-resolution`.
+Com os dois gates aprovados, o orquestrador faz `git add` (stage, **sem commit** — o commit é seu). Se algum gate tivesse encontrado um problema **baixo** (digamos, um nome de variável subótimo), a task ainda seria aprovada com observações, e a dívida iria para `_run/run-report.md` — para ser limpa depois com `/agent-spec-debt-resolution`.
 
 ## O fluxo inteiro, de uma vez
 
@@ -102,7 +102,7 @@ flowchart TD
   GT --> RT["/agent-spec-minispec-run-tasks"]
   RT --> P{"Executor → Gate 1 → Gate 2"}
   P -->|aprovado| S(["git add (stage)"])
-  P -->|médio/baixo| OBS["qa-observations.md"]
+  P -->|baixo| OBS["_run/run-report.md"]
   OBS --> DR["/agent-spec-debt-resolution"]
   classDef phase fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#111
   classDef gate fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#111

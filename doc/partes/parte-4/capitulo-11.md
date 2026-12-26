@@ -67,7 +67,7 @@ A Camada 7 é o que torna o Gate 1 especial: ele **executa a suíte**.
 O campo `testes_executados.tocou_area_critica` é o sinal que orienta o **Gate 2** a re-executar ou não a suíte.
 
 ::: warning ⚠️ Armadilha comum
-A política de veredito é **débito-controlado**: só `crítico`/`alto` reprovam; `médio`/`baixo` viram débito anotado (`APROVADO_COM_OBSERVACOES`). Não confunda "aprovado com observações" com "ignorar" — cada observação fica em `problemas.*` com correção sugerida, recolhida depois por `/agent-spec-debt-resolution`. O detalhe da política está na Parte V.
+A política de veredito é **débito-controlado**: `crítico`, `alto` e `médio` reprovam e voltam ao loop de correção; só o `baixo` vira débito anotado (`APROVADO_COM_OBSERVACOES`). Não confunda "aprovado com observações" com "ignorar" — cada observação fica em `problemas.*` com correção sugerida, recolhida depois por `/agent-spec-debt-resolution`. O detalhe da política está na Parte V.
 :::
 
 ## 📚 Aprofundamento na Referência

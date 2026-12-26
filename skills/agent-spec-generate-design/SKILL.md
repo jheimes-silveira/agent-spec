@@ -241,6 +241,10 @@ Esse design está aprovado? (sim / ajustar)
 
 ---
 
+## Status humano (`status.md`)
+
+Se o design foi iniciado, atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Opcional só entra no denominador se iniciado ou marcado como obrigatório.
+
 ## Entrada
 
 $ARGUMENTS

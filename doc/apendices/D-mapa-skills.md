@@ -24,14 +24,24 @@ Execução (todos seguem: Executor → Gate 1 → Gate 2 → git add)
 ├─ /agent-spec-sdd-run-tasks
 ├─ /agent-spec-minispec-run-tasks
 └─ /agent-spec-taskcard-run
+    └─ cada avanço reescreve status.md
+
+Ciclo de testes (depois da implementação)
+└─ /agent-spec-qa-cycle
+    ├─ QA runner especializado
+    └─ fix runner(s) → reteste até 100%
 
 ADRs                                   Manutenção
-├─ /agent-spec-adr-bootstrap (retroativo)         └─ /agent-spec-debt-resolution
-├─ /agent-spec-adr-create                             (recolhe débitos médio/baixo
-├─ /agent-spec-adr-supersede                           e gera v{N+1}-debits/)
-├─ /agent-spec-adr-deprecate
-├─ /agent-spec-adr-list · /agent-spec-adr-show · /agent-spec-adr-review
-└─ /agent-spec-adr-reindex (regenera INDEX.md)
+├─ /agent-spec-adr-bootstrap (retroativo)         ├─ /agent-spec-debt-resolution
+├─ /agent-spec-adr-create                         │    (recolhe débitos baixos
+├─ /agent-spec-adr-supersede                      │     e médios legados)
+├─ /agent-spec-adr-deprecate                      ├─ /agent-spec-guide
+├─ /agent-spec-adr-list · /agent-spec-adr-show    ├─ /agent-spec-migrate-specs
+│  /agent-spec-adr-review                         ├─ /agent-spec-generate-claude-md
+└─ /agent-spec-adr-reindex (regenera INDEX.md)    ├─ /agent-spec-readme-generator
+                                                  ├─ /agent-spec-docs-sync
+                                                  ├─ /agent-spec-install
+                                                  └─ /agent-spec-architecture-docs
 ```
 
 ## 📚 Aprofundamento na Referência
@@ -39,3 +49,4 @@ ADRs                                   Manutenção
 * **[Skills — visão geral](../skills/overview.md)** — descrição completa de cada skill.
 * **[Pipeline — visão geral](../pipeline/overview.md)** — como os orquestradores `*-run-tasks` operam.
 * **[Agents — visão geral](../agents/overview.md)** — `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`.
+* **[status.md](../observability/status.md)** — índice humano da feature/versão.

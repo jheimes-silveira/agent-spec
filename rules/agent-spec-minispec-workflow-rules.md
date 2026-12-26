@@ -9,7 +9,8 @@ paths:
 
 > Variáveis dinâmicas: `{feature}`, `{version}`. Substitua sempre antes de ler/salvar.
 > **NUNCA** use paths hardcoded — use os templates abaixo.
-> Paths compartilhados (pre_refinement, tech_alignment, run_report, workflow_report, temp_memory) e Critical Paths estão em `agent-spec-workflow-rules.md`.
+> Paths compartilhados (pre_refinement, tech_alignment, run_report, workflow_report, temp_memory, shared.status.path, shared.architecture_docs.path) e Critical Paths estão em `agent-spec-workflow-rules.md`.
+> Status humano: `shared.status.path` → `/docs/specs/features/{feature}/{version}/status.md`.
 
 ---
 

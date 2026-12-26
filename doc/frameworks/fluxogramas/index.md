@@ -28,7 +28,7 @@ Todos os fluxogramas seguem a mesma convenção visual:
 | 🔶 **Losango amarelo** | Decisão do orquestrador (gates da task, `requires_qa_revalidation`, mais tasks?) |
 | 🟥 **Retângulo vermelho** | Loop de correção ou task bloqueada |
 | 🔴 **Arestas vermelhas** | Caminho de **reprovação** (`❌ REJEITADO` / `❌ REJECTED / PARTIAL`) |
-| 🌸 **Cilindro rosa** | Artefato de run (`qa-observations.md`, `rule-candidates.md`) |
+| 🌸 **Cilindro rosa** | Artefato de run (`_run/run-report.md`, `rule-candidates.md`) |
 | 🟩 **Cápsula verde** | Conclusão (✅ + `/agent-spec-semantic-commit`) |
 | ➡️ **Arestas grossas** | Espinha do fluxo principal (happy path) |
 | ⤍ **Arestas pontilhadas** | Caminhos opcionais ou anotações de débito/sinais |

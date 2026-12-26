@@ -74,7 +74,7 @@ return requires_qa_revalidation = false
 
 Determinístico. Basta **um** problema bloqueante em categoria `revalidation_required` para forçar re-QA.
 
-> Médios/baixos **não entram no cálculo**: pela política débito-controlado eles não disparam loop de correção — viram débito anotado.
+> Médios **bloqueiam e entram no loop**. Só baixos não entram no cálculo: pela política débito-controlado eles não disparam loop de correção — viram débito anotado.
 
 ---
 
@@ -103,7 +103,7 @@ Após receber JSON do Tech Review com `status: rejected` ou `partial`:
 4. **Próxima rodada de validação**:
    * `requires_qa_revalidation == true` → volta ao **Gate 1 (QA)** → depois Gate 2.
    * `requires_qa_revalidation == false` → **PULA Gate 1**, vai direto Gate 2.
-5. Logar em [qa-observations.md](../observability/qa-observations.md) o caminho tomado e a contagem por categoria.
+5. Logar em [_run/run-report.md](../observability/qa-observations.md) o caminho tomado e a contagem por categoria.
 
 ---
 
@@ -136,7 +136,7 @@ E o caso oposto:
 
 ---
 
-## Linha em `qa-observations.md`
+## Linha em `_run/run-report.md`
 
 ```markdown
 ## 2026-04-30

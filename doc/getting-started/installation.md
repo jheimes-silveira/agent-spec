@@ -7,108 +7,67 @@ sidebar_position: 1
 
 ## Pré-requisitos
 
-* **Claude Code CLI** instalado ([docs oficiais](https://docs.claude.com/claude-code)).
-* `git` no projeto (necessário para captura de `base_sha` e diffs durante validações).
-* Projeto com qualquer stack reconhecível (Node/TS, Python, Go, Java, Dart/Flutter, …). O framework é **agnóstico** — você registra um executor especialista da sua stack em `.claude/agents/`.
+* Node.js 18+ (o wizard e a Archify usam Node).
+* `git` no projeto (necessário para `base_sha` e diffs).
+* Um host suportado: Claude Code, Cursor, VS Code + OpenCode, Antigravity ou OpenCode CLI.
+* Projeto com qualquer stack. O framework é agnóstico — o executor de implementação continua sendo registrado por você.
 
 ---
 
-## Estrutura mínima
+## Wizard oficial
 
-O framework vive inteiramente em `.claude/` na raiz do projeto, mais o `CLAUDE.md` na raiz:
+Na raiz do clone do AgentSpec, ou apontando para ele:
 
-```
-projeto/
-├── .claude/
-│   ├── agents/                    # gates inclusos (agent-spec-qa-validator, agent-spec-staff-architecture-review,
-│   │                              # agent-spec-qa-test-generator) + seu executor da stack
-│   ├── rules/                     # ★ rules globais carregadas no system-prompt
-│   │   ├── agent-spec-shared.md
-│   │   ├── agent-spec-workflow-rules.md       # critical paths + classificação Tech Review
-│   │   ├── agent-spec-sdd-workflow-rules.md   # paths SDD
-│   │   ├── agent-spec-minispec-workflow-rules.md
-│   │   ├── agent-spec-taskcard-workflow-rules.md
-│   │   └── agent-spec-adr-workflow-rules.md
-│   ├── settings.local.json        # permissões e allowlists locais
-│   └── skills/                    # 36 skills (SDD, miniSpec, TaskCard, ADR, compartilhadas)
-├── .mcp.json                      # allowlist MCP (opcional)
-├── CLAUDE.md                      # ★ configurações globais do projeto
-└── docs/
-    ├── adr/                       # ADRs (criadas sob demanda)
-    └── specs/
-        └── features/              # features versionadas
+```bash
+node tools/install/agent-spec-install.mjs
 ```
 
-> **Nota**: a configuração do framework vive nas rules `.claude/rules/agent-spec-*.md`, todas carregadas automaticamente no system-prompt (mesma prioridade do `CLAUDE.md` da raiz, conforme [doc oficial](https://code.claude.com/docs/en/memory.md#set-up-rules)). O `CLAUDE.md` carrega apenas configurações **específicas do seu projeto** (env vars locais, customizações pontuais).
+O wizard:
+
+1. parte do link do projeto (`https://github.com/jheimes-silveira/agent-spec`);
+2. varre IDE, extensões, pastas e CLIs;
+3. pergunta o destino com multi-select;
+4. grava a visão de cada host sem sobrescrever a do outro;
+5. recomenda modelos;
+6. conduz a especialização de QA e dos desenvolvedores de correção;
+7. pergunta se a documentação de arquitetura fica habilitada ou desabilitada;
+8. se já houver instalação, compara a tag instalada com as tags disponíveis.
+
+Atalho não interativo:
+
+```bash
+node tools/install/agent-spec-install.mjs --hosts cursor,opencode --yes --target .
+```
+
+O manifesto fica em `.agent-spec/install.json`.
 
 ---
 
-## Passo a passo
+## Destinos por host
 
-### 1. Copie o framework
+| Ambiente | Destino típico |
+|---|---|
+| Claude Code | `.claude/skills`, `.claude/agents`, `.claude/rules`, `CLAUDE.md` |
+| Cursor | `.agents/skills`, `.agents/rules`, `.agents/agents`, `AGENTS.md` |
+| OpenCode | `.agents/skills`, `.opencode/agents`, `.opencode/commands` |
+| Antigravity | `.agents/skills`, `.agents/agents`, `.agents/rules`, `AGENTS.md` |
 
-```bash
-# A partir de um projeto que já tem o framework:
-cp -r projeto-origem/.claude projeto-destino/
-cp projeto-origem/.mcp.json projeto-destino/  # se aplicável
-```
-
-### 2. Crie/atualize o CLAUDE.md na raiz
-
-O `CLAUDE.md` carrega configurações **específicas do projeto** (env vars locais, estrutura de docs, customizações pontuais). Os paths canônicos do framework já vêm nas rules `.claude/rules/agent-spec-*.md` — você raramente precisa editar nada relacionado a paths. Veja [framework-paths](../configuration/framework-paths.md) e [Path Templates](../configuration/path-templates.md).
-
-### 3. Adapte critical paths (raramente necessário)
-
-A heurística de critical paths em `.claude/rules/agent-spec-workflow-rules.md` é **agnóstica de stack** e cobre nativamente: `auth/**`, `security/**`, `crypto/**`, `migrations/**`, `secrets/**`, `api_contracts/**`, `payments/**`. Tasks que tocam esses paths automaticamente:
-
-* Usam **Opus** no executor.
-* Escalam Gate 2 para **Opus**.
-
-Você só precisa adaptar se seu projeto usa nomes incomuns (ex.: pasta `tofu/` em vez de `secrets/`). Veja [Critical Paths](../configuration/critical-paths.md).
-
-### 4. Registre o agente executor da stack
-
-O framework **não inclui executor pronto**. Crie `.claude/agents/<seu-executor>.md` seguindo o template em [Custom Executor](../customization/custom-executor.md) (ex.: `node-task-developer.md`, `python-task-developer.md`, `flutter-task-developer.md`).
-
-```bash
-ls .claude/agents/
-# Deve listar: agent-spec-qa-validator.md, agent-spec-staff-architecture-review.md,
-#              agent-spec-qa-test-generator.md, <seu-executor>.md
-```
-
-### 5. Valide a instalação
-
-No Claude Code, execute:
-
-```bash
-/agent-spec-pre-refinement "teste de instalação"
-```
-
-Se a skill for reconhecida e iniciar o processo de discovery, a instalação está OK.
+Skills e rules compartilhadas não divergem entre hosts no mesmo projeto.
 
 ---
 
-## Estrutura de features geradas
+## Depois de instalar
 
-Uma vez instalado, cada feature criada vive em:
+1. Registre o executor da stack seguindo [Custom Executor](../customization/custom-executor.md), se o wizard avisar que falta.
+2. Dispare `/agent-spec-pre-refinement`.
+3. Quando o plano existir, acompanhe `docs/specs/features/{feature}/{version}/status.md`.
 
-```
-docs/specs/features/<nome-kebab-case>/v1/
-```
-
-Com artefatos que variam por framework escolhido:
-
-| Framework | Artefatos principais |
-| --- | --- |
-| [TaskCard](../frameworks/taskcard.md) | `tasks/task-{nn}-{slug}.md` |
-| [miniSpec](../frameworks/minispec.md) | `intent.md`, `scope.md`, `task_plan.md`, `tasks/T1.md`, ... |
-| [SDD](../frameworks/sdd.md) | `prd.md`, `tech_spec.md`, `task_plan.md`, `tasks/T1.md`, ... |
+A cópia manual para `.claude/` continua possível, mas o caminho documentado é o wizard.
 
 ---
 
 ## Próximos passos
 
-* [Quick Start](quick-start.md) — primeira feature em 5 minutos.
-* [Primeira feature completa](first-feature.md) — exemplo real ponta a ponta.
-* [framework-paths.md — Fonte Autoritativa de Paths](../configuration/framework-paths.md) — entender o arquivo central.
-* [Frameworks — Overview](../frameworks/overview.md) — escolher o caminho certo.
+* [Quick Start](quick-start.md)
+* [Primeira feature completa](first-feature.md)
+* [Custom Executor](../customization/custom-executor.md)

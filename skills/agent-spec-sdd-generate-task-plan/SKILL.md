@@ -397,6 +397,10 @@ O `task_plan.md` inclui uma **tabela de rastreabilidade** que mapeia User Storie
 
 ---
 
+## Status humano (`status.md`)
+
+Ao salvar o plano, crie ou atualize `shared.status.path` seguindo `skills/_shared/status-write.md` e o template `skills/_shared/status-template.md`. Consolide o denominador (PRD + tech spec + plano + 3 processos por task). Informe o path na mensagem final. Feature legada sem o arquivo não aborta.
+
 ## Checklist Final (validar antes de salvar)
 
 - [ ] Todas as fases definidas e validadas com o usuário

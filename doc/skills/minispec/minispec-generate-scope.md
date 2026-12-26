@@ -93,7 +93,7 @@ Quando `docs/adr/` não existe: marca `Sem ADRs ativas no projeto`.
 **Persistência:**
 
 * Carrega o template correspondente na FASE 3.
-* Grava `variant: web|mobile|backend` no `minispec_state.yaml` (raiz e `steps.scope`).
+* Grava `variant: web|mobile|backend` no `_run/minispec_state.yaml` (raiz e `steps.scope`).
 * Preenche o campo `Variante` no cabeçalho do SCOPE.
 
 > **Por que SEMPRE perguntar**: tech-alignment é opcional, frequentemente ausente ou impreciso. Inferência silenciosa já levou a templates errados em features mistas. Pergunta explícita custa 1 turn e elimina ambiguidade.
@@ -133,7 +133,7 @@ Resolve `minispec.scope.path` e salva o `scope.md`. **Pede aprovação ao usuár
 
 ### FASE 5 — Estado do Pipeline (após o "sim")
 
-Só após o "sim" atualiza `minispec_state.yaml` para `scope: completed` — se "não", **não** atualiza o estado, coleta ajustes e revisa o scope. Atualiza também o bloco `tech_alignment`: `completed` quando o `tech-alignment.md` existe e foi usado (FASE 0.1), ou `skipped` quando ausente — sem isso o step ficaria `pending` para sempre, já que a skill compartilhada de tech-alignment não escreve no `minispec_state.yaml`.
+Só após o "sim" atualiza `_run/minispec_state.yaml` para `scope: completed` — se "não", **não** atualiza o estado, coleta ajustes e revisa o scope. Atualiza também o bloco `tech_alignment`: `completed` quando o `tech-alignment.md` existe e foi usado (FASE 0.1), ou `skipped` quando ausente — sem isso o step ficaria `pending` para sempre, já que a skill compartilhada de tech-alignment não escreve no `_run/minispec_state.yaml`.
 
 ---
 
@@ -153,7 +153,7 @@ A skill seleciona o template conforme a **variante** (`web | mobile | backend`) 
 | **Mobile** | `scope_template_mobile.md` | Telas/Componentes, Estado (BLoC/Riverpod/Provider), Integração com Hardware (câmera/GPS/biometria/NFC), Offline-first (banco local + resolução de conflitos) |
 | **Backend** | `scope_template_backend.md` | Endpoints/Rotas (método + auth + status), Banco de Dados (tabelas + migrações), Services/Regras de Negócio, Integrações Externas, Observabilidade |
 
-A variante escolhida é gravada em `minispec_state.yaml` (raiz e em `steps.scope`) e no cabeçalho do SCOPE.
+A variante escolhida é gravada em `_run/minispec_state.yaml` (raiz e em `steps.scope`) e no cabeçalho do SCOPE.
 
 > Veja também: [Variantes do Scope — referência completa](../../reference/scope-variants.md)
 

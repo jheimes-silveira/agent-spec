@@ -115,7 +115,7 @@ Tentativa 3: executor OPUS (escalado: attempt_count >= 2)
              → Gate APROVADO → Task Concluída
 ```
 
-Log em `qa-observations.md`:
+Log em `_run/run-report.md`:
 
 ```markdown
 ### T5 — escalação automática

@@ -54,7 +54,7 @@ features:
 | --- | --- |
 | **Escolha de ferramenta errada** | `/agent-spec-pre-refinement` aplica o **Strategy Selector** e recomenda TaskCard / miniSpec / SDD / Conversa direta |
 | **Contexto perdido entre sessões** | Artefatos versionados (`prd.md`, `intent.md`, `taskcard.md`) em `docs/specs/features/` |
-| **Qualidade inconsistente** | Gates **QA** + **Tech Review** rodam automaticamente em cada task; críticos/altos bloqueiam e disparam loop, médios/baixos viram débito anotado |
+| **Qualidade inconsistente** | Gates **QA** + **Tech Review** rodam automaticamente em cada task; críticos, altos e médios bloqueiam e disparam loop; só baixos viram débito anotado |
 | **Custo alto de IA** | Sonnet por padrão; Opus só em área crítica; memória proativa; `.qa_context.md` pré-extraído |
 
 ## Princípios cardeais
@@ -73,7 +73,7 @@ Sonnet por padrão; Opus só onde o custo se paga.
 
 Débito técnico controlado
 
-Bloquear risco real (crítico/alto); anotar dívida de manutenibilidade (médio/baixo).
+Bloquear risco real (crítico, alto e médio); anotar só o débito baixo de manutenibilidade.
 
 ## Próximo passo
 

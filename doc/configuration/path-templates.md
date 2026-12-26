@@ -13,7 +13,7 @@ Referência completa das chaves de path declaradas nas rules `.claude/rules/agen
 | --- | --- | --- |
 | `{feature}` | Nome da feature em kebab-case sem acentos | `cardapio-digital` |
 | `{version}` | Versão incremental | `v1`, `v2` |
-| `{variant}` | Variante da feature: `web`, `mobile` ou `backend`. Registrada em `sdd_state.yaml` / `minispec_state.yaml` e na seção 1 do `tech_spec.md` / `scope.md`. **NÃO** entra no path. | `backend` |
+| `{variant}` | Variante da feature: `web`, `mobile` ou `backend`. Registrada em `_run/sdd_state.yaml` / `_run/minispec_state.yaml` e na seção 1 do `tech_spec.md` / `scope.md`. **NÃO** entra no path. | `backend` |
 | `{task_id}` | Identificador da task no orquestrador | `T1`, `T2` |
 | `{nn}` | Sequencial de TaskCard | `01`, `02` |
 | `{slug}` | Slug curto descritivo da TaskCard | `cadastro-usuario` |
@@ -32,8 +32,8 @@ Referência completa das chaves de path declaradas nas rules `.claude/rules/agen
 | `sdd.task_plan.path` | `/docs/specs/features/{feature}/{version}/task_plan.md` | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) |
 | `sdd.tasks.dir` | `/docs/specs/features/{feature}/{version}/tasks/` | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) |
 | `sdd.tasks.pattern` | `T{n}.md` | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) |
-| `sdd.state.path` | `/docs/specs/features/{feature}/{version}/sdd_state.yaml` | [agent-spec-sdd-run-tasks](../skills/sdd/sdd-run-tasks.md) |
-| `sdd.qa_context.path` | `/docs/specs/features/{feature}/{version}/.qa_context.md` | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) |
+| `sdd.state.path` | `/docs/specs/features/{feature}/{version}/_run/sdd_state.yaml` | [agent-spec-sdd-run-tasks](../skills/sdd/sdd-run-tasks.md) |
+| `sdd.qa_context.path` | `/docs/specs/features/{feature}/{version}/_run/qa_context.md` | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) |
 
 ---
 
@@ -46,8 +46,8 @@ Referência completa das chaves de path declaradas nas rules `.claude/rules/agen
 | `minispec.task_plan.path` | `/docs/specs/features/{feature}/{version}/task_plan.md` | [agent-spec-minispec-generate-tasks](../skills/minispec/minispec-generate-tasks.md) |
 | `minispec.tasks.dir` | `/docs/specs/features/{feature}/{version}/tasks/` | [agent-spec-minispec-generate-tasks](../skills/minispec/minispec-generate-tasks.md) |
 | `minispec.tasks.pattern` | `T{n}.md` | [agent-spec-minispec-generate-tasks](../skills/minispec/minispec-generate-tasks.md) |
-| `minispec.state.path` | `/docs/specs/features/{feature}/{version}/minispec_state.yaml` | [agent-spec-minispec-run-tasks](../skills/minispec/minispec-run-tasks.md) |
-| `minispec.qa_context.path` | `/docs/specs/features/{feature}/{version}/.qa_context.md` | [agent-spec-minispec-generate-tasks](../skills/minispec/minispec-generate-tasks.md) |
+| `minispec.state.path` | `/docs/specs/features/{feature}/{version}/_run/minispec_state.yaml` | [agent-spec-minispec-run-tasks](../skills/minispec/minispec-run-tasks.md) |
+| `minispec.qa_context.path` | `/docs/specs/features/{feature}/{version}/_run/qa_context.md` | [agent-spec-minispec-generate-tasks](../skills/minispec/minispec-generate-tasks.md) |
 
 ---
 
@@ -69,9 +69,14 @@ Usados pelos orquestradores `*-run-tasks` e por [agent-spec-qa-validator](../age
 | --- | --- | --- |
 | `pre_refinement.path` | `/docs/specs/features/{feature}/{version}/pre-refinement.md` | [agent-spec-pre-refinement](../skills/shared/pre-refinement.md), consumido por [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) e [agent-spec-minispec-generate-intent](../skills/minispec/minispec-generate-intent.md) |
 | `tech_alignment.path` | `/docs/specs/features/{feature}/{version}/tech-alignment.md` | [agent-spec-generate-tech-alignment](../skills/shared/generate-tech-alignment.md) — compartilhado entre SDD e miniSpec |
-| `shared.qa_observations.path` | `/docs/specs/features/{feature}/{version}/qa-observations.md` | Orquestradores (`*-run-tasks`) registram auto-escalações e tasks bloqueadas |
-| `shared.test_cases.path` | `/docs/specs/features/{feature}/{version}/test-cases.json` | Persistência **lossless** do JSON do [agent-spec-qa-test-generator](../agents/qa-test-generator.md), escrita pelos orquestradores de geração (tech-spec, task-plan, minispec-generate-tasks, taskcard-generate). Forward-only: após o destrinchamento na task, a task markdown é canônica — gates **nunca** leem este arquivo. Consumido pela redistribuição do SDD, debt-resolution e re-render explícito |
-| `shared.temp_memory.dir` | `/docs/specs/features/{feature}/{version}/tasks/.tmp/` | Memória temporária volátil (não versionada) |
+| `shared.status.path` | `/docs/specs/features/{feature}/{version}/status.md` | Índice humano da feature/versão; criado no plano e reescrito a cada avanço |
+| `shared.test_plan.path` | `/docs/plan-tests/features/{feature}/{version}/test-plan.md` | [agent-spec-qa-cycle](../skills/shared/qa-cycle.md) |
+| `shared.test_bugs.dir` | `/docs/plan-tests/features/{feature}/{version}/bugs/` | QA runner grava `BUG-*.md` |
+| `shared.test_evidence.dir` | `/docs/plan-tests/features/{feature}/{version}/evidence/` | QA runner grava evidências |
+| `shared.architecture_docs.path` | `/docs/doc-architecture-technical/` | [agent-spec-architecture-docs](../skills/shared/architecture-docs.md) |
+| `shared.run_report.path` | `/docs/specs/features/{feature}/{version}/_run/run-report.md` | Orquestradores (`*-run-tasks`) registram auto-escalações e tasks bloqueadas |
+| `shared.test_cases.path` | `/docs/specs/features/{feature}/{version}/_run/test-cases.json` | Persistência **lossless** do JSON do [agent-spec-qa-test-generator](../agents/qa-test-generator.md), escrita pelos orquestradores de geração (tech-spec, task-plan, minispec-generate-tasks, taskcard-generate). Forward-only: após o destrinchamento na task, a task markdown é canônica — gates **nunca** leem este arquivo. Consumido pela redistribuição do SDD, debt-resolution e re-render explícito |
+| `shared.temp_memory.dir` | `/docs/specs/features/{feature}/{version}/_run/tmp/` | Memória temporária volátil (não versionada) |
 | `shared.temp_memory.pattern` | `{task_id}.md` | Memória lazy criada **apenas** em rejeições de gate (`base_sha` + sumário do executor passam inline no prompt — sem arquivo) |
 | `shared.specs_root` | `/docs/specs` | Varredura cross-feature |
 | `shared.specs_glob` | `/docs/specs/**/*.md` | Idem |

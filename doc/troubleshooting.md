@@ -68,7 +68,7 @@ Problemas comuns e como resolver.
 **Solução**:
 
 1. Limite **3 tentativas TOTAIS compartilhadas** entre Gate 1 e Gate 2 — deve marcar como BLOQUEADA depois disso.
-2. Verifique `docs/specs/features/{feature}/{version}/tasks/.tmp/T{N}.md` — `attempt_count` está sendo incrementado?
+2. Verifique `docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md` — `attempt_count` está sendo incrementado?
 3. Interrompa manualmente (`Ctrl+C`) e marque a task como Bloqueada no `task_plan.md`.
 
 Veja [Gates e Loops](concepts/gates-loops.md).
@@ -114,7 +114,7 @@ Veja [Gates e Loops](concepts/gates-loops.md).
 
 **Solução**:
 
-1. Leia o JSON do Tech Review em `docs/specs/features/{feature}/{version}/tasks/.tmp/T{N}.md`.
+1. Leia o JSON do Tech Review em `docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md`.
 2. Identifique problemas `critical` ou `high`.
 3. A correção volta ao executor e re-valida **ambos** os gates na próxima rodada.
 
@@ -240,7 +240,7 @@ Veja [agent-spec-qa-validator](agents/qa-validator.md).
 
 ## "Estado quebrado"
 
-**Sintoma**: `sdd_state.yaml` tem estado inconsistente (ex.: `current_step: execution` mas `steps.execution.status: pending`).
+**Sintoma**: `_run/sdd_state.yaml` tem estado inconsistente (ex.: `current_step: execution` mas `steps.execution.status: pending`).
 
 **Solução**:
 
@@ -256,6 +256,6 @@ Veja [State Files](observability/state-files.md).
 Se nada aqui resolve:
 
 1. Leia logs em `.claude/.logs/` (se configurados).
-2. Inspecione `docs/specs/features/{feature}/{version}/tasks/.tmp/` ([guia de debug](observability/temp-memory-debug.md)).
-3. Examine `qa-observations.md` da feature.
+2. Inspecione `docs/specs/features/{feature}/{version}/_run/tmp/` ([guia de debug](observability/temp-memory-debug.md)).
+3. Examine `_run/run-report.md` da feature.
 4. Reporte o issue com: comando exato, `CLAUDE.md`, arquivo da feature, logs.

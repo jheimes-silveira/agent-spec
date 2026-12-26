@@ -60,7 +60,7 @@ sidebar_position: 2
 **Persistência:**
 
 * Carrega o template correspondente na FASE 5.
-* Grava `variant: web|mobile|backend` no `sdd_state.yaml` (raiz e `steps.tech_spec`).
+* Grava `variant: web|mobile|backend` no `_run/sdd_state.yaml` (raiz e `steps.tech_spec`).
 * Preenche o campo `Variante` na seção 1 (Identificação) do TECH_SPEC.
 * Passa o parâmetro `frente` ao [agent-spec-qa-test-generator](../../agents/qa-test-generator.md) na FASE 4.
 
@@ -151,7 +151,7 @@ Para cada endpoint que aceita **atualização parcial** (`PUT`/`PATCH` cujo CA d
 
 ### FASE 5 — Salvamento
 
-Resolve `sdd.tech_spec.path`. Atualiza `sdd_state.yaml` para `tech_spec: completed`.
+Resolve `sdd.tech_spec.path`. Atualiza `_run/sdd_state.yaml` para `tech_spec: completed`.
 
 ---
 
@@ -197,7 +197,7 @@ A skill seleciona o template conforme a **variante** (`web | mobile | backend`) 
 | **Mobile** | `tech_spec_template_mobile.md` | 22 | BLoC/Riverpod/Provider, offline-first, hardware (câmera/GPS/biometria/NFC), cold start, jailbreak detection, Keychain/Keystore |
 | **Backend** | `tech_spec_template_backend.md` | 23 | Endpoints, tabelas+migrações, eventos/filas, rate limiting, observabilidade (logs estruturados/métricas/tracing), contratos OpenAPI/proto |
 
-A variante escolhida é gravada em `sdd_state.yaml` (raiz e em `steps.tech_spec`) e na seção 1 (Identificação) do TECH_SPEC.
+A variante escolhida é gravada em `_run/sdd_state.yaml` (raiz e em `steps.tech_spec`) e na seção 1 (Identificação) do TECH_SPEC.
 
 **Campos/colunas notáveis dos templates**:
 

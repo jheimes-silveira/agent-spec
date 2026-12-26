@@ -1,6 +1,6 @@
 ---
 title: "Parte VIII — Observabilidade, memória e estado"
-description: "qa-observations.md como trilha de auditoria, memória lazy vs inline, e os state files de rastreabilidade."
+description: "_run/run-report.md como trilha de auditoria, memória lazy vs inline, e os state files de rastreabilidade."
 ---
 # Parte VIII — Observabilidade, memória e estado
 
@@ -8,13 +8,13 @@ description: "qa-observations.md como trilha de auditoria, memória lazy vs inli
 >
 > **Analogia âncora:** a caixa-preta do avião — não muda o voo, mas é o que permite entender (e corrigir) quando algo sai do esperado.
 
-O framework não é uma caixa fechada. Esta Parte mostra o que ele grava enquanto executa: a trilha de auditoria em `qa-observations.md`, as duas formas de memória entre subagentes, e os arquivos de estado que tornam cada run rastreável.
+O framework não é uma caixa fechada. Esta Parte mostra o que ele grava enquanto executa: a trilha de auditoria em `_run/run-report.md`, as duas formas de memória entre subagentes, e os arquivos de estado que tornam cada run rastreável.
 
 ## Capítulos desta parte
 
 Trilha de auditoria
 
-qa-observations.md e os eventos gravados. [Capítulo 23 →](capitulo-23.md)
+_run/run-report.md e os eventos gravados. [Capítulo 23 →](capitulo-23.md)
 
 Memória lazy e inline
 

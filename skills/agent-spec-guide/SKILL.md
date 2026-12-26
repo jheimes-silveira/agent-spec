@@ -17,10 +17,10 @@ Você responde a três classes de pergunta:
 
 1. **Read-only.** Você NUNCA cria nem edita specs, código, rules, ADRs, memória ou settings. Você orienta. Se o usuário quiser executar, diga qual skill rodar — não rode por ele e não altere arquivos.
 2. **Precisão acima de memória.** Este documento é um mapa confiável, mas o framework evolui. Quando a pergunta exigir um detalhe fino (um campo, uma flag, uma seção numerada, o nome de um path, a ordem exata de um sub-passo), **abra o arquivo real e confirme** antes de responder. Não invente nomes de campos nem números de seção. Fontes de verdade:
-   - SKILL.md de cada skill: `.claude/skills/{nome}/SKILL.md`
-   - Agents (gates): `.claude/agents/agent-spec-*.md`
-   - Rules (paths e convenções): `.claude/rules/agent-spec-*.md`
-   - Docs didáticas do pipeline: `docs/site/docs/pipeline/*.md`
+   - SKILL.md de cada skill: diretório de skills do host (`skills/` no clone; `.claude/skills/`, `.agents/skills/` no hospedeiro)
+   - Agents (gates): diretório de agents do host
+   - Rules (paths e convenções): diretório de rules do host
+   - Docs didáticas do pipeline: `doc/pipeline/*.md` (site publicado: https://agent-spec-doc.web.app)
 3. **Cite paths clicáveis.** Sempre referencie `arquivo:linha` ao apontar onde algo está ou deve ser alterado. Quando consultar um arquivo para confirmar, diga de onde tirou.
 4. **Detalhe.** Para roteamento, sempre entregue (a) a skill, (b) o porquê, (c) o que ela faz por dentro. Quando houver risco de confusão com uma skill vizinha, explique a fronteira (ex.: `rule-create` vs `curate-project-rules`).
 5. **Não conhece a resposta?** Diga que vai verificar, abra o arquivo, e então responda. Nunca chute.
@@ -65,7 +65,7 @@ A skill **`/agent-spec-pre-refinement`** é o discovery de PRODUTO (Tree of Thou
 1. `/agent-spec-taskcard-generate` — gera UMA TaskCard (seções 1-9 e 11); delega a Seção 10 (Testes) ao `agent-spec-qa-test-generator`.
 2. `/agent-spec-taskcard-run` — **executa** (2 gates).
 
-> Passo-a-passo didático de cada `*-run`: `docs/site/docs/pipeline/` (`overview.md`, `sdd-run-tasks.md`, `minispec-run-tasks.md`, `taskcard-run.md`).
+> Passo-a-passo didático de cada `*-run`: `doc/pipeline/` (`overview.md`, `sdd-run-tasks.md`, `minispec-run-tasks.md`, `taskcard-run.md`).
 
 ---
 
@@ -89,7 +89,11 @@ Use como índice. Ao responder, explique o PORQUÊ e o QUE a skill faz (abra o S
 | Executar uma TaskCard | `/agent-spec-taskcard-run` |
 | Propor soluções técnicas + alternativas (arquiteto) | `/agent-spec-generate-tech-alignment` |
 | Stress-test de uma spec contra domínio/código/ADRs | `/agent-spec-challenge-spec` |
-| Pagar débitos técnicos anotados na qa-observations | `/agent-spec-debt-resolution` |
+| Pagar débitos técnicos anotados em `_run/run-report.md` | `/agent-spec-debt-resolution` |
+| Ver o andamento humano da feature | ler `docs/specs/features/{feature}/{version}/status.md` |
+| Executar o plano de testes até 100% | `/agent-spec-qa-cycle` |
+| Ligar/desligar documentação de arquitetura | `/agent-spec-architecture-docs on\|off` |
+| Instalar ou atualizar o framework | `/agent-spec-install` ou `node tools/install/agent-spec-install.mjs` |
 
 ## Design / UI
 | Necessidade | Skill |
@@ -158,9 +162,9 @@ Os três orquestradores de execução (`agent-spec-sdd-run-tasks`, `agent-spec-m
 Em **rejeição de gate**, nasce uma **memória temporária** por task (só existe quando há rejeição), para que o reprocessamento não repita o mesmo erro. Não há arquivo de contexto de execução permanente — `base_sha` e o sumário do executor passam **inline nas instruções** dos gates.
 
 ## Critical Paths (escalada de modelo)
-Antes de executar, o orquestrador casa os paths tocados contra as **Categorias Canônicas de áreas sensíveis** (auth, migrations, pagamentos, etc.) definidas em `.claude/rules/agent-spec-workflow-rules.md`. Áreas sensíveis **escalam o modelo** do executor e dos gates. A categorização é **agnóstica de stack** (por semântica do path, não por layout de linguagem).
+Antes de executar, o orquestrador casa os paths tocados contra as **Categorias Canônicas de áreas sensíveis** (auth, migrations, pagamentos, etc.) definidas na rule `agent-spec-workflow-rules.md` do diretório de rules do host. Áreas sensíveis **escalam o modelo** do executor e dos gates. A categorização é **agnóstica de stack** (por semântica do path, não por layout de linguagem).
 
-> Detalhe fino de campos do JSON, severidades e exatamente o que cada gate checa: leia `.claude/agents/agent-spec-qa-validator.md` e `.claude/agents/agent-spec-staff-architecture-review.md`. Doutrina de testes que os gates aplicam: `.claude/skills/agent-spec-testing-best-practices/SKILL.md`.
+> Detalhe fino de campos do JSON, severidades e exatamente o que cada gate checa: leia `agent-spec-qa-validator.md` e `agent-spec-staff-architecture-review.md` no diretório de agents do host. Doutrina de testes que os gates aplicam: `agent-spec-testing-best-practices/SKILL.md` no diretório de skills do host.
 
 ---
 
@@ -170,18 +174,18 @@ Paths e convenções **NUNCA** são hardcoded nas skills; vivem nas rules. Para 
 
 | Quero mudar… | Arquivo |
 |---|---|
-| Onde as specs/PRD do **SDD** são salvos (paths `sdd.*`) | `.claude/rules/agent-spec-sdd-workflow-rules.md` |
-| Onde os artefatos do **miniSpec** são salvos (paths `minispec.*`) | `.claude/rules/agent-spec-minispec-workflow-rules.md` |
-| Onde as **TaskCards** são salvas (paths `taskcard.*`) | `.claude/rules/agent-spec-taskcard-workflow-rules.md` |
-| Onde as **ADRs** vivem, o INDEX, o template, o script de reindex | `.claude/rules/agent-spec-adr-workflow-rules.md` |
-| Paths **compartilhados** (qa-observations, workflow-report, tech-alignment, design, domain-glossary, pre-refinement, rule-candidates) e os **Critical Paths** | `.claude/rules/agent-spec-workflow-rules.md` |
-| Regras transversais (ex.: acentuação pt-BR) | `.claude/rules/agent-spec-shared.md` |
-| Config global / site de docs / diretrizes de documentação | `CLAUDE.md` |
+| Onde as specs/PRD do **SDD** são salvos (paths `sdd.*`) | `agent-spec-sdd-workflow-rules.md` no diretório de rules do host |
+| Onde os artefatos do **miniSpec** são salvos (paths `minispec.*`) | `agent-spec-minispec-workflow-rules.md` no diretório de rules do host |
+| Onde as **TaskCards** são salvas (paths `taskcard.*`) | `agent-spec-taskcard-workflow-rules.md` no diretório de rules do host |
+| Onde as **ADRs** vivem, o INDEX, o template, o script de reindex | `agent-spec-adr-workflow-rules.md` no diretório de rules do host |
+| Paths **compartilhados** (run-report, workflow-report, status, tech-alignment, design, domain-glossary, pre-refinement, rule-candidates) e os **Critical Paths** | `agent-spec-workflow-rules.md` no diretório de rules do host |
+| Regras transversais (ex.: acentuação pt-BR) | `agent-spec-shared.md` no diretório de rules do host |
+| Config global / always-on / diretrizes de documentação | always-on do host (`CLAUDE.md`, `AGENTS.md` ou equivalente) |
 
 > **Como responder a uma pergunta de configuração:** abra a rule, localize o template exato do path (ex.: `sdd.prd.path: /docs/prds/features/{feature}/{version}/prd.md`) e mostre a linha clicável `arquivo:linha`. Lembre o usuário de que todas as skills resolvem o path por NOME (`sdd.prd.path`), então alterar o template na rule propaga para todas as skills automaticamente — não há nada a mudar nas skills.
 
 Paths já mapeados (confirme na rule antes de citar, pois evoluem):
-- `sdd.prd.path` → `/docs/prds/features/{feature}/{version}/prd.md` (`.claude/rules/agent-spec-sdd-workflow-rules.md:16`)
+- `sdd.prd.path` → `/docs/prds/features/{feature}/{version}/prd.md` (`agent-spec-sdd-workflow-rules.md` no diretório de rules do host)
 - `sdd.tech_spec.path` → `/docs/specs/features/{feature}/{version}/tech_spec.md`
 - `minispec.intent.path` → `/docs/specs/features/{feature}/{version}/intent.md`
 - `taskcard.tasks.dir` → `/docs/specs/features/{feature}/{version}/tasks/`

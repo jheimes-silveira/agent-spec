@@ -5,13 +5,13 @@ sidebar_position: 1
 ---
 # Skills — Visão Geral
 
-**Skills** são especialistas por etapa do pipeline. Vivem em `.claude/skills/<nome>/` e são acionadas via slash command (`/<skill-name>`) ou referenciadas por outras skills.
+**Skills** são especialistas por etapa do pipeline. No clone vivem em `skills/<nome>/`; no projeto hospedeiro, no diretório de skills do host (`.claude/skills/`, `.agents/skills/` ou equivalente). São acionadas via slash command (`/<skill-name>`) ou referenciadas por outras skills.
 
 > **Skills vs Agents**: skills são **instruções carregadas no contexto principal** (geram, orquestram); agents são **subprocessos** com janela de contexto própria (gates, executores). Veja [Agents — Visão Geral](../agents/overview.md).
 
 ---
 
-## 30 skills agrupadas por framework
+## 39 skills agrupadas por framework
 
 ### SDD (4)
 
@@ -51,7 +51,7 @@ sidebar_position: 1
 | [agent-spec-adr-review](adr/adr-review.md) | Auditoria de consistência (read-only) | Maintenance |
 | [agent-spec-adr-reindex](adr/adr-reindex.md) | Regenerar INDEX.md (dona do script canônico) | Maintenance |
 
-### Compartilhadas (14)
+### Compartilhadas (21)
 
 | Skill | Propósito | Tipo |
 | --- | --- | --- |
@@ -61,14 +61,21 @@ sidebar_position: 1
 | [agent-spec-generate-tech-alignment](shared/generate-tech-alignment.md) | Tech Alignment compartilhado SDD/miniSpec | Expert |
 | [agent-spec-generate-design](shared/generate-design.md) | Design (COMO VISUAL) opcional, compartilhado SDD/miniSpec — só web/mobile; gera `design.md` + mantém `design-system.md` global | Generator |
 | [agent-spec-design-system-bootstrap](shared/design-system-bootstrap.md) | Consolida o `design-system.md` global standalone (codebase + Figma + docs soltos) — deriva o detectável, pergunta só o não-derivável | Generator |
-| [agent-spec-debt-resolution](shared/debt-resolution.md) | Cleanup: lê débitos em `qa-observations.md` + classificação via especialista → gera `v{N+1}-debits/` com tasks | Generator |
+| [agent-spec-debt-resolution](shared/debt-resolution.md) | Cleanup: lê débitos em `_run/run-report.md` + classificação via especialista → gera `v{N+1}-debits/` com tasks | Generator |
 | [agent-spec-semantic-commit](shared/semantic-commit.md) | Mensagem de commit Conventional Commits em pt-BR | Maintenance |
 | [agent-spec-backend-contract-handoff](shared/backend-contract-handoff.md) | Handoff operacional backend→frontend (endpoints, payloads, erros, fixtures) agnóstico de stack | Generator |
 | [agent-spec-challenge-spec](shared/challenge-spec.md) | Stress-test interativo de tech_spec/scope contra domínio, código e ADRs | Expert |
 | [agent-spec-curate-project-rules](shared/curate-project-rules.md) | Decide se uma convenção merece virar regra de projeto (CLAUDE.md / `.claude/rules`) e com que escopo | Expert |
 | [agent-spec-mine-rule-candidates](shared/mine-rule-candidates.md) | Consolida sinais de N runs em candidatos a regra para o agent-spec-curate-project-rules | Maintenance |
 | [agent-spec-testing-best-practices](../concepts/testing-best-practices.md) | Doutrina de testes agnóstica de stack (Iron Laws, antipadrões, gates) consumida pelos dois gates de QA | Expert |
-| [agent-spec-docs-sync](shared/docs-sync.md) | Pente fino da documentação do site vs `.claude/` — propõe diffs revisáveis, nunca aplica sozinha | Maintenance |
+| [agent-spec-docs-sync](shared/docs-sync.md) | Pente fino da documentação em `doc/` contra skills/agents/rules reais — propõe diffs revisáveis, nunca aplica sozinha | Maintenance |
+| [agent-spec-guide](shared/guide.md) | Navegador read-only: qual skill usar, como o fluxo funciona, onde alterar um path | Expert |
+| [agent-spec-migrate-specs](shared/migrate-specs.md) | Migra features legadas para `_run/` e cria `status.md` | Maintenance |
+| [agent-spec-generate-claude-md](shared/generate-claude-md.md) | Gera ou audita o always-on do projeto | Generator |
+| [agent-spec-readme-generator](shared/readme-generator.md) | Gera ou melhora o README.md | Generator |
+| [agent-spec-install](shared/install.md) | Wizard de instalação, especialização e atualização por tags | Maintenance |
+| [agent-spec-qa-cycle](shared/qa-cycle.md) | Ciclo de testes, correção e reteste até 100% | Orchestrator |
+| [agent-spec-architecture-docs](shared/architecture-docs.md) | Toggle e geração da documentação de arquitetura com Archify | Maintenance |
 
 ---
 
@@ -148,7 +155,7 @@ Detalhes em [Model Selection](../advanced/model-selection.md).
 Toda skill segue o padrão:
 
 ```
-.claude/skills/<skill-name>/
+skills/<skill-name>/   # no clone; no host, o diretório de skills daquele ambiente
 ├── SKILL.md         # persona + regras + fluxo (instruções carregadas no contexto)
 ├── assets/          # templates de output (ex.: prd_template.md, task_template.md)
 └── references/      # docs auxiliares longos (ex.: prompts de gates)

@@ -447,6 +447,12 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 ---
 
 
+## Status humano e documentação de arquitetura
+
+A cada transição, reescreva `shared.status.path` conforme `skills/_shared/status-write.md`. Feature legada sem o arquivo: recrie, não aborte.
+
+No encerramento da versão: atualize `status.md`; se `architectureDocs.enabled` for true, invoque `/agent-spec-architecture-docs`. Falha da Archify não desfaz o ciclo.
+
 ## Checklist Final (orquestrador)
 
 > O checklist completo (17 itens) vive em [`references/guardrails.md`](references/guardrails.md). **Releia esse arquivo antes de encerrar** e marque cada item antes de produzir o Relatório Final.

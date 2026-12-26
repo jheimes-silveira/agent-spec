@@ -33,7 +33,7 @@ Task **trivial**, **sem código executável modificado**:
 * Sem impacto em ADRs.
 * Sem risco de regressão.
 
-**Comportamento**: orquestrador roda **só** o executor. Marca task como Concluído após executor terminar. Registra em `qa-observations.md`:
+**Comportamento**: orquestrador roda **só** o executor. Marca task como Concluído após executor terminar. Registra em `_run/run-report.md`:
 
 ```markdown
 ### T9 — executada sem gates (gates: none)

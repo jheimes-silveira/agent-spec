@@ -68,7 +68,7 @@ A skill [agent-spec-minispec-generate-scope](../skills/minispec/minispec-generat
 | **Mobile** | `scope_template_mobile.md` | Telas/Componentes, Estado (BLoC/Riverpod/Provider), Hardware (câmera/GPS/biometria/NFC), Offline-first |
 | **Backend** | `scope_template_backend.md` | Endpoints/Rotas, Banco de Dados (tabelas + migrações), Services/Regras de Negócio, Integrações Externas, Observabilidade |
 
-A variante é escolhida na **FASE 0.0** da skill, gravada em `minispec_state.yaml` e no cabeçalho do SCOPE. Veja [Variantes do Scope — referência completa](../reference/scope-variants.md).
+A variante é escolhida na **FASE 0.0** da skill, gravada em `_run/minispec_state.yaml` e no cabeçalho do SCOPE. Veja [Variantes do Scope — referência completa](../reference/scope-variants.md).
 
 ---
 
@@ -157,6 +157,8 @@ A parte 2 continua do nó **Pronto para executar**, com a execução e os gates:
 ![Parte 2 de 2 do pipeline miniSpec, execução: continuação do nó Pronto para executar, executor resolvido, DAG reconciliado entre task_plan e tasks, lote paralelo re-verificado de no máximo 4 sem barreira entre tasks, gates sequenciais com vereditos, loop de correção com 3 tentativas no total e escalação de modelo, débito baixo anotado com cleanup manual v{N+1}-debits selecionado por você, bloqueio propagando a dependentes e conclusão com git add sem commit, state atualizado e critérios finais com build e testes](../img/fluxograma-minispec-detalhe-2-execucao.gif)
 
 Aprovação humana **mandatória entre cada etapa**. Claude não avança sem aprovação.
+
+Na execução, o miniSpec roda por fases. Lote paralelo só quando todos os guards passam: DAG independente, paths disjuntos, símbolos disjuntos, nenhum arquivo de alta contenção compartilhado, teto de 4, e serialização de QA se duas tasks do lote tiverem integração/E2E no mesmo working tree. Dentro da mesma task, Gate 1 e Gate 2 continuam sequenciais. Se um guard falhar, o orquestrador cai para sequencial e registra o motivo em `_run/workflow-report.md`.
 
 ### Pós-execução: cleanup de débitos (opcional)
 
@@ -262,6 +264,10 @@ Nesse exemplo, o catálogo já existe e a feature tem histórias claras de filtr
 * **Scope genérico:** o Scope precisa fechar o como na variante certa, Web, Mobile ou Backend. Se ele só repete o Intent, as tasks nascem vagas e os gates reprovam por falta de critério.
 
 ---
+
+## Acompanhamento
+
+Ao salvar o plano, o framework cria `docs/specs/features/{feature}/{version}/status.md`. O run reescreve esse índice a cada task e a cada gate. Detalhes em [status.md](../observability/status.md).
 
 ## Próximos passos
 

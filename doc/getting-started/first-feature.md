@@ -56,7 +56,7 @@ e ordenar por data/raridade/nome.
 - CA-03: URL compartilhável refletindo filtros ativos
 ```
 
-E cria `minispec_state.yaml` com `source: recommended`.
+E cria `_run/minispec_state.yaml` com `source: recommended`.
 
 ---
 
@@ -164,7 +164,7 @@ A skill [agent-spec-minispec-run-tasks](../skills/minispec/minispec-run-tasks.md
 ✅ 4 tasks executadas | 0 bloqueadas
 ```
 
-> **Política débito-controlado**: críticos/altos detectados pelos gates disparam correção (até 3 tentativas com auto-escalação sonnet→opus). Médios/baixos em categorias `code_review_only` (code_quality, naming, style, etc.) passam como `APROVADO_COM_OBSERVACOES`, viram débito anotado em `qa-observations.md` e podem ser recolhidos depois pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md). Veja [Gates e Loops](../concepts/gates-loops.md).
+> **Política débito-controlado**: críticos, altos e médios detectados pelos gates disparam correção (até 3 tentativas com auto-escalação sonnet→opus). Só baixos em categorias `code_review_only` (code_quality, naming, style, etc.) passam como `APROVADO_COM_OBSERVACOES`, viram débito anotado em `_run/run-report.md` e podem ser recolhidos depois pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md). Veja [Gates e Loops](../concepts/gates-loops.md).
 
 ---
 
@@ -183,7 +183,7 @@ docs/specs/features/catalogo-filtros/v1/
 │   ├── T3.md                    ← URL sync
 │   └── T4.md                    ← E2E tests
 ├── .qa_context.md               ← denso (gerado no Passo 0)
-├── qa-observations.md           ← (vazio se nenhuma escalação)
+├── _run/run-report.md           ← (vazio se nenhuma escalação)
 └── minispec_state.yaml          ← estado final
 ```
 
@@ -195,7 +195,7 @@ docs/specs/features/catalogo-filtros/v1/
 
 ## Passo 7 — Cleanup de débitos (opcional)
 
-Se a execução acumulou débitos `MEDIO`/`BAIXO` em `qa-observations.md` (categorias `code_review_only` — `code_quality`, `naming`, `style`, `documentation`, `dead_code`, `imports`), rode:
+Se a execução acumulou débitos `BAIXO` (e `MEDIO` legado) em `_run/run-report.md`, rode:
 
 ```bash
 /agent-spec-debt-resolution docs/specs/features/catalogo-filtros/v1/
@@ -215,7 +215,7 @@ Executar o cleanup:
 /agent-spec-minispec-run-tasks docs/specs/features/catalogo-filtros/v2-debits/task_plan.md <seu-especialista>
 ```
 
-Pule este passo se `qa-observations.md` está vazio ou se você prefere acumular débitos para um sprint de cleanup futuro. Detalhes em [agent-spec-debt-resolution](../skills/shared/debt-resolution.md).
+Pule este passo se `_run/run-report.md` está vazio ou se você prefere acumular débitos para um sprint de cleanup futuro. Detalhes em [agent-spec-debt-resolution](../skills/shared/debt-resolution.md).
 
 ---
 

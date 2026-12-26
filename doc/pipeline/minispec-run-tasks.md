@@ -5,7 +5,7 @@ sidebar_position: 3
 ---
 # Pipeline — agent-spec-minispec-run-tasks
 
-Foco operacional do orquestrador miniSpec. Para o contrato da skill, veja [skills/minispec/minispec-run-tasks](../skills/minispec/minispec-run-tasks.md). Pipeline **idêntico** ao [agent-spec-sdd-run-tasks](sdd-run-tasks.md) — diferença é apenas o estado (`minispec_state.yaml` em vez de `sdd_state.yaml`) e os artefatos de entrada (intent + scope em vez de prd + tech_spec).
+Foco operacional do orquestrador miniSpec. Para o contrato da skill, veja [skills/minispec/minispec-run-tasks](../skills/minispec/minispec-run-tasks.md). Pipeline **idêntico** ao [agent-spec-sdd-run-tasks](sdd-run-tasks.md) — diferença é apenas o estado (`_run/minispec_state.yaml` em vez de `_run/sdd_state.yaml`) e os artefatos de entrada (intent + scope em vez de prd + tech_spec).
 
 ---
 
@@ -127,7 +127,7 @@ $ /agent-spec-minispec-run-tasks docs/specs/features/catalogo-filtros/v1/task_pl
 
 | Aspecto | agent-spec-minispec-run-tasks | agent-spec-sdd-run-tasks |
 | --- | --- | --- |
-| Estado | `minispec_state.yaml` | `sdd_state.yaml` |
+| Estado | `_run/minispec_state.yaml` | `_run/sdd_state.yaml` |
 | Artefatos de spec lidos | `intent.md`, `scope.md` | `prd.md`, `tech_spec.md` |
 | Tamanho típico | 2-5 tasks | 6-12 tasks |
 | Custo típico | ~400-600k tokens | ~1M-1.5M tokens |
@@ -147,6 +147,10 @@ $ /agent-spec-minispec-run-tasks docs/specs/features/catalogo-filtros/v1/task_pl
 Mesmas convenções e cenários de troubleshooting do [agent-spec-sdd-run-tasks](sdd-run-tasks.md). Veja a seção lá.
 
 ---
+
+## Status humano
+
+A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`. No encerramento da versão, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`.
 
 ## Próximos passos
 

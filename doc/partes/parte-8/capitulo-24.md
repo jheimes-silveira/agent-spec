@@ -10,14 +10,14 @@ O framework tem **duas formas** de memória entre subagentes. Conhecer a diferen
 
 | Atributo | Valor |
 | --- | --- |
-| Path | `docs/specs/features/{feature}/{version}/tasks/.tmp/T{N}.md` |
+| Path | `docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md` |
 | Criada por | Orquestrador, **apenas** em rejeição de gate |
 | Lida por | Executor (em retry) e os gates (contexto de retry) |
 | Conteúdo | `attempt_count`, `last_severity`, JSON do(s) gate(s) que rejeitaram, paths tocados |
 | Apagada quando | Ambos os gates aprovam |
 | Versionada | **Não** (`.gitignore`) |
 
-**Por que lazy**: cria custo só quando há rejeição — aprovação na primeira tentativa não gera arquivo nenhum. **Por que dentro da feature** (e não em `.claude/.tmp/`): `.claude/` é área protegida e exigia autorização a cada gravação; mover para `tasks/.tmp/` eliminou o prompt e co-localizou a memória com as tasks.
+**Por que lazy**: cria custo só quando há rejeição — aprovação na primeira tentativa não gera arquivo nenhum. **Por que dentro da feature** (e não em `.claude/.tmp/`): `.claude/` é área protegida e exigia autorização a cada gravação; mover para `_run/tmp/` eliminou o prompt e co-localizou a memória com as tasks.
 
 ```mermaid
 flowchart TD

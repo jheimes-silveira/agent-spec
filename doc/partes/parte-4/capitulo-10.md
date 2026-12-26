@@ -40,7 +40,7 @@ implementa → sumário + paths tocados"]
 4. **`git add` sem commit** — o orquestrador apenas faz stage. O commit fica com o humano (ou com `/agent-spec-semantic-commit`).
 
 ::: tip 💡 Dica
-Tasks na mesma fase do `task_plan.md`, marcadas como paralelizáveis e com **paths disjuntos**, rodam concorrentemente (limite `MAX_PARALLEL = 4`). Qualquer guard que falhe → fallback automático para execução sequencial, com o motivo logado em `qa-observations.md`.
+Tasks na mesma fase do `task_plan.md`, marcadas como paralelizáveis e com **paths disjuntos**, rodam concorrentemente (limite `MAX_PARALLEL = 4`). Qualquer guard que falhe → fallback automático para execução sequencial, com o motivo logado em `_run/run-report.md`.
 :::
 
 ## 📚 Aprofundamento na Referência

@@ -9,6 +9,8 @@ Cenário: **adicionar validação de CPF no endpoint `/users/register`**.
 
 ---
 
+Antes do discovery, instale o framework com o [wizard](installation.md).
+
 ## Passo 1 — Discovery
 
 ```bash
@@ -79,7 +81,7 @@ A skill [agent-spec-taskcard-generate](../skills/taskcard/taskcard-generate.md):
 /agent-spec-taskcard-run docs/specs/features/validar-cpf/v1/tasks/task-01-validar-cpf.md <seu-executor>
 ```
 
-> Substitua `<seu-executor>` pelo nome do agent registrado em `.claude/agents/` para a sua stack (ex.: `node-task-developer`). Veja [Custom Executor](../customization/custom-executor.md).
+> Substitua `<seu-executor>` pelo nome do agent registrado no diretório de agents do host para a sua stack (ex.: `node-task-developer`). Veja [Custom Executor](../customization/custom-executor.md).
 
 A skill [agent-spec-taskcard-run](../skills/taskcard/taskcard-run.md):
 
@@ -128,4 +130,4 @@ Veja [Frameworks — Overview](../frameworks/overview.md) para comparativo.
 * [Primeira feature completa (exemplo real)](first-feature.md)
 * [Os 4 caminhos](../concepts/four-paths.md)
 * [Gates e Loops](../concepts/gates-loops.md) — pipeline de validação.
-* [Skills — Visão Geral](../skills/overview.md) — todas as 36 skills disponíveis.
+* [Skills — Visão Geral](../skills/overview.md) — todas as 39 skills disponíveis.

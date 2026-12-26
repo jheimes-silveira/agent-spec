@@ -34,7 +34,7 @@
 > **[Documentação oficial — https://agent-spec-doc.web.app](https://agent-spec-doc.web.app)**  
 > Guia completo no navegador: navegação, trilha de capacitação, diagramas e páginas interativas. No repositório, o mesmo conteúdo em Markdown está em [`doc/`](doc/README.md).
 
-O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA como o Claude Code. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **36 skills**, **3 agentes especializados**, **6 arquivos de regras** e **146 documentos** de documentação oficial — **[leia online](https://agent-spec-doc.web.app)** ou em [`doc/`](doc/README.md).
+O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **39 skills**, **3 agentes de gate**, templates de QA e correção, **6 arquivos de regras** e a documentação oficial — **[leia online](https://agent-spec-doc.web.app)** ou em [`doc/`](doc/README.md). Este repositório é o framework de Jheime Silveira para Spec-Driven Development com quality gates.
 
 > 🧭 **Tem dúvidas sobre o AgentSpec? Pergunte direto para a skill de guia.**
 >
@@ -81,23 +81,23 @@ Existe ainda a [conversa direta](doc/frameworks/conversa-direta.md), sem artefat
 4. **Gate 1, QA Validator:** valida critérios de aceite e casos de uso e é o único gate que executa a suíte de testes.
 5. **Gate 2, Staff Architecture Review:** valida arquitetura, qualidade, segurança e conformidade com as ADRs, as decisões arquiteturais registradas.
 6. **Loop de correção:** achados críticos, altos e médios bloqueiam e voltam ao executor, até 3 tentativas com escalada de modelo. Só os baixos viram débito anotado em `_run/run-report.md`, para cleanup futuro com `/agent-spec-debt-resolution`.
+7. **Acompanhamento:** o plano gera `docs/specs/features/{feature}/{version}/status.md`. O ciclo `/agent-spec-qa-cycle` fecha o plano de testes. Com a documentação de arquitetura habilitada, o fim do ciclo atualiza `docs/doc-architecture-technical/`.
 
 Detalhes em [Pipeline — Visão Geral](doc/pipeline/overview.md), [Gates e Loops](doc/concepts/gates-loops.md) e [Os Quatro Caminhos](doc/concepts/four-paths.md).
 
 ## Instalação e primeiro uso
 
-Pré-requisitos: Claude Code instalado e autenticado, `git` no projeto e um executor da sua stack registrado em `.claude/agents/`.
+Pré-requisitos: Node.js 18+, `git` no projeto e um host suportado (Claude Code, Cursor, OpenCode ou Antigravity).
 
 ```bash
 # 1. Clone o framework
 git clone https://github.com/jheimes-silveira/agent-spec.git
 
-# 2. Na raiz do seu projeto, copie skills, agentes e regras para .claude/
-mkdir -p .claude
-cp -r /caminho/para/agent-spec/agents .claude/
-cp -r /caminho/para/agent-spec/rules  .claude/
-cp -r /caminho/para/agent-spec/skills .claude/
+# 2. Na raiz do seu projeto, rode o wizard
+node /caminho/para/agent-spec/tools/install/agent-spec-install.mjs
 ```
+
+O wizard varre o ambiente, aceita vários hosts, configura a especialização de QA e pergunta se a documentação de arquitetura fica habilitada. Novas versões são oferecidas por tag.
 
 Depois registre o executor da sua stack seguindo o [guia de executor customizado](doc/customization/custom-executor.md) e dispare a primeira demanda:
 
@@ -126,8 +126,9 @@ Aprofunde em [Gates e Loops](doc/concepts/gates-loops.md), [Contexto Mínimo](do
 agent-spec/
 ├── agents/   # 3 agentes: QA Validator, Staff Architecture Review e QA Test Generator
 ├── rules/    # 6 arquivos de regras: paths canônicos, critical paths e governança
-├── skills/   # 36 skills executáveis (/agent-spec-*)
-└── doc/      # 146 documentos da documentação oficial
+├── skills/   # 39 skills executáveis (/agent-spec-*)
+├── tools/    # wizard de instalação, status.md e geração Archify
+└── doc/      # documentação oficial em Markdown
     ├── getting-started/  # instalação, quick start e primeira feature
     ├── frameworks/       # TaskCard, miniSpec, SDD, conversa direta e fluxogramas
     ├── discovery/        # pré-refinamento e Strategy Selector
@@ -170,7 +171,7 @@ Inclui o mapa completo do framework, trilha de capacitação, diagramas e págin
 Não. O peso do processo acompanha a demanda: conversa direta para explorar, TaskCard para 1 task, miniSpec para 1 a 3 histórias e SDD para feature complexa. O `/agent-spec-pre-refinement` recomenda o caminho.
 
 **O AgentSpec funciona com a minha stack?**
-Sim, ele é agnóstico de linguagem. Você registra um executor especialista da sua stack em `.claude/agents/` e os gates validam qualquer frente, backend, frontend ou mobile. Veja [Executor Customizado](doc/customization/custom-executor.md).
+Sim, ele é agnóstico de linguagem. Você registra um executor especialista da sua stack no diretório de agents do host e os gates validam qualquer frente, backend, frontend ou mobile. Veja [Executor Customizado](doc/customization/custom-executor.md).
 
 **Onde as specs ficam salvas?**
 Nos paths canônicos definidos nas rules, por exemplo `docs/specs/features/{feature}/{version}/` para os artefatos e `docs/prds/features/{feature}/{version}/prd.md` para o PRD do SDD. Para mudar, edite a rule do caminho, sem tocar nas skills.
@@ -185,4 +186,4 @@ Pergunte direto para a skill de guia: chame **`/agent-spec-guide`** no seu agent
 
 Criado por [Jheime Silveira](https://github.com/jheimes-silveira), com foco em engenharia de software confiável com IA.
 
-Licença ainda não declarada neste repositório.
+Licença: [MIT](LICENSE).

@@ -7,7 +7,8 @@ description: |
   rule-candidates, test-cases, qa_context, *_state.yaml, tmp) saem do topo da pasta
   da spec para `{version}/_run/`; (2) glossário de status PT (APROVADO/PARCIAL/
   REJEITADO + CRITICO/ALTO/MEDIO/BAIXO) reescrito DENTRO dos artefatos gerados;
-  (3) refs de path antigas atualizadas. Roda em DRY-RUN por padrão, apresenta um
+  (3) refs de path antigas atualizadas; (4) cria `status.md` em features legadas
+  quando rodar com `--apply`. Roda em DRY-RUN por padrão, apresenta um
   relatório do que vai mudar, pede confirmação, e só então aplica via `git mv`
   (preservando histórico). Idempotente e não-destrutivo. Skill standalone, invocada
   pelo usuário, agnóstica de stack.

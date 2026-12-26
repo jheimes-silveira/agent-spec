@@ -7,7 +7,7 @@ sidebar_position: 5
 
 Toda task implementada pelo framework passa por **2 gates sequenciais** antes de ser considerada concluída. Esta página é a referência central — todas as skills orquestradoras (`*-run-tasks`) linkam para cá.
 
-> **TL;DR**: Executor → persiste `base_sha` + sumário enxuto em memória → **Gate 1 (QA)** → **Gate 2 (Tech Review)** (ambos recebem `base_sha` + sumário INLINE no prompt) → `git add`. Em rejeição, loop de correção até 3 tentativas, com auto-escalação sonnet→opus. **Política débito-controlado**: críticos/altos bloqueiam, médios/baixos passam como débito anotado (cleanup futuro via [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md)).
+> **TL;DR**: Executor → persiste `base_sha` + sumário enxuto em memória → **Gate 1 (QA)** → **Gate 2 (Tech Review)** (ambos recebem `base_sha` + sumário INLINE no prompt) → `git add`. Em rejeição, loop de correção até 3 tentativas, com auto-escalação sonnet→opus. **Política débito-controlado**: críticos, altos e médios bloqueiam; só baixos viram débito anotado (cleanup futuro via [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md)).
 
 ---
 
@@ -27,7 +27,7 @@ Toda task implementada pelo framework passa por **2 gates sequenciais** antes de
 │  • Segurança de superfície                                         │
 │  • Qualidade de testes + ADR Compliance Light                      │
 │  • EXECUTA suíte de testes (único gate que roda)                   │
-│  • Débito-controlado: críticos/altos rejeitam; médios/baixos anotam│
+│  • Débito-controlado: críticos, altos e médios bloqueiam; só baixos anotam│
 └── APROVADO / APROVADO_COM_OBSERVACOES ── REJEITADO (loop) ────────┘
                               │              │
                               │              └─→ loop de correção
@@ -86,10 +86,10 @@ O veredito é **determinado pela contagem por severidade**, não por julgamento 
 | Condição | Veredito |
 | --- | --- |
 | `criticos == [] && altos == [] && medios == [] && baixos == []` | `APROVADO` |
-| Só há `medios` e/ou `baixos` (sem críticos nem altos) | `APROVADO_COM_OBSERVACOES` |
-| Há `criticos` ou `altos` | `REJEITADO` |
+| Só há `baixos` (sem críticos, altos nem médios) | `APROVADO_COM_OBSERVACOES` |
+| Há `criticos`, `altos` ou `medios` | `REJEITADO` |
 
-> **Filosofia**: bloqueia o que é **risco real** — bug funcional, vulnerabilidade, teste flaky, antipadrão que mascara regressão (`criticos` e `altos`). Anota o que é **débito de manutenibilidade** — magic string, naming subótimo, duplicação leve, padrão de teste discutível (`medios` e `baixos`). Cada `medio`/`baixo` continua registrado em `problemas.*` com `correcao_sugerida` — o orquestrador propaga para [`qa-observations.md`](../observability/qa-observations.md) e a skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe esse débito acumulado para gerar uma `v{N+1}-debits/` da feature com tasks de cleanup.
+> **Filosofia**: bloqueia o que é **risco real** — bug funcional, vulnerabilidade, teste flaky, antipadrão que mascara regressão (`criticos` e `altos`). Anota o que é **débito de manutenibilidade** — magic string, naming subótimo, duplicação leve, padrão de teste discutível (`baixos`). Cada `baixo` continua registrado em `problemas.*` com `correcao_sugerida` — o orquestrador propaga para [`_run/run-report.md`](../observability/qa-observations.md) e a skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe esse débito acumulado para gerar uma `v{N+1}-debits/` da feature com tasks de cleanup.
 >
 > **Por que não zero-débito**: política zero-débito força loops de correção de 5-8 min por problema BAIXO trivial (ex.: extrair constante de uma magic string num teste que já passa). Custo de tokens e tempo não compensa o ganho marginal. Débito-controlado mantém a barra alta no que importa (críticos/altos NUNCA passam) e permite progresso no que é estilístico.
 
@@ -236,7 +236,7 @@ O Gate 2 **NÃO recebe o JSON completo do QA**. Recebe apenas:
 | Há `critical` | `rejected` |
 | QA retornou `REJEITADO` (sumário) | `skipped_qa_rejected` |
 
-> **Filosofia**: bloqueia o que é **risco arquitetural real** — violação de ADR clara, vulnerabilidade estrutural, acoplamento sistêmico (`critical` e `high`). Anota o que é **débito de qualidade** — naming subótimo, duplicação leve, sugestão de legibilidade, ADR desatualizada (`medium` e `low`). Cada `medium`/`low` continua em `problems[]` com `suggested_fix` — vai para [`qa-observations.md`](../observability/qa-observations.md) e é recolhido pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md).
+> **Filosofia**: bloqueia o que é **risco arquitetural real** — violação de ADR clara, vulnerabilidade estrutural, acoplamento sistêmico (`critical` e `high`). Anota o que é **débito de qualidade** — naming subótimo, duplicação leve, sugestão de legibilidade, ADR desatualizada (`low`). Cada `low` continua em `problems[]` com `suggested_fix` — vai para [`_run/run-report.md`](../observability/qa-observations.md) e é recolhido pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md).
 
 ---
 
@@ -250,7 +250,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador entra em loop até **3 tentativ
 
 ```
 1. Orquestrador cria/atualiza memória lazy:
-   <feature>/<v>/tasks/.tmp/T{N}.md
+   <feature>/<v>/_run/tmp/T{N}.md
    ├─ attempt_count (incrementado)
    ├─ last_severity (maior do gate que rejeitou)
    ├─ JSON completo do gate que rejeitou
@@ -285,7 +285,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador entra em loop até **3 tentativ
 
 7. Atualiza attempt_count e last_severity na memória lazy
 
-8. Loga em qa-observations.md (auditoria obrigatória):
+8. Loga em _run/run-report.md (auditoria obrigatória):
    ### T{N} — retry classification
    - attempt: {N}
    - problemas_por_categoria: { ... }
@@ -300,7 +300,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador entra em loop até **3 tentativ
    • attempt_count >= 3 → marca BLOQUEADO, escala ao usuário
 ```
 
-> **Log obrigatório** (auditoria): após calcular `requires_qa_revalidation`, o orquestrador deve persistir o bloco markdown acima em `qa-observations.md`. Permite distinguir bug do algoritmo de execução correta — exigência adicionada após o post-mortem `cadastro-pratos-franquia` (T10 levantou suspeita de re-QA indevido em `naming/style`).
+> **Log obrigatório** (auditoria): após calcular `requires_qa_revalidation`, o orquestrador deve persistir o bloco markdown acima em `_run/run-report.md`. Permite distinguir bug do algoritmo de execução correta — exigência adicionada após o post-mortem `cadastro-pratos-franquia` (T10 levantou suspeita de re-QA indevido em `naming/style`).
 >
 > O campo `categoria` é **obrigatório em cada `problemas.*[]`** do JSON do `agent-spec-qa-validator` e do `agent-spec-staff-architecture-review`. Vocabulário canônico definido na rule [`agent-spec-workflow-rules.md`](../configuration/path-templates.md).
 >
@@ -318,7 +318,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador entra em loop até **3 tentativ
 | `qa_security_flags` não vazio | Tech Review | Antes de invocar Gate 2 |
 | `retry_attempt >= 1` | Tech Review (segundo olho) | Em retry |
 
-> O orquestrador **registra** em `qa-observations.md` toda escalação aplicada para auditoria.
+> O orquestrador **registra** em `_run/run-report.md` toda escalação aplicada para auditoria.
 
 ### Hard stop em 3 tentativas
 
@@ -338,7 +338,7 @@ O framework **não tenta loop infinito**. O usuário recebe relatório completo 
 
 ### `T{N}.md` — lazy
 
-Vive em `/docs/specs/features/{feature}/{version}/tasks/.tmp/` (volátil, fora do versionamento via `.gitignore`).
+Vive em `/docs/specs/features/{feature}/{version}/_run/tmp/` (volátil, fora do versionamento via `.gitignore`).
 
 * **Criada por**: orquestrador, **apenas** em rejeição de gate.
 * **Lida por**: executor (no retry), Gate 1 / Gate 2 (contexto de retry).
@@ -376,7 +376,7 @@ Tasks declaram fast-path no frontmatter:
 | `gates: [qa, tech_review]` (default) | Fluxo completo | Default — toda task com lógica nova |
 | `gates:` ausente | Default `[qa, tech_review]` | Compatibilidade retroativa |
 
-> Em `gates: none`, o orquestrador appende em `qa-observations.md`: "T[N] executada sem gates por declaração explícita".
+> Em `gates: none`, o orquestrador appende em `_run/run-report.md`: "T[N] executada sem gates por declaração explícita".
 
 Detalhes e critérios em [Fast-path Gates](../advanced/fast-path-gates.md).
 
@@ -389,7 +389,7 @@ Detalhes e critérios em [Fast-path Gates](../advanced/fast-path-gates.md).
 | **2 gates sequenciais** (não paralelos) | Gate 2 confia no JSON do Gate 1; rodar em paralelo desperdiça e pode aprovar código que o QA reprovaria |
 | **Gate 1 executa testes; Gate 2 não** | Evita re-execução cara; QA é o "olho funcional", Tech Review é o "olho arquitetural" |
 | **Sumário mínimo, não JSON completo** | Tech Review lê 6 campos em vez de 50; economia de ~5k tokens por task |
-| **Política débito-controlado** | Críticos/altos sempre bloqueiam. Médios/baixos viram débito anotado em [`qa-observations.md`](../observability/qa-observations.md). A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe esse débito acumulado e gera uma `v{N+1}-debits/` da feature com tasks de cleanup, fechando o ciclo |
+| **Política débito-controlado** | Críticos, altos e médios sempre bloqueiam. Só baixos viram débito anotado em [`_run/run-report.md`](../observability/qa-observations.md). A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe esse débito acumulado e gera uma `v{N+1}-debits/` da feature com tasks de cleanup, fechando o ciclo |
 | **3 tentativas com hard stop** | Loop infinito é pior que escalar — preserva o tempo do usuário |
 | **Auto-escalação sonnet→opus em retry** | Sonnet errou 2× — provavelmente o problema exige modelo mais capaz |
 | **Memória lazy** | Cria custo só quando há rejeição; aprovação na primeira tentativa não cria nada |
@@ -405,4 +405,4 @@ Detalhes e critérios em [Fast-path Gates](../advanced/fast-path-gates.md).
 * [Gates Condicionais](../advanced/conditional-gates.md) — skip dinâmico em retry (`requires_qa_revalidation`).
 * [Memória Proativa](../advanced/proactive-memory.md) — histórico do antigo `execution-summary.md` (deprecado; agora inline).
 * [Pipeline de Execução](../pipeline/overview.md) — visão dos 3 orquestradores que disparam tudo isso.
-* [agent-spec-debt-resolution](../skills/shared/debt-resolution.md) — resolve débitos `MEDIO`/`BAIXO` acumulados em `qa-observations.md`, fechando o ciclo do débito-controlado.
+* [agent-spec-debt-resolution](../skills/shared/debt-resolution.md) — resolve débitos `BAIXO` (e `MEDIO` legado) acumulados em `_run/run-report.md`, fechando o ciclo do débito-controlado.

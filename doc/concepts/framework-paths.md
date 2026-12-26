@@ -97,7 +97,7 @@ Como toda skill já tem as rules `agent-spec-*` no contexto, ela é auto-contida
 | `{version}` em **`v1`, `v2`, ...** | Permite manter múltiplas versões da mesma feature lado a lado (refactor → `v2/`) |
 | `{variant}` em **`web` / `mobile` / `backend`** | Identifica a frente da feature; gravada no state e no cabeçalho do tech_spec/scope, **não** entra no path |
 | Diretório raiz `/docs/specs/features/` | Convenção do framework — agrupa todas as features em um lugar previsível |
-| Memória temporária em `/docs/specs/features/{feature}/{version}/tasks/.tmp/` | Co-localizada com a feature, escapa do gate de proteção do `.claude/`, gitignored |
+| Memória temporária em `/docs/specs/features/{feature}/{version}/_run/tmp/` | Co-localizada com a feature, escapa do gate de proteção do `.claude/`, gitignored |
 | ADRs em `/docs/adr/` | Convenção comunitária; `INDEX.md` é regenerado automaticamente |
 
 > Você pode mudar qualquer uma dessas convenções editando a rule correspondente. As skills se adaptam.

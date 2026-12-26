@@ -19,7 +19,7 @@ docs/specs/features/<feature>/<version>/
 ├── task_plan.md      (decomposição + fases + paralelismo)
 ├── tasks/T1.md …     (§4 Aceite Técnico, §5 Arquivos Impactados)
 ├── .qa_context.md    (resumo denso para os gates)
-├── qa-observations.md
+├── _run/run-report.md
 └── sdd_state.yaml
 ```
 
