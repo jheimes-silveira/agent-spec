@@ -1,7 +1,7 @@
 ---
 id: "first-feature"
 title: "Primeira feature (miniSpec completo)"
-sidebar_position: 3
+sidebar_position: 4
 ---
 # Primeira feature completa — exemplo miniSpec
 

@@ -1,7 +1,7 @@
 ---
 id: "quick-start"
 title: "Quick Start (5 min)"
-sidebar_position: 2
+sidebar_position: 3
 ---
 # Quick Start — sua primeira feature em 5 minutos
 
@@ -9,7 +9,7 @@ Cenário: **adicionar validação de CPF no endpoint `/users/register`**.
 
 ---
 
-Antes do discovery, instale o framework com o [wizard](installation.md).
+Antes do discovery, instale o framework com o [wizard](installation.md). As perguntas e o porquê de cada uma estão em [Perguntas do wizard](wizard-questions.md).
 
 ## Passo 1 — Discovery
 

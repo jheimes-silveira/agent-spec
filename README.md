@@ -37,6 +37,8 @@ Use o wizard oficial de instalação.
 Faça as perguntas uma por vez e grave o framework na raiz deste projeto.
 ```
 
+[O que cada pergunta do wizard significa e por que ela é feita](doc/getting-started/wizard-questions.md)
+
 Guia completo em [Instalação](doc/getting-started/installation.md).
 
 <p align="center">
@@ -113,7 +115,7 @@ Depois registre o executor da sua stack seguindo o [guia de executor customizado
 
 > 🧭 **Travou em alguma etapa da instalação ou do primeiro uso?** Pergunte direto para a skill de guia com **`/agent-spec-guide`**, por exemplo: "como configuro o executor de stack da minha linguagem?" ou "qual skill executo depois do pré-refinamento?".
 
-Guia completo em [Instalação](doc/getting-started/installation.md), [Quick Start](doc/getting-started/quick-start.md) e [Primeira Feature Completa](doc/getting-started/first-feature.md).
+Guia completo em [Instalação](doc/getting-started/installation.md), [Perguntas do wizard](doc/getting-started/wizard-questions.md), [Quick Start](doc/getting-started/quick-start.md) e [Primeira Feature Completa](doc/getting-started/first-feature.md).
 
 ## Quality gates e princípios
 
@@ -160,7 +162,7 @@ Inclui o mapa completo do framework, trilha de capacitação, diagramas e págin
 ## Mapa da documentação
 
 **Começar agora**
-[Instalar pelo chat da IA](#instalar) · **[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
+[Instalar pelo chat da IA](#instalar) · **[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Perguntas do wizard](doc/getting-started/wizard-questions.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
 
 **Escolher o caminho**
 [Frameworks — Visão Geral](doc/frameworks/overview.md) · [Conversa Direta](doc/frameworks/conversa-direta.md) · [TaskCard](doc/frameworks/taskcard.md) · [miniSpec](doc/frameworks/minispec.md) · [SDD](doc/frameworks/sdd.md) · [Strategy Selector](doc/discovery/strategy-selector.md) · [Pré-Refinamento](doc/discovery/pre-refinement.md)

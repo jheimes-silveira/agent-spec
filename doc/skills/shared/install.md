@@ -17,6 +17,10 @@ title: "agent-spec-install"
 
 ## Como executar
 
+Copie o texto do [README](../../../README.md#instalar) e cole no chat da IA. A explicação de cada pergunta está em [Perguntas do wizard](../../getting-started/wizard-questions.md).
+
+O instalador por baixo do wizard:
+
 ```bash
 node tools/install/agent-spec-install.mjs
 ```

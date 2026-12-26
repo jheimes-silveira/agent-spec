@@ -9,7 +9,7 @@ sidebar_position: 99
 
 ### Posso usar o framework em um projeto existente?
 
-Sim. Rode o wizard de instalação (`node tools/install/agent-spec-install.mjs` a partir de um clone, ou o command equivalente no host). O wizard varre o ambiente, aceita vários hosts e grava a visão certa. Adapte critical paths se sua stack tem layout diferente. Rode [agent-spec-adr-bootstrap](skills/adr/adr-bootstrap.md) para capturar decisões arquiteturais já tomadas como ADRs retroativas.
+Sim. Copie o texto do wizard no [README](../README.md#instalar) e cole no chat da IA. O wizard varre o ambiente, aceita vários hosts e grava a visão certa. Cada pergunta e o porquê dela estão em [Perguntas do wizard](getting-started/wizard-questions.md). Adapte critical paths se sua stack tem layout diferente. Rode [agent-spec-adr-bootstrap](skills/adr/adr-bootstrap.md) para capturar decisões arquiteturais já tomadas como ADRs retroativas.
 
 ### O framework é específico de alguma linguagem?
 

@@ -38,7 +38,8 @@ Um conjunto de **skills**, **agents** e **convenções** para o [Claude Code](ht
 
 ## Próximo passo
 
-* [Instalação](getting-started/installation.md) — como copiar o framework para o seu projeto.
+* [Instalação](getting-started/installation.md) — como instalar o framework no seu projeto.
+* [Perguntas do wizard](getting-started/wizard-questions.md) — o que cada pergunta da instalação significa e por que ela é feita.
 * [Quick Start](getting-started/quick-start.md) — primeira feature em 5 minutos.
 * [Primeira feature completa](getting-started/first-feature.md) — exemplo miniSpec ponta a ponta.
 * [Conceitos](concepts/overview.md) — spec-driven, 4 caminhos, gates.

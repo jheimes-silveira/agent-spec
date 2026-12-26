@@ -16,7 +16,9 @@ sidebar_position: 1
 
 ## Wizard oficial
 
-Na raiz do clone do AgentSpec, ou apontando para ele:
+Copie o texto do [README](../../README.md#instalar) e cole no chat da IA. Cada pergunta e o porquê dela estão em [Perguntas do wizard](wizard-questions.md).
+
+A IA conduz o instalador:
 
 ```bash
 node tools/install/agent-spec-install.mjs
@@ -68,6 +70,7 @@ A cópia manual para `.claude/` continua possível, mas o caminho documentado é
 
 ## Próximos passos
 
+* [Perguntas do wizard](wizard-questions.md)
 * [Quick Start](quick-start.md)
 * [Primeira feature completa](first-feature.md)
 * [Custom Executor](../customization/custom-executor.md)

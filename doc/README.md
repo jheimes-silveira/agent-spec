@@ -10,6 +10,10 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 ## 🧭 Mapa de Navegação da Documentação
 
 ### Fundamentos & Introdução
+* [Instalação](getting-started/installation.md) — copiar o texto do wizard e colar no chat da IA.
+* [Perguntas do wizard](getting-started/wizard-questions.md) — o que cada pergunta da instalação significa e por que ela é feita.
+* [Quick Start](getting-started/quick-start.md) — primeira feature em 5 minutos.
+* [Primeira feature completa](getting-started/first-feature.md) — exemplo miniSpec ponta a ponta.
 * [O que o framework resolve](index.md) — Visão geral da dor e o valor de especificar antes de codar.
 * [Introdução](intro.md) — Filosofia e contexto do desenvolvimento com agentes.
 * [Prefácio — Como navegar esta documentação](prefacio.md) — Para quem é, trilhas de estudo e convenções.
