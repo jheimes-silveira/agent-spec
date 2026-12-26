@@ -447,7 +447,7 @@ steps:
 
 ## Status humano (`status.md`)
 
-Ao salvar a tech spec, atualize `shared.status.path` conforme `skills/_shared/status-write.md`, inclusive a etapa Tech spec no Índice de acompanhamento. Interação: `aguardando aprovação da tech spec`.
+Ao salvar a tech spec, atualize `shared.status.path` conforme `skills/_shared/status-write.md`, gravando pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`), inclusive a etapa Tech spec no Índice de acompanhamento. Interação: `aguardando aprovação da tech spec`.
 
 ## Entrada
 

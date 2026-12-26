@@ -11,7 +11,7 @@
 
 ### DEVE
 
-1. **SEMPRE delegar** ao subagente `agent_name` — coordenador NUNCA implementa diretamente.
+1. **SEMPRE delegar** ao subagente `agent_name` — coordenador NUNCA implementa diretamente. Código já existente no working tree **não** dispensa o executor nem os gates (`skills/_shared/execution-close-guard.md`).
 2. **Executar sequencialmente por default** — paralelo APENAS via lote derivado com TODOS os guards da rule "Execução Paralela de Tasks" provados (DAG independente, símbolos e paths disjuntos, sem alta contenção, MAX_PARALLEL=4).
 3. **SEMPRE validar com QA** após cada task (exceto `gates: none`) — nenhuma task avança sem aprovação do QA.
 4. **SEMPRE validar com Tech Review** após QA (exceto `gates: none` ou `[qa]`) — nenhuma task concluída sem aprovação do Tech Review.
@@ -30,6 +30,7 @@
 ### NÃO DEVE
 
 1. **NUNCA implementar** uma task diretamente — sempre delegue.
+1.1. **NUNCA marcar** task `Concluído`, plano `Concluído` ou `status.md` em 100% só porque a suíte passou ou o arquivo já existia. Exija `[T{N}] executor invocado` e os gates aplicáveis em `_run/workflow-report.md`; rode `assert-execution-close.mjs` antes de fechar o desenvolvimento.
 2. **Tasks em paralelo são permitidas APENAS** quando passam nos guards da rule `agent-spec-workflow-rules.md` → "Execução Paralela de Tasks" (independência no DAG + disjunção de símbolo + paths disjuntos + sem arquivo de alta contenção compartilhado + lote ≤ MAX_PARALLEL=4). Qualquer guard sem prova de independência → fallback determinístico para sequencial. O flag derivado é **re-verificado** — nunca confie cego na coluna.
 3. **NUNCA lance QA e Tech Review da MESMA task em paralelo**. Entre tasks de um lote paralelo, pipelines isolados PODEM rodar em paralelo (cada um QA→TR sequencial internamente).
 4. **NUNCA usar Haiku no executor** — rejeite com erro claro se frontmatter declarar.
@@ -62,4 +63,7 @@
 - [ ] `task_plan.md` (tabela + grafo + critérios gerais) atualizado ao final
 - [ ] `_run/minispec_state.yaml` atualizado para `execution: completed` ao final
 - [ ] Relatório Final apresentado ao usuário
-- [ ] Se a implementação chegou a 100%, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida
+- [ ] Cada task `Concluído` tem `[T{N}] executor invocado` e gates aplicáveis em `_run/workflow-report.md`
+- [ ] `assert-execution-close.mjs --task T{N}` passou ao fechar cada task
+- [ ] `assert-execution-close.mjs --require-complete` passou antes de gravar desenvolvimento em 100%
+- [ ] Se a implementação chegou a 100% **com essa evidência**, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida

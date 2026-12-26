@@ -333,7 +333,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 
 ## Status humano (`status.md`)
 
-Ao salvar o intent, crie `shared.status.path` se ainda não existir. Liste todas as etapas do miniSpec no Índice de acompanhamento e abra o Índice de Desenvolvimento. Siga `skills/_shared/status-write.md`. Interação: `aguardando aprovação do intent`.
+Ao salvar o intent, crie `shared.status.path` se ainda não existir. Liste todas as etapas do miniSpec no Índice de acompanhamento e abra o Índice de Desenvolvimento. Siga `skills/_shared/status-write.md` e grave pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`). Interação: `aguardando aprovação do intent`.
 
 ## Entrada
 

@@ -838,25 +838,24 @@ Skills consumidoras leem nesta ordem:
 
 ## Parte VI — Observabilidade e Memória
 
-### 19. _run/run-report.md — auditoria + débito
+### 19. _run/run-report.md — relatório humano + débito
 
-Path: `/docs/specs/features/{feature}/{version}/_run/run-report.md`. Arquivo **versionado** (entra no Git), appendado incrementalmente pelos 3 orquestradores.
+Path: `/docs/specs/features/{feature}/{version}/_run/run-report.md`. Arquivo **versionado** (entra no Git), reescrito por inteiro pelos 3 orquestradores a cada task terminal. Não é append-only.
 
-#### Eventos registrados
+O snapshot tem 4 seções: resumo do run, débitos técnicos, tasks bloqueadas e notas para revisão humana. Telemetria (`base_sha`, retries, `requires_qa_revalidation`, executor invocado, gates) vive em `_run/workflow-report.md`.
 
-| Evento | Quando | Severidade |
-| --- | --- | --- |
-| Auto-escalação executor | Task com `model: sonnet` que escala para `opus` em retry | Info |
-| Auto-escalação Gate 2 | Tech Review escalado por security_flags ou retry | Info |
-| Critical path detected | Task tocou path em critical_paths | Info |
-| `gates: none` | Task pulou todos os gates por declaração explícita | Aviso |
-| Task BLOQUEADA | 3 tentativas sem aprovação dos dois gates | Erro |
-| **Débito anotado** | Task aprovada como `APROVADO_COM_OBSERVACOES` ou `approved_with_observations` | Info |
-| **Retry classification** | Decisão `requires_qa_revalidation` em loop de correção | Info |
+#### O que o humano vê
+
+| Seção | Conteúdo |
+| --- | --- |
+| Resumo do Run | Tasks concluídas, modelo, arquivos, veredito dos gates |
+| Débitos Técnicos Não Resolvidos | Baixos anotados (`APROVADO_COM_OBSERVACOES` / `approved_with_observations`) |
+| Tasks Bloqueadas | Tasks que esgotaram as 3 tentativas |
+| Notas para Revisão Humana | Só o que ajuda a julgar o run |
 
 #### O log de retry classification (auditoria obrigatória)
 
-Após cada cálculo de `requires_qa_revalidation`, o orquestrador persiste:
+Após cada cálculo de `requires_qa_revalidation`, o orquestrador persiste em `_run/workflow-report.md`:
 
 ```markdown
 ### T{N} — retry classification
@@ -868,7 +867,7 @@ Após cada cálculo de `requires_qa_revalidation`, o orquestrador persiste:
 - justificativa: "todos os problemas em code_review_only (code_quality + naming)"
 ```
 
-**Por que obrigatório**: o post-mortem `cadastro-pratos-franquia` levantou suspeita de que T10 (`naming/style`) foi re-QA indevidamente. Sem log auditável, impossível distinguir bug do algoritmo de execução correta. Com o log, eval pode validar cada decisão.
+**Por que obrigatório**: o post-mortem `cadastro-pratos-franquia` levantou suspeita de que T10 (`naming/style`) foi re-QA indevidamente. Sem log auditável, impossível distinguir bug do algoritmo de execução correta. Com o log, eval pode validar cada decisão. O resume lê `[T{N}] base_sha=` neste mesmo arquivo.
 
 #### Resolução de débito acumulado
 

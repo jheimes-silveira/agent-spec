@@ -57,7 +57,7 @@ internal/pings/service.go       | 42 ++
 
 Consumida pelo executor na **próxima tentativa** — ele lê **antes** de corrigir, evitando investigar do zero.
 
-> **`base_sha` e resume**: além de viver na memória lazy (que só nasce em rejeição), o `base_sha` é gravado na pré-execução de cada task como linha `[T{N}] base_sha=<sha>` em `_run/run-report.md`. É esse log que permite ao resume pós-interrupção (FASE 0, item 6.1) reconstruir o diff quando a sessão caiu antes de qualquer rejeição e a memória lazy ainda não existe.
+> **`base_sha` e resume**: além de viver na memória lazy (que só nasce em rejeição), o `base_sha` é gravado na pré-execução de cada task como linha `[T{N}] base_sha=<sha>` em `_run/workflow-report.md`. É esse log que permite ao resume pós-interrupção (FASE 0, item 6.1) reconstruir o diff quando a sessão caiu antes de qualquer rejeição e a memória lazy ainda não existe.
 
 ---
 

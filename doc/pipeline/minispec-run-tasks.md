@@ -46,7 +46,7 @@ FASE 0   git ok | cleanup | minispec_state.yaml: in_progress
          + 6.1 Resume pós-interrupção: task "Em Progresso", memória lazy
            recente (< 24h) ou diff não-staged em paths declarados →
            AskUserQuestion (retomar nos gates [base_sha da memória lazy
-           ou grep `[T{N}] base_sha=` em qa-observations] / reexecutar do
+           ou grep `[T{N}] base_sha=` em _run/workflow-report.md] / reexecutar do
            zero [git checkout + deleta untracked declarados em "a criar"]
            / resolver manualmente)
          + 6.2 Validade do qa_context.md: scope.md mais novo que
@@ -150,7 +150,7 @@ Mesmas convenções e cenários de troubleshooting do [agent-spec-sdd-run-tasks]
 
 ## Status humano
 
-A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`, inclusive o percentual de cada `T1`…`TN`. No encerramento da versão, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100%, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md` pelo helper, inclusive o percentual de cada `T1`…`TN`. Código já existente no working tree não pula o executor nem os gates. Uma task só vai a `Concluído` com `[T{N}] executor invocado` e os gates aplicáveis em `_run/workflow-report.md`. No encerramento, `assert-execution-close.mjs --require-complete` precisa passar antes de gravar desenvolvimento em 100%. Só então, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

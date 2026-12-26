@@ -6,7 +6,7 @@ sidebar_position: 5
 # agent-spec-minispec-run-tasks
 
 `miniSpec` `Orchestrator`
-> **Resumo**: Etapa final do framework miniSpec. Orquestra a execução das tasks geradas pelo `task_plan.md`, delegando ao executor da stack e validando cada task pelos 2 gates (QA + Tech Review). Estrutura idêntica ao [agent-spec-sdd-run-tasks](../sdd/sdd-run-tasks.md).
+> **Resumo**: Etapa final do framework miniSpec. Orquestra a execução das tasks geradas pelo `task_plan.md`, delegando ao executor da stack e validando cada task pelos 2 gates (QA + Tech Review). Estrutura idêntica ao [agent-spec-sdd-run-tasks](../sdd/sdd-run-tasks.md). Código já existente no working tree não fecha task: o executor precisa ser invocado e os gates aplicáveis precisam aprovar.
 
 Detalhes operacionais em [Pipeline — agent-spec-minispec-run-tasks](../../pipeline/minispec-run-tasks.md).
 
@@ -42,8 +42,9 @@ Detalhes operacionais em [Pipeline — agent-spec-minispec-run-tasks](../../pipe
 | Código implementado (stage real via `git add`) | Repositório | Após gates aplicáveis aprovarem (Gate 2 para `[qa, tech_review]`; fechamento da FASE 5 para `[qa]`/`none`) |
 | `task_plan.md` atualizado (status) | `minispec.task_plan.path` | Após cada task |
 | `_run/minispec_state.yaml` atualizado | `minispec.state.path` | Início e fim |
-| `_run/run-report.md` | `shared.run_report.path` | Auto-escalações e tasks bloqueadas |
-| `base_sha` + sumário do executor | em memória do orquestrador (inline no prompt dos gates) + linha `[T{N}] base_sha=<sha>` em `_run/run-report.md` | Após cada executor concluir; sem arquivo intermediário `execution-summary` |
+| `_run/run-report.md` | `shared.run_report.path` | Snapshot humano e débitos |
+| `_run/workflow-report.md` | `shared.workflow_report.path` | Telemetria, `base_sha` e resume |
+| `base_sha` + sumário do executor | em memória do orquestrador (inline no prompt dos gates) + linha `[T{N}] base_sha=<sha>` em `_run/workflow-report.md` | Após cada executor concluir; sem arquivo intermediário `execution-summary` |
 | `T{N}.md` (memória lazy) | `shared.temp_memory.dir` | Apenas em rejeição |
 
 ---
@@ -52,7 +53,7 @@ Detalhes operacionais em [Pipeline — agent-spec-minispec-run-tasks](../../pipe
 
 Estrutura idêntica ao [agent-spec-sdd-run-tasks](../sdd/sdd-run-tasks.md). As fases são:
 
-1. **FASE 0** — Inicialização (git, cleanup, state, carregamento do bloco [Disciplina do Executor (Iron Rules)](../../configuration/executor-discipline.md), **instrumentação de [rule mining](../shared/mine-rule-candidates.md)** — emite `pre_refinement_decision` se houver agent-spec-pre-refinement, prepara consumo de `rule_candidates_emitidos[]` dos gates —, **Resume pós-interrupção** (item 6.1): se QUALQUER dos 3 sinais de sessão interrompida existir — task com Status `Em Progresso` no task_plan.md, memória lazy recente (< 24h) de task não-concluída, diff não-staged em paths declarados de task não-concluída — pergunta via `AskUserQuestion` com 3 opções: **retomar nos gates** (usa `base_sha` da memória lazy ou, se ausente, o grep de `[T{N}] base_sha=` em `_run/run-report.md` persistido na pré-execução 2.1) / **reexecutar do zero** (`git checkout` nos modificados + deleção explícita de untracked declarados em "a criar", já que `git checkout` não os remove) / **resolver manualmente**, e **validade do `qa_context.md`** (item 6.2: se `scope.md` for mais recente que `.qa_context.md`, loga stale e trata o contexto como não-confiável).
+1. **FASE 0** — Inicialização (git, cleanup, state, carregamento do bloco [Disciplina do Executor (Iron Rules)](../../configuration/executor-discipline.md), **instrumentação de [rule mining](../shared/mine-rule-candidates.md)** — emite `pre_refinement_decision` se houver agent-spec-pre-refinement, prepara consumo de `rule_candidates_emitidos[]` dos gates —, **Resume pós-interrupção** (item 6.1): se QUALQUER dos 3 sinais de sessão interrompida existir — task com Status `Em Progresso` no task_plan.md, memória lazy recente (< 24h) de task não-concluída, diff não-staged em paths declarados de task não-concluída — pergunta via `AskUserQuestion` com 3 opções: **retomar nos gates** (usa `base_sha` da memória lazy ou, se ausente, o grep de `[T{N}] base_sha=` em `_run/workflow-report.md` persistido na pré-execução 2.1) / **reexecutar do zero** (`git checkout` nos modificados + deleção explícita de untracked declarados em "a criar", já que `git checkout` não os remove) / **resolver manualmente**, e **validade do `qa_context.md`** (item 6.2: se `scope.md` for mais recente que `.qa_context.md`, loga stale e trata o contexto como não-confiável).
 2. **FASE 1** — Grafo de dependências.
 3. **FASE 2** — Execução por Fase (paralelismo declarado quando seguro) ⚡ — ver abaixo.
 4. **FASE 3** — Gate 1 ([agent-spec-qa-validator](../../agents/qa-validator.md)).
@@ -139,7 +140,7 @@ Detalhes em [Gates e Loops](../../concepts/gates-loops.md).
 ## Loops e correção
 
 * **Limite**: 3 tentativas TOTAIS compartilhadas QA + Tech Review.
-* **Memória lazy**: `/docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md` (criada apenas em rejeição; co-localizada com as tasks). Guarda `attempt_count`, **`base_sha`** (também persistido na pré-execução como linha `[T{N}] base_sha=<sha>` em `_run/run-report.md`, que alimenta o resume quando a memória lazy ainda não nasceu), `last_severity`, sumário do executor, JSON do gate e paths tocados.
+* **Memória lazy**: `/docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md` (criada apenas em rejeição; co-localizada com as tasks). Guarda `attempt_count`, **`base_sha`** (também persistido na pré-execução como linha `[T{N}] base_sha=<sha>` em `_run/workflow-report.md`, que alimenta o resume quando a memória lazy ainda não nasceu), `last_severity`, sumário do executor, JSON do gate e paths tocados.
 * **Retry alimenta os 2 gates**: em re-validação, o QA recebe o path da memória lazy + resumo da tentativa anterior com instrução explícita de comparar contra ela — teste que sumiu ou asserção que afrouxou sem `SUT_IS_CORRECT_BECAUSE:` é **AP-24** (weakening test to pass) → CRÍTICO; o Tech Review recebe o bloco **"Memória de retry"** (apenas quando `attempt_count >= 1`).
 * **Auto-escala** sonnet→`opus[xhigh]` (Opus com effort xhigh — raciocínio estendido) em retry ≥ 2 ou severity high; critical paths e security flags escalam para opus na resolução inicial.
 * **Semântica de tentativas** (canônica — tabela em `references/config.md`): "3 tentativas TOTAIS" = execução inicial + 2 correções; `attempt_count` na memória lazy conta **rejeições**, não execuções (1ª rejeição grava `attempt_count: 1`; com `attempt_count: 2` a 3ª tentativa roda em `opus[xhigh]`; `attempt_count: 3` → escala ao usuário, task `Bloqueado`).
@@ -188,7 +189,7 @@ Se `agent_name` é **omitido** no comando, a skill executa descoberta interativa
 
 1. Lista agentes em `.claude/agents/` (filtra agentes reservados do framework: `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`).
 2. Apresenta via `AskUserQuestion` com opção `Default (orquestrador genérico)` inclusa.
-3. Persiste escolha em `_run/run-report.md` para auditoria.
+3. Persiste escolha em `_run/workflow-report.md` para auditoria.
 
 ---
 
@@ -203,7 +204,7 @@ Idêntica ao [agent-spec-sdd-run-tasks](../sdd/sdd-run-tasks.md). Para cada task
 | **3. Auto-escalação em retry** | `attempt_count >= 2` OR `last_severity` ∈ {`high`, `critical`} → força `opus[xhigh]` |
 | **4. Resolução de gates** | Declarado → usa. Senão: [Gates inference rules](../../concepts/framework-paths.md) por tipo |
 | **5. Fast-path** | `gates: none` → executor apenas. `[qa]` → pula TR. `[qa, tech_review]` → fluxo completo |
-| **6. Log obrigatório** | Persiste em `_run/run-report.md` antes de invocar executor |
+| **6. Log obrigatório** | Persiste em `_run/workflow-report.md` antes de invocar executor |
 
 ---
 

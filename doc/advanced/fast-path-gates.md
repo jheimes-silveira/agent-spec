@@ -33,11 +33,11 @@ Task **trivial**, **sem código executável modificado**:
 * Sem impacto em ADRs.
 * Sem risco de regressão.
 
-**Comportamento**: orquestrador roda **só** o executor. Marca task como Concluído após executor terminar. Registra em `_run/run-report.md`:
+**Comportamento**: orquestrador roda **só** o executor. Só marca a task `Concluído` depois de registrar em `_run/workflow-report.md`:
 
 ```markdown
-### T9 — executada sem gates (gates: none)
-Task trivial sem validação automática. Review manual se necessário.
+[T9] executor invocado: <agent>
+[T9] executada sem gates
 ```
 
 ### `gates: [qa]`

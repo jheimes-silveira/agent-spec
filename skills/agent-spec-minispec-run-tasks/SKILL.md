@@ -124,6 +124,7 @@ Use **exclusivamente** os templates de `.claude/rules/agent-spec-minispec-workfl
    > "Esta skill exige um repositório git para isolar diff por task. Inicialize com `git init && git add -A && git commit -m 'baseline'` e tente novamente."
 6. **Cleanup idempotente** da memória temporária: delete arquivos em `shared.temp_memory.dir` com idade > 24h (`cleanup_stale_hours`). Verifique que `_run/tmp/` está no `.gitignore` — adicione se não estiver.
 6.1. **Resume pós-interrupção** (sessão anterior caiu no meio de uma task): se QUALQUER um dos sinais existir — task com Status `Em Progresso` no task_plan.md; `_run/tmp/T{N}.md` recente (< 24h) de task não-`Concluído`; diff não-staged em paths declarados de task não-`Concluído` — pergunte via `AskUserQuestion` com 3 opções: **(a) Retomar nos gates** (código parcial existe; use `base_sha` da memória lazy se houver — se ela não existir, grepe `shared.workflow_report.path` por `[T{N}] base_sha=`, persistido na pré-execução 2.1); **(b) Reexecutar do zero** (`git checkout -- <paths declarados>` da task restaura os modificados; arquivos declarados em "Arquivos a Criar" que existam como **untracked** devem ser **deletados explicitamente** — `git checkout` não remove untracked; confirme antes); **(c) Resolver manualmente**. Logue a escolha em `shared.workflow_report.path`.
+6.1.1. **Código já no working tree não é resume e não fecha task.** Leia `skills/_shared/execution-close-guard.md`. Arquivo da task já existir **não** autoriza pular o executor nem os gates. Sem a linha `[T{N}] executor invocado` em `_run/workflow-report.md`, invoque o executor de novo.
 6.2. **Validade do `qa_context.md`** (se existir, via `minispec.qa_context.path`): se o `scope.md` tiver mtime mais recente que o `qa_context.md`, logue em `shared.workflow_report.path` (`[run] qa_context.md stale — scope.md editado após a geração`) e trate-o como **não-confiável** neste run (gates consultam INTENT/SCOPE diretamente quando precisarem de contexto).
 7. Atualize `_run/minispec_state.yaml` (path via `minispec.state.path`):
    ```yaml
@@ -196,9 +197,11 @@ Para cada task pronta restante (não-paralelizável) em ordem topológica, respe
 ### 2.3 Delegar ao executor (agent_name)
 
 **Pré-verificação fast-path**:
-- `gates: none` → execute o executor, **PULE QA e Tech Review**, marque task como concluída, appende observação no `shared.workflow_report.path` (`T{N} executada sem gates`) e siga.
+- `gates: none` → execute o executor, **PULE QA e Tech Review**, appende `[T{N}] executor invocado: <agent_name>` e `[T{N}] executada sem gates` em `shared.workflow_report.path`, e só então siga o fechamento da task. Não marque `Concluído` neste bullet.
 - `gates: [qa]` → execute executor + QA; PULE Tech Review.
 - `gates: [qa, tech_review]` (ou ausente) → fluxo completo.
+
+**Obrigatório após despachar o executor**: appende em `shared.workflow_report.path` a linha `[T{N}] executor invocado: <agent_name>`. Sem essa linha a task **não** pode ir a `Concluído`.
 
 **Invocação do executor**:
 
@@ -338,6 +341,8 @@ Esses 2 campos são **passados INLINE** no prompt do QA (FASE 3) e do Tech Revie
 
 ### Após aprovação dos gates aplicáveis (fechamento da task)
 
+Antes de marcar `Concluído`, appende em `shared.workflow_report.path`: `[T{N}] Gate 1: APROVADO` quando o Gate 1 rodou; `[T{N}] Gate 2: APROVADO` quando o Gate 2 rodou. Sem executor invocado e gates aplicáveis, **não** feche a task. Contrato: `skills/_shared/execution-close-guard.md`.
+
 0. **Stage real (`git add -- <task_paths>`) — TODA task aprovada, independente dos gates que rodaram**:
    - `gates: [qa, tech_review]` → o stage já aconteceu no passo 4.5 do Gate 2 — **não duplique**, apenas confirme.
    - `gates: [qa]` ou `gates: none` → **execute o stage AQUI**. Sem este passo, tasks fast-path terminariam unstaged (e arquivos novos, untracked) — working tree inconsistente e risco de perda silenciosa em checkout/stash.
@@ -352,6 +357,8 @@ Esses 2 campos são **passados INLINE** no prompt do QA (FASE 3) e do Tech Revie
    - Status `Concluído` na tabela de tasks (seção 4).
    - Status `Concluído` no grafo de dependências (seção 5).
    - Se houver bloqueios, status `Bloqueado` + motivo.
+
+2.1. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --task T{N}` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Se falhar, reverta o Status da task e do plano para `Em Progresso` e **não** avance. A falha de outra task da mesma versão **não** reabre esta.
 
 3. **Incremente `tasks_completed`** no `_run/minispec_state.yaml`.
 
@@ -382,8 +389,9 @@ A cada regeneração, o orquestrador monta as 4 seções a partir do estado acum
    - [ ] Testes de integração passando (se aplicável)
    - [ ] Testes E2E passando (se aplicável)
    - Se algum critério NÃO atendido → investigue e corrija antes de marcar.
-2. Atualize Status geral do `task_plan.md` (seção 1) para `Concluído`.
-3. Atualize `_run/minispec_state.yaml`:
+2. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --require-complete` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Se falhar, **não** marque o plano nem o `status.md` como concluídos.
+3. Atualize Status geral do `task_plan.md` (seção 1) para `Concluído`.
+4. Atualize `_run/minispec_state.yaml`:
    ```yaml
    current_step: execution
    steps:
@@ -429,7 +437,7 @@ Aplique durante TODA a execução:
 > Os DEVE / NÃO DEVE completos vivem em [`references/guardrails.md`](references/guardrails.md). Releia ESSE arquivo se houver dúvida sobre o que é permitido. Resumo:
 >
 > - **DEVE**: delegar ao subagente; lote paralelo só com guards (DAG independente, símbolos e paths disjuntos, sem alta contenção, ≤4); QA + Tech Review obrigatórios; resolver `model`/`risk`/`gates`; auto-escalonamento em retry; capturar `base_sha` e sumário do executor (inline + linha `[T{N}] base_sha=` em `_run/workflow-report.md`); `git add -N` pós-executor (pré-QA); preservar JSON do QA; `git add` real apenas após aprovar os gates aplicáveis; cleanup da memória lazy ao aprovar; cleanup idempotente >24h; logar resolução.
-> - **NÃO DEVE**: implementar diretamente; rodar tasks em paralelo SEM passar nos guards da rule "Execução Paralela de Tasks"; rodar QA+Tech Review **da MESMA task** em paralelo; Haiku no executor; filtrar por severidade; paths hardcoded; alterar INTENT/SCOPE; continuar após 3 falhas; commitar; enviar JSON completo do QA ao Tech Review.
+> - **NÃO DEVE**: implementar diretamente; pular executor/gates porque o código já existe; marcar `Concluído` ou `status.md` 100% sem `assert-execution-close.mjs`; rodar tasks em paralelo SEM passar nos guards da rule "Execução Paralela de Tasks"; rodar QA+Tech Review **da MESMA task** em paralelo; Haiku no executor; filtrar por severidade; paths hardcoded; alterar INTENT/SCOPE; continuar após 3 falhas; commitar; enviar JSON completo do QA ao Tech Review.
 
 ---
 
@@ -449,11 +457,11 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 
 ## Status humano e documentação de arquitetura
 
-A cada transição, reescreva `shared.status.path` conforme `skills/_shared/status-write.md`. Atualize o Índice de acompanhamento e o percentual de cada `T1`…`TN` no Índice de Desenvolvimento. Feature legada sem o arquivo: recrie, não aborte.
+A cada transição, reescreva `shared.status.path` conforme `skills/_shared/status-write.md` e `skills/_shared/execution-close-guard.md`. Use o helper `write-status.mjs`; não edite `status.md` à mão. Atualize o Índice de acompanhamento e o percentual de cada `T1`…`TN` no Índice de Desenvolvimento. Feature legada sem o arquivo: recrie, não aborte. Desenvolvimento em 100% só depois de `assert-execution-close.mjs --require-complete`.
 
 No encerramento da versão: atualize `status.md`; se `architectureDocs.enabled` for true, invoque `/agent-spec-architecture-docs`. Falha da Archify não desfaz o ciclo.
 
-Se o ciclo de desenvolvimento chegou a 100% (todas as tasks concluídas, nenhuma bloqueada, `status.md` em 100%), siga `skills/_shared/qa-cycle-offer.md`: informe `Você completou 100% do ciclo de desenvolvimento.` e pergunte `Gostaria de um teste real na plataforma escolhida?`. Se sim, invoque `/agent-spec-qa-cycle`. Se o ciclo ainda não estiver em 100%, não sugira o teste real.
+Se o ciclo de desenvolvimento chegou a 100% (todas as tasks concluídas, nenhuma bloqueada, `status.md` em 100% e `assert-execution-close.mjs --require-complete` aprovado), siga `skills/_shared/qa-cycle-offer.md`: informe `Você completou 100% do ciclo de desenvolvimento.` e pergunte `Gostaria de um teste real na plataforma escolhida?`. Se sim, invoque `/agent-spec-qa-cycle`. Se o ciclo ainda não estiver em 100% comprovado, não sugira o teste real. A oferta não entra no meio do run nem depois de uma task isolada.
 
 ## Checklist Final (orquestrador)
 

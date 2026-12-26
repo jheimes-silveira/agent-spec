@@ -285,7 +285,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador entra em loop até **3 tentativ
 
 7. Atualiza attempt_count e last_severity na memória lazy
 
-8. Loga em _run/run-report.md (auditoria obrigatória):
+8. Loga em _run/workflow-report.md (auditoria obrigatória):
    ### T{N} — retry classification
    - attempt: {N}
    - problemas_por_categoria: { ... }
@@ -300,7 +300,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador entra em loop até **3 tentativ
    • attempt_count >= 3 → marca BLOQUEADO, escala ao usuário
 ```
 
-> **Log obrigatório** (auditoria): após calcular `requires_qa_revalidation`, o orquestrador deve persistir o bloco markdown acima em `_run/run-report.md`. Permite distinguir bug do algoritmo de execução correta — exigência adicionada após o post-mortem `cadastro-pratos-franquia` (T10 levantou suspeita de re-QA indevido em `naming/style`).
+> **Log obrigatório** (auditoria): após calcular `requires_qa_revalidation`, o orquestrador deve persistir o bloco markdown acima em `_run/workflow-report.md`. Permite distinguir bug do algoritmo de execução correta — exigência adicionada após o post-mortem `cadastro-pratos-franquia` (T10 levantou suspeita de re-QA indevido em `naming/style`).
 >
 > O campo `categoria` é **obrigatório em cada `problemas.*[]`** do JSON do `agent-spec-qa-validator` e do `agent-spec-staff-architecture-review`. Vocabulário canônico definido na rule [`agent-spec-workflow-rules.md`](../configuration/path-templates.md).
 >
@@ -318,7 +318,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador entra em loop até **3 tentativ
 | `qa_security_flags` não vazio | Tech Review | Antes de invocar Gate 2 |
 | `retry_attempt >= 1` | Tech Review (segundo olho) | Em retry |
 
-> O orquestrador **registra** em `_run/run-report.md` toda escalação aplicada para auditoria.
+> O orquestrador **registra** em `_run/workflow-report.md` toda escalação aplicada para auditoria.
 
 ### Hard stop em 3 tentativas
 
@@ -376,7 +376,7 @@ Tasks declaram fast-path no frontmatter:
 | `gates: [qa, tech_review]` (default) | Fluxo completo | Default — toda task com lógica nova |
 | `gates:` ausente | Default `[qa, tech_review]` | Compatibilidade retroativa |
 
-> Em `gates: none`, o orquestrador appende em `_run/run-report.md`: "T[N] executada sem gates por declaração explícita".
+> Em `gates: none`, o orquestrador appende em `_run/workflow-report.md`: `[T{N}] executor invocado: <agent>` e `[T{N}] executada sem gates`.
 
 Detalhes e critérios em [Fast-path Gates](../advanced/fast-path-gates.md).
 

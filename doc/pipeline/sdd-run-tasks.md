@@ -166,14 +166,14 @@ Próximo passo: revisar manualmente. Edite a task e re-rode /agent-spec-sdd-run-
 
 ---
 
-## Logs em _run/run-report.md
+## Logs do run
 
-Auto-escalações e tasks bloqueadas vão para `docs/specs/features/<feature>/<version>/_run/run-report.md`:
+Tasks bloqueadas entram na seção 3 de `docs/specs/features/<feature>/<version>/_run/run-report.md`. Auto-escalações, `base_sha` e retries vão para `_run/workflow-report.md`:
 
 ```markdown
-## 2026-04-28
-- T5 — auto-escalado sonnet → opus[xhigh] (attempt=2, severity=high)
-- T7 — BLOQUEADA após 3 tentativas (CRIT-002 persistente)
+[T5] base_sha=abc1234
+### T5 — escalonamento automático
+- T5 — auto-escalado sonnet → opus (attempt=2, severity=high)
 ```
 
 ---
@@ -193,7 +193,7 @@ Auto-escalações e tasks bloqueadas vão para `docs/specs/features/<feature>/<v
 
 ## Status humano
 
-A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`, inclusive o percentual de cada `T1`…`TN`. Feature legada sem o arquivo: o run recria o índice e segue. No encerramento da versão, se `architectureDocs.enabled` for true, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100%, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md` pelo helper, inclusive o percentual de cada `T1`…`TN`. Feature legada sem o arquivo: o run recria o índice e segue. Código já existente não pula executor nem gates. Desenvolvimento em 100% exige `assert-execution-close.mjs --require-complete`. No encerramento da versão, se `architectureDocs.enabled` for true, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100% com essa evidência, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

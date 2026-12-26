@@ -62,7 +62,7 @@ Consulte ADRs ativas em `docs/adr/INDEX.md` (se existir) para reaproveitar padr�
 ### 1.3 Explorar o codebase
 1. **Buscar implementações existentes** — padrões já estabelecidos e código reutilizável.
 2. **Identificar o que já existe** — funções, tipos, classes, interfaces e componentes em cada camada que podem ser reaproveitados.
-3. **Mapear dependências reais** — verificar o que já está implementado vs. o que precisa ser criado.
+3. **Mapear dependências reais** — verificar o que já está implementado vs. o que precisa ser criado. Arquivo já existente é ponto de partida do executor, não autorização para o orquestrador pular implementação ou gates.
 4. **Respeitar decisões arquiteturais** — não propor soluções que conflitem com a arquitetura existente.
 
 > **Nunca assuma que algo precisa ser criado se já pode existir no projeto.**
@@ -319,7 +319,7 @@ Task Plan aprovado para execução? (sim/não)
 - **NÃO** inicie a execução das tasks automaticamente.
 - **NÃO** sugira executar o próximo comando.
 - **NÃO** sugira próximos passos do framework.
-- Após confirmação do usuário, execute a **FASE 8 (Estado do Pipeline)** e encerre.
+- Após confirmação do usuário, execute a **FASE 8 (Estado do Pipeline)** e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. A execução começa só em `/agent-spec-sdd-run-tasks` (`skills/_shared/execution-close-guard.md`).
 
 ---
 
@@ -399,7 +399,7 @@ O `task_plan.md` inclui uma **tabela de rastreabilidade** que mapeia User Storie
 
 ## Status humano (`status.md`)
 
-Ao salvar o plano, crie ou atualize `shared.status.path` seguindo `skills/_shared/status-write.md` e o template `skills/_shared/status-template.md`. Consolide o denominador (PRD + tech spec + plano + 3 processos por task). No Índice de Desenvolvimento, liste `T1`…`TN` com `0%`. Informe o path na mensagem final. Feature legada sem o arquivo não aborta.
+Ao salvar o plano, crie ou atualize `shared.status.path` seguindo `skills/_shared/status-write.md` e o template `skills/_shared/status-template.md`. Grave pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`). Consolide o denominador (PRD + tech spec + plano + 3 processos por task). No Índice de Desenvolvimento, liste `T1`…`TN` com `0%`. Informe o path na mensagem final. Feature legada sem o arquivo não aborta. Não marque tasks `Concluído` e não grave desenvolvimento em 100%.
 
 ## Checklist Final (validar antes de salvar)
 

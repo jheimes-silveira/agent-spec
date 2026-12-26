@@ -122,14 +122,14 @@ Memória lazy **não** deve ir para Git.
 
 ---
 
-## Diferença vs `_run/run-report.md`
+## Diferença vs `_run/run-report.md` e `_run/workflow-report.md`
 
-| Aspecto | `_run/tmp/` | `_run/run-report.md` |
-| --- | --- | --- |
-| Lifecycle | Descartável (cleanup automático; só nasce em rejeição) | Versionado (cresce indefinidamente) |
-| Conteúdo | JSON completo dos gates, attempt_count, diff | Sumário curto de eventos (escalações, bloqueios, log de `requires_qa_revalidation`, linha `[T{N}] base_sha=` por task) |
-| Vai para Git? | Não | Sim |
-| Útil para | Debug imediato de rejeições | Auditoria histórica |
+| Aspecto | `_run/tmp/` | `_run/run-report.md` | `_run/workflow-report.md` |
+| --- | --- | --- | --- |
+| Lifecycle | Descartável (cleanup automático; só nasce em rejeição) | Snapshot reescrito a cada task terminal | Append-only |
+| Conteúdo | JSON completo dos gates, attempt_count, diff | Resumo, débitos, bloqueios e notas | `base_sha`, retries, `requires_qa_revalidation`, gates |
+| Vai para Git? | Não | Sim | Sim |
+| Útil para | Debug imediato de rejeições | Revisão humana | Resume e eval de pipeline |
 
 ---
 

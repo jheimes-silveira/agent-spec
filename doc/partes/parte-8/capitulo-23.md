@@ -49,6 +49,6 @@ O log de **retry classification** é o melhor exemplo: sem ele, é impossível d
 
 ## 📚 Aprofundamento na Referência
 
-* **[_run/run-report.md](../../observability/qa-observations.md)** — todos os eventos e o formato do log.
+* **[_run/run-report.md](../../observability/qa-observations.md)** — snapshot humano do run; a telemetria fica em `_run/workflow-report.md`.
 * **[State files](../../observability/state-files.md)** — o estado estruturado que complementa a trilha.
 * **[/agent-spec-debt-resolution](../../skills/shared/debt-resolution.md)** — consome o débito anotado.

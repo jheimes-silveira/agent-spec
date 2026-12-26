@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes deste repositório são registradas aqui.
 
+## v0.2.1 — 2026-12-26
+
+- O run não marca task `Concluído` nem grava desenvolvimento em 100% só porque o código já existe ou a suíte passou. O executor precisa ter sido invocado e os gates aplicáveis precisam estar em `_run/workflow-report.md`.
+- `write-status.mjs` recusa desenvolvimento em 100% sem essa evidência (`assert-execution-close.mjs`).
+- O "sim" que aprova o plano de tasks não implementa código.
+- `write-status.mjs` grava status parcial de feature legada; só o 100% continua bloqueado sem evidência.
+- `migrate-specs` recria `status.md` a partir do YAML, do PRD em `docs/prds/` e do Status real de cada task.
+- O wizard empacota a tag com `git archive -o`, sem cair na árvore suja quando o tar passa de 1 MiB.
+- `assert-execution-close.mjs` reconhece evidência canônica e o formato legado (`QA: APROVADO`, `Tech Review: APROVADO`, `re-QA` / `re-Tech Review`).
+- `/agent-spec-qa-cycle` exige `assert-execution-close.mjs --require-complete` antes de uma nova execução.
+- `write-status.mjs --init` preserva um `status.md` já existente; andamento 100% exige o Índice de Desenvolvimento fechado.
+- `assert-execution-close.mjs --task` fecha uma TaskCard sem reabrir a card por falha de outra da mesma versão.
+- `migrate-specs` não grava `status.md` em 100% só porque as tasks estão `Concluído` no disco.
+- O fast-path `gates: none` só fecha a task depois de `[T{N}] executor invocado` e `[T{N}] executada sem gates`. SDD e miniSpec conferem `assert-execution-close.mjs --task` ao concluir cada task.
+- Skills que atualizam `status.md` (pré-refinamento, design, challenge-spec, tech alignment, debt-resolution) gravam pelo helper `write-status.mjs`.
+- O resume lê `[T{N}] base_sha=` em `_run/workflow-report.md`. O `_run/run-report.md` permanece o snapshot humano.
+
 ## v0.2.0 — 2026-12-26
 
 - `status.md` da spec nasce na inicialização do ciclo, com o Índice de acompanhamento listando todas as etapas.

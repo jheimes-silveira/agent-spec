@@ -103,7 +103,7 @@ Após receber JSON do Tech Review com `status: rejected` ou `partial`:
 4. **Próxima rodada de validação**:
    * `requires_qa_revalidation == true` → volta ao **Gate 1 (QA)** → depois Gate 2.
    * `requires_qa_revalidation == false` → **PULA Gate 1**, vai direto Gate 2.
-5. Logar em [_run/run-report.md](../observability/qa-observations.md) o caminho tomado e a contagem por categoria.
+5. Logar em `_run/workflow-report.md` o caminho tomado e a contagem por categoria.
 
 ---
 
@@ -194,5 +194,5 @@ Probabilidade de skip indevido é baixíssima; mesmo se ocorrer, o Tech Review s
 * [Fast-path Gates](fast-path-gates.md) — skip estático declarativo (campo `gates:`).
 * [Gates e Loops](../concepts/gates-loops.md) — fluxo completo dos gates.
 * [Auto-escalação](auto-escalation.md) — escalação de modelo em retry.
-* [QA Observations](../observability/qa-observations.md) — onde a decisão é auditada.
+* [Relatório do run](../observability/qa-observations.md) — snapshot humano; a decisão de retry fica em `_run/workflow-report.md`.
 * [Memória Temporária](../configuration/temp-memory.md) — onde `requires_qa_revalidation` é persistido.

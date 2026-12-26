@@ -86,3 +86,4 @@ T1 -> T2 -> T3
 - Instruções especiais de implementação
 - Padrões a seguir
 - Convenções do projeto
+- Se arquivos da task já existirem, o executor confere e completa. Existência de arquivo não fecha a task e não dispensa gates.

@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime
 
 # ---------------------------------------------------------------- relocações
 # (path relativo antigo dentro de {version}) -> (novo, dentro de _run/)
@@ -156,85 +157,263 @@ def _target_relpath(vdir, abs_path):
     return rel
 
 
-def _legacy_status_body(vdir, feature, version):
+def _read(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+
+def _field(markdown, label):
+    match = re.search(rf"\*\*{re.escape(label)}\*\*:\s*(.+)", markdown or "", re.I)
+    return match.group(1).strip() if match else ""
+
+
+def _norm(value):
+    return (value or "").strip().lower()
+
+
+def _is_done(status):
+    text = _norm(status)
+    return text.startswith("conclu")
+
+
+def _is_doing(status):
+    text = _norm(status)
+    return "progresso" in text or text.startswith("em andamento")
+
+
+def _task_processes(markdown):
+    gates = _norm(_field(markdown, "gates"))
+    if "none" in gates:
+        return 1
+    if "qa" in gates and "tech" not in gates:
+        return 2
+    return 3
+
+
+def _task_id(markdown, filename):
+    raw = _field(markdown, "ID").replace("`", "").strip()
+    if raw:
+        return raw
+    base = os.path.splitext(filename)[0]
+    numbered = re.match(r"^T(\d+)", base, re.I)
+    return f"T{numbered.group(1)}" if numbered else base
+
+
+def _close_evidence_ok(vdir, task_files):
+    """100% da migração só vale com executor e gates no workflow-report."""
+    report = _read(os.path.join(vdir, "_run", "workflow-report.md"))
+    if not report or not task_files:
+        return False
+    for fn in task_files:
+        markdown = _read(os.path.join(vdir, "tasks", fn))
+        if not _is_done(_field(markdown, "Status")):
+            return False
+        task_id = _task_id(markdown, fn)
+        gates = _norm(_field(markdown, "gates"))
+        token = re.escape(task_id)
+        if not re.search(rf"\[{token}\]\s+executor(?:\s+invocado)?\s*:", report, re.I):
+            if not (
+                re.search(r"\[run\]\s+executor resolvido:", report, re.I)
+                and re.search(rf"\[{token}\]", report, re.I)
+            ):
+                return False
+        if "none" in gates:
+            if not re.search(rf"(?:\[{token}\]|{token})\s+executada sem gates", report, re.I):
+                return False
+            continue
+        if not re.search(rf"\[{token}\]\s+(?:Gate 1|(?:re-)?QA)\s*:\s*aprovado", report, re.I):
+            return False
+        if "qa" in gates and "tech" not in gates:
+            continue
+        if not re.search(rf"\[{token}\]\s+(?:Gate 2|(?:re-)?Tech Review)\s*:\s*aprovado", report, re.I):
+            return False
+    return True
+
+
+def _task_sort_key(filename):
+    numbered = re.match(r"^T(\d+)", filename, re.I)
+    if numbered:
+        return (0, int(numbered.group(1)), filename.lower())
+    return (1, 0, filename.lower())
+
+
+def _yaml_step_status(text, key):
+    if not text:
+        return ""
+    nested = re.search(
+        rf"(?ms)^  {re.escape(key)}:\n(?:    .*\n)*?    status:\s*([^\n#]+)",
+        text,
+    )
+    if nested:
+        return nested.group(1).strip().strip("\"'")
+    flat = re.search(
+        rf"(?ms)^{re.escape(key)}:\n(?:[ \t]+.+\n)*?[ \t]+status:\s*([^\n#]+)",
+        text,
+    )
+    return flat.group(1).strip().strip("\"'") if flat else ""
+
+
+def _artifact_done(path, yaml_status=""):
+    yaml_n = _norm(yaml_status)
+    if yaml_n in {"completed", "approved", "aprovado", "concluido", "concluído", "skipped"}:
+        return True
+    if yaml_n in {"draft", "pending", "rascunho", "in_progress", "em_andamento"}:
+        return False
+    if not os.path.exists(path):
+        return False
+    status = _norm(_field(_read(path), "Status"))
+    if not status:
+        return True
+    if any(token in status for token in ("draft", "rascunho", "pendente", "rejeit")):
+        return False
+    return True
+
+
+def _legacy_status_body(vdir, feature, version, root="."):
     """Monta um status.md inicial a partir do que já existe na versão."""
     tasks_dir = os.path.join(vdir, "tasks")
     task_files = []
     if os.path.isdir(tasks_dir):
         task_files = sorted(
-            fn for fn in os.listdir(tasks_dir)
-            if fn.endswith(".md") and os.path.isfile(os.path.join(tasks_dir, fn))
+            (
+                fn for fn in os.listdir(tasks_dir)
+                if fn.endswith(".md")
+                and fn.lower() != "readme.md"
+                and os.path.isfile(os.path.join(tasks_dir, fn))
+            ),
+            key=_task_sort_key,
         )
+
+    sdd_yaml = _read(os.path.join(vdir, "_run", "sdd_state.yaml"))
+    mini_yaml = _read(os.path.join(vdir, "_run", "minispec_state.yaml"))
+    prd_path = os.path.join(vdir, "prd.md")
+    if not os.path.exists(prd_path):
+        prd_path = os.path.join(root, "docs", "prds", "features", feature, version, "prd.md")
+    tech_path = os.path.join(vdir, "tech_spec.md")
+    intent_path = os.path.join(vdir, "intent.md")
+    scope_path = os.path.join(vdir, "scope.md")
+    plan_path = os.path.join(vdir, "task_plan.md")
+
+    is_sdd = bool(sdd_yaml) or os.path.exists(prd_path) or os.path.exists(tech_path)
+    is_mini = (not is_sdd) and (bool(mini_yaml) or os.path.exists(intent_path))
+
     done = 0
     total = 0
     missing = []
-    if os.path.exists(os.path.join(vdir, "prd.md")):
+    stages = []
+
+    def add_stage(label, path, yaml_status, missing_label):
+        nonlocal done, total
         total += 1
-        done += 1
-        total += 1
-        if os.path.exists(os.path.join(vdir, "tech_spec.md")):
+        if _artifact_done(path, yaml_status):
             done += 1
+            stages.append((label, "concluído", 100))
         else:
-            missing.append("Aprovar tech spec")
-    elif os.path.exists(os.path.join(vdir, "intent.md")):
-        total += 1
-        done += 1
-        total += 1
-        if os.path.exists(os.path.join(vdir, "scope.md")):
-            done += 1
-        else:
-            missing.append("Aprovar scope")
+            stages.append((label, "pendente" if not os.path.exists(path) else "em andamento", 0))
+            missing.append(missing_label)
+
+    if is_sdd:
+        add_stage("PRD", prd_path, _yaml_step_status(sdd_yaml, "prd"), "Aprovar PRD")
+        add_stage("Tech spec", tech_path, _yaml_step_status(sdd_yaml, "tech_spec"), "Aprovar tech spec")
+    elif is_mini:
+        add_stage("Intent", intent_path, _yaml_step_status(mini_yaml, "intent"), "Aprovar intent")
+        add_stage("Scope", scope_path, _yaml_step_status(mini_yaml, "scope"), "Aprovar scope")
     elif task_files:
         total += 1
         done += 1
-    if os.path.exists(os.path.join(vdir, "task_plan.md")) or task_files:
-        total += 1
-        if os.path.exists(os.path.join(vdir, "task_plan.md")):
-            done += 1
-        else:
-            missing.append("Gerar plano de tasks")
-        total += 3 * len(task_files)
+        stages.append(("TaskCard", "concluído", 100))
+
+    parts = []
+    part_done = 0
+    part_total = 0
+    doing_label = "pendente"
+    if os.path.exists(plan_path) or task_files:
+        plan_yaml = _yaml_step_status(sdd_yaml, "task_plan") or _yaml_step_status(mini_yaml, "task_plan") or _yaml_step_status(mini_yaml, "tasks")
+        add_stage("Plano de tasks", plan_path, plan_yaml, "Gerar plano de tasks")
         for fn in task_files:
-            missing.append(f"Executar {os.path.splitext(fn)[0]}")
+            markdown = _read(os.path.join(tasks_dir, fn))
+            task_id = _task_id(markdown, fn)
+            processes = _task_processes(markdown)
+            status = _field(markdown, "Status")
+            total += processes
+            part_total += processes
+            if _is_done(status):
+                done += processes
+                part_done += processes
+                parts.append((task_id, processes, processes, "concluído"))
+            elif _is_doing(status):
+                parts.append((task_id, 1 if processes else 0, processes, "em progresso"))
+                part_done += 1 if processes else 0
+                done += 1 if processes else 0
+                missing.append(f"Concluir {task_id}")
+                doing_label = f"em progresso {task_id}"
+            else:
+                parts.append((task_id, 0, processes, "pendente"))
+                missing.append(f"Executar {task_id}")
+
     if total == 0:
         total = 1
         missing.append("Recalcular andamento no próximo avanço da feature")
+
+    disk_complete = bool(task_files and part_total and part_done == part_total)
+    evidence_ok = disk_complete and _close_evidence_ok(vdir, task_files)
+    if disk_complete and not evidence_ok:
+        missing.append("Conferir evidência de executor e gates em _run/workflow-report.md")
+
     percent = round(100 * done / total)
-    missing_block = "\n".join(f"- [ ] {item}" for item in missing) if missing else "- (nada pendente)"
-
-    stages = []
-    if os.path.exists(os.path.join(vdir, "prd.md")):
-        stages.append(("PRD", "concluído", 100))
-        stages.append(("Tech spec", "concluído" if os.path.exists(os.path.join(vdir, "tech_spec.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "tech_spec.md")) else 0))
-        stages.append(("Plano de tasks", "concluído" if os.path.exists(os.path.join(vdir, "task_plan.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "task_plan.md")) else 0))
-    elif os.path.exists(os.path.join(vdir, "intent.md")):
-        stages.append(("Intent", "concluído", 100))
-        stages.append(("Scope", "concluído" if os.path.exists(os.path.join(vdir, "scope.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "scope.md")) else 0))
-        stages.append(("Plano de tasks", "concluído" if os.path.exists(os.path.join(vdir, "task_plan.md")) else "pendente", 100 if os.path.exists(os.path.join(vdir, "task_plan.md")) else 0))
-    elif task_files:
-        stages.append(("TaskCard", "concluído", 100))
+    if disk_complete and not evidence_ok and percent >= 100:
+        percent = 99
+    dev_percent = round(100 * part_done / part_total) if part_total else 0
+    if not task_files:
+        stages.append(("Desenvolvimento", "pendente", 0))
+    elif evidence_ok:
+        stages.append(("Desenvolvimento", "concluído", 100))
+    elif disk_complete or part_done or any(p[3] != "pendente" for p in parts):
+        stages.append(("Desenvolvimento", "em andamento", 99 if disk_complete and not evidence_ok else dev_percent))
     else:
-        stages.append(("ciclo", "em andamento", percent))
-    stages.append(("Desenvolvimento", "pendente" if not task_files else "em andamento", 0))
+        stages.append(("Desenvolvimento", "pendente", 0))
 
+    missing_block = "\n".join(f"- [ ] {item}" for item in missing) if missing else "- (nada pendente)"
     stage_rows = "\n".join(f"| {name} | {state} | {pct}% |" for name, state, pct in stages)
-    if task_files:
+    if parts:
         part_rows = []
-        for fn in task_files:
-            part_id = os.path.splitext(fn)[0]
-            part_rows.append(f"| {part_id} | 0% (0 / 3) | pendente |")
-        part_rows.append(f"| Total | 0% (0 / {3 * len(task_files)}) | recalcular no próximo passo |")
+        for task_id, p_done, p_total, current in parts:
+            pct = round(100 * p_done / p_total) if p_total else 0
+            part_rows.append(f"| {task_id} | {pct}% ({p_done} / {p_total}) | {current} |")
+        current = doing_label if doing_label != "pendente" else (
+            "concluído" if evidence_ok else ("em andamento" if disk_complete else "pendente")
+        )
+        part_rows.append(
+            f"| Total | {dev_percent}% ({part_done} / {part_total}) | {current} |"
+        )
         parts_block = "\n".join(part_rows)
     else:
-        parts_block = "| aguardando o plano | 0% (0 / 0) | as partes nascem com o plano |\n| Total | 0% (0 / 0) | as partes nascem com o plano |"
+        parts_block = (
+            "| aguardando o plano | 0% (0 / 0) | as partes nascem com o plano |\n"
+            "| Total | 0% (0 / 0) | as partes nascem com o plano |"
+        )
+
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    interaction = (
+        "versão concluída"
+        if evidence_ok
+        else (
+            "versão concluída no disco; conferir evidência de executor e gates antes de oferecer o teste real"
+            if disk_complete
+            else "status criado na migração a partir das tasks em disco"
+        )
+    )
 
     return (
         f"# Status — {feature} / {version}\n\n"
         "## Índice de acompanhamento\n\n"
         "| Campo | Valor |\n|---|---|\n"
         f"| Andamento | {percent}% ({done} / {total}) |\n"
-        "| Última atualização | migração |\n"
-        "| Interação | status criado na migração; recalcular no próximo passo |\n\n"
+        f"| Última atualização | {stamp} |\n"
+        f"| Interação | {interaction} |\n\n"
         "| Etapa | Estado | Andamento |\n|---|---|---|\n"
         f"{stage_rows}\n\n"
         "## Índice de Desenvolvimento\n\n"
@@ -298,7 +477,7 @@ def migrate_feature(vdir, apply, git, log, root):
     if not os.path.exists(status_path):
         feature = os.path.basename(os.path.dirname(vdir))
         version = os.path.basename(vdir)
-        body = _legacy_status_body(vdir, feature, version)
+        body = _legacy_status_body(vdir, feature, version, root)
         if apply:
             with open(status_path, "w", encoding="utf-8") as fh:
                 fh.write(body)

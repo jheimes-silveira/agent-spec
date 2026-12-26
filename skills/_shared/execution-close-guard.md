@@ -1,0 +1,50 @@
+# Fechamento de execução
+
+Este contrato vale para `/agent-spec-minispec-run-tasks`, `/agent-spec-sdd-run-tasks` e `/agent-spec-taskcard-run`. Também vale para as skills de geração: o "sim" que aprova o plano **não** inicia implementação.
+
+## O que fecha uma task
+
+Uma task só pode ir para `Concluído` quando **todos** estes fatos existirem:
+
+1. O executor da stack foi **invocado** nesta task (`Agent` / subagente). O orquestrador não implementa.
+2. `_run/workflow-report.md` contém a linha canônica `[T{N}] executor invocado: <agent_name>` (TaskCard: `[TC-<id>] executor invocado: <agent_name>`). Runs legados também valem se houver `[T{N}] executor:` ou `[run] executor resolvido:` junto de evidência daquela task.
+3. Os gates declarados na task rodaram e aprovaram:
+   - `gates: [qa]` → `[T{N}] Gate 1: APROVADO` (legado: último `[T{N}] QA:` / `[T{N}] re-QA:` aprovado)
+   - `gates: [qa, tech_review]` (ou gates omitido) → Gate 1 e `[T{N}] Gate 2: APROVADO` (legado: último Tech Review / re-Tech Review aprovado)
+   - `gates: none` → `[T{N}] executada sem gates` **depois** do executor (TaskCard: `[TC-<id>] executada sem gates`)
+4. Os JSONs dos gates aplicáveis, quando a skill os persiste, batem com o veredito.
+
+Suíte verde, arquivo já presente no working tree, checklist marcado à mão e `status.md` em 100% **não** substituem esses fatos.
+
+## Código já existente
+
+Arquivo da task já existir no repositório **não** autoriza pular o executor nem os gates.
+
+- O executor ainda é invocado. Ele confere o código contra a task e altera o que faltar.
+- Resume pós-interrupção só vale com os sinais da skill (`Em Progresso`, memória lazy recente, diff de task **não** concluída). Código pré-existente sem a linha `executor invocado` exige nova invocação.
+
+Notas do plano do tipo "já existe no repo, só validar" descrevem o ponto de partida do executor. Não são atalho do orquestrador.
+
+## status.md em 100%
+
+Grave `shared.status.path` só pelo helper:
+
+```text
+node tools/status/write-status.mjs ...
+```
+
+No host instalado: `.agent-spec/tools/status/write-status.mjs`.
+
+Não reescreva `status.md` à mão. Quando o Índice de Desenvolvimento chega a 100%, o helper chama `assert-execution-close.mjs`. Se a evidência faltar, a escrita falha e o ciclo **não** está em 100%.
+
+A oferta do teste real (`qa-cycle-offer.md`) só ocorre depois desse fechamento comprovado.
+
+## Skills de geração
+
+Depois do "sim" que aprova `task_plan.md` / TaskCard:
+
+- Atualize o estado do pipeline e encerre.
+- **Não** implemente código.
+- **Não** marque tasks como `Concluído`.
+- **Não** grave desenvolvimento em 100%.
+- A execução começa somente em `*-run-tasks` / `taskcard-run`.

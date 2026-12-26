@@ -6,7 +6,7 @@ sidebar_position: 4
 # agent-spec-sdd-run-tasks
 
 `SDD` `Orchestrator`
-> **Resumo**: Quarta e última etapa do framework SDD. Orquestra a execução das tasks geradas pelo `task_plan.md`, delegando ao executor da stack e validando cada task pelos 2 gates (QA + Tech Review). É **coordenador**, não implementador.
+> **Resumo**: Quarta e última etapa do framework SDD. Orquestra a execução das tasks geradas pelo `task_plan.md`, delegando ao executor da stack e validando cada task pelos 2 gates (QA + Tech Review). É **coordenador**, não implementador. Código já existente no working tree não fecha task: o executor precisa ser invocado e os gates aplicáveis precisam aprovar.
 
 Detalhes operacionais (logs, exemplos de retry) em [Pipeline — agent-spec-sdd-run-tasks](../../pipeline/sdd-run-tasks.md).
 
@@ -44,7 +44,8 @@ Detalhes operacionais (logs, exemplos de retry) em [Pipeline — agent-spec-sdd-
 | Código implementado (stage real via `git add`) | Repositório | Após gates aplicáveis aprovarem (Gate 2 para `[qa, tech_review]`; fechamento da task para `[qa]`/`none`) |
 | `task_plan.md` atualizado (status das tasks) | `sdd.task_plan.path` | Após cada task |
 | `_run/sdd_state.yaml` atualizado | `sdd.state.path` | Início e fim |
-| `_run/run-report.md` (auto-escalações, tasks bloqueadas) | `shared.run_report.path` | Quando aplicável |
+| `_run/run-report.md` (snapshot humano e débitos) | `shared.run_report.path` | Quando aplicável |
+| `_run/workflow-report.md` (telemetria, `base_sha`, resume) | `shared.workflow_report.path` | Pré-execução e fechamento de cada task |
 | `base_sha` + sumário do executor | em memória do orquestrador (inline no prompt dos gates) | Após cada executor concluir; sem arquivo em disco |
 | `T{N}.md` (memória lazy) | `shared.temp_memory.dir` | Apenas em rejeição |
 
@@ -56,14 +57,14 @@ Detalhes operacionais (logs, exemplos de retry) em [Pipeline — agent-spec-sdd-
 
 ### Resolução do executor — descoberta interativa
 
-Quando `agent_name` é **omitido**, o orquestrador **não aborta**: lista os subagentes em `.claude/agents/` (excluindo os reservados aos gates — `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`), pergunta via `AskUserQuestion` qual executor usar e oferece sempre a opção final **"Default (orquestrador genérico)"** — sentinel `__default__`, que invoca o executor **sem `subagent_type`** (agente padrão do Claude Code). A escolha (argumento explícito | descoberta interativa | default) é logada em `_run/run-report.md` e vale para todas as tasks do run.
+Quando `agent_name` é **omitido**, o orquestrador **não aborta**: lista os subagentes em `.claude/agents/` (excluindo os reservados aos gates — `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator`), pergunta via `AskUserQuestion` qual executor usar e oferece sempre a opção final **"Default (orquestrador genérico)"** — sentinel `__default__`, que invoca o executor **sem `subagent_type`** (agente padrão do Claude Code). A escolha (argumento explícito | descoberta interativa | default) é logada em `_run/workflow-report.md` e vale para todas as tasks do run.
 
 ### FASE 0 — Inicialização
 
 * Valida git (`git rev-parse --is-inside-work-tree`).
 * Cleanup de memória stale (>24h em `/docs/specs/features/{feature}/{version}/_run/tmp/`).
 * Atualiza `_run/sdd_state.yaml` para `execution: in_progress`.
-* **Resume pós-interrupção**: se há sinal de execução interrompida (task `Em Progresso` no task_plan, memória lazy recente de task não-concluída ou diff não-staged em paths declarados), pergunta via `AskUserQuestion`: **(a)** retomar nos gates (usa o `base_sha` da memória lazy; se ela ainda não existe, recupera via grep da linha `[T{N}] base_sha=` persistida em `_run/run-report.md` na pré-execução) e vai direto ao Gate 1; **(b)** reexecutar do zero (`git checkout -- <paths declarados>` restaura os modificados; arquivos declarados a criar que existam como untracked são deletados explicitamente — `git checkout` não os remove —, com confirmação); **(c)** resolver manualmente. Escolha logada em `_run/run-report.md`.
+* **Resume pós-interrupção**: se há sinal de execução interrompida (task `Em Progresso` no task_plan, memória lazy recente de task não-concluída ou diff não-staged em paths declarados), pergunta via `AskUserQuestion`: **(a)** retomar nos gates (usa o `base_sha` da memória lazy; se ela ainda não existe, recupera via grep da linha `[T{N}] base_sha=` persistida em `_run/workflow-report.md` na pré-execução) e vai direto ao Gate 1; **(b)** reexecutar do zero (`git checkout -- <paths declarados>` restaura os modificados; arquivos declarados a criar que existam como untracked são deletados explicitamente — `git checkout` não os remove —, com confirmação); **(c)** resolver manualmente. Escolha logada em `_run/workflow-report.md`.
 * **Carrega o bloco "Disciplina do Executor (Iron Rules)"** da referência [`references/executor-discipline.md`](../../configuration/executor-discipline.md) (symlink para o canônico em `agent-spec-minispec-run-tasks/references/` — **não é rule** do system-prompt; é lida sob demanda) — será injetado verbatim no prompt de cada executor na FASE 2. Sem isso, o sub-agente (contexto isolado) não recebe as **6 Iron Laws** (Pense antes de codar / Simplicidade primeiro / Cirúrgico / Goal-driven / Testes honestos / Lei do seam). Violações da Lei #2 viram problemas `speculative_complexity` no Gate 2.
 * **Instrumenta rule mining (não-bloqueante)** — durante o run, persiste candidatos a regra em `shared.rule_candidates.path` para a skill [`agent-spec-mine-rule-candidates`](../shared/mine-rule-candidates.md) consolidar offline. Trigger points: (1) se existir `pre-refinement.md`, emite `pre_refinement_decision` para cada item da subseção "Decisões já tomadas (fora de negociação)" (seção 11); (2) executor disparou `AskUserQuestion` → `executor_askquestion`; (3) executor leu arquivo "exemplar" → `exemplar_file_read`; (4) pós-QA → consome `rule_candidates_emitidos[]` do JSON do [Gate 1](../../agents/qa-validator.md); (5) pós-Tech Review → idem do [Gate 2](../../agents/staff-architecture-review-agent.md). Arquivo é lazy (só nasce no primeiro sinal qualificado); falhas de append são não-bloqueantes; deduplicação intra-run via grep `{signal} | {evidence}`.
 
@@ -213,7 +214,7 @@ Para cada task, o orquestrador executa em ordem:
 | **3. Auto-escalação em retry** | Se `attempt_count >= 2` OR `last_severity` ∈ {`high`, `critical`} → força `opus[xhigh]` na próxima tentativa |
 | **4. Resolução de gates** | Se `gates` declarado → usa. Senão: aplica [Gates inference rules](../../concepts/framework-paths.md) por tipo (wiring=`[qa]`, crud_handler=`[qa]`, padrao_novo=`[qa,tech_review]`, etc.) |
 | **5. Fast-path** | Se `gates: none` → executor apenas + git add (sem gates). Se `gates: [qa]` → pula Tech Review (staged no fechamento). Se `gates: [qa, tech_review]` → fluxo completo. Toda task aprovada é staged (inclusive `[qa]`/`none`). |
-| **6. Log obrigatório** | Persiste em `_run/run-report.md` antes de invocar executor (fonte autoritativa para auditoria de modelo e gates) |
+| **6. Log obrigatório** | Persiste em `_run/workflow-report.md` antes de invocar executor (fonte autoritativa para auditoria de modelo e gates) |
 
 **Formato do log** (obrigatório):
 

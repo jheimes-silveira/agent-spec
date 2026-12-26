@@ -332,7 +332,7 @@ NÃO inicie `/agent-spec-minispec-run-tasks` automaticamente.
 
 ## Status humano (`status.md`)
 
-Ao marcar débitos em cleanup, atualize `shared.status.path` da v{N} conforme `skills/_shared/status-write.md`:
+Ao marcar débitos em cleanup, atualize `shared.status.path` da v{N} conforme `skills/_shared/status-write.md`, gravando pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`). Não edite `status.md` à mão:
 - se ainda restar débito anotado, mantenha a linha Débitos com a contagem restante;
 - se não restar nenhum, remova a linha Débitos (não escreva "Débitos: nenhum");
 - tire de "O que falta" o item `Recolher débitos baixos` quando não houver mais débito pendente;

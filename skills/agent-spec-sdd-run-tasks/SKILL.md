@@ -202,8 +202,8 @@ se diff_touches_critical_path OR task_risk == "ALTO"
 
 ```
 gates: none           → executor roda; SEM QA, SEM Tech Review
-                        marcar concluída após executor
-                        appende em _run/workflow-report.md: "T[N] executada sem gates"
+                        appende em _run/workflow-report.md: "[T{N}] executor invocado: <agent>" e "[T{N}] executada sem gates"
+                        só então feche a task (não marque Concluído no fast-path)
 
 gates: [qa]           → executor + QA apenas; PULA Tech Review
 
@@ -260,6 +260,7 @@ Você sempre terá acesso a:
    - diff não-staged em paths declarados (5.1/5.2) de task não-`Concluído`.
 
    Pergunte via `AskUserQuestion` com 3 opções: **(a) Retomar nos gates** — o código parcial já existe; use o `base_sha` da memória lazy (se existir — se não, grepe `shared.workflow_report.path` por `[T{N}] base_sha=`, persistido na pré-execução do Passo 3.1) e vá direto ao Gate 1; **(b) Reexecutar do zero** — `git checkout -- <paths declarados>` restaura os modificados; arquivos declarados em 5.1 (a criar) que existam como **untracked** devem ser **deletados explicitamente** (`git checkout` não remove untracked); confirme antes e execute normalmente; **(c) Resolver manualmente** — pare e aguarde. Logue a escolha em `shared.workflow_report.path`.
+4.0.2. **Código já no working tree não é resume e não fecha task.** Leia `skills/_shared/execution-close-guard.md`. Arquivo da task já existir **não** autoriza pular o executor nem os gates. Sem `[T{N}] executor invocado` em `_run/workflow-report.md`, invoque o executor de novo.
 4.1. **Leia [`references/executor-discipline.md`](references/executor-discipline.md)** (symlink que aponta para o canônico em `agent-spec-minispec-run-tasks/references/`) — extraia o bloco entre `<<<EXECUTOR_DISCIPLINE` e `EXECUTOR_DISCIPLINE>>>` e mantenha em memória. Será injetado **verbatim** no prompt de cada executor (Passo 3.3). Logue UMA vez no `shared.workflow_report.path`: `[run] executor_discipline injetado (fonte: references/executor-discipline.md)`.
 
 4.2. **Instrumentação de rule mining (não-bloqueante)** — durante o run, persista candidatos a regra em `shared.rule_candidates.path` conforme a subseção **"Persistência pelo orquestrador"** de [`agent-spec-workflow-rules.md`](.claude/rules/agent-spec-workflow-rules.md) → "Candidatos a Regra". Trigger points no fluxo SDD:
@@ -345,9 +346,11 @@ Para cada task pronta restante (não-paralelizável) em ordem topológica:
 #### 3.3 Delegar ao executor (agent_name)
 
 **Pré-verificação fast-path**:
-- `gates: none` → execute o executor, **PULE QA e Tech Review**, marque task como concluída, appende observação no `shared.workflow_report.path` (`T{N} executada sem gates`) e siga.
+- `gates: none` → execute o executor, **PULE QA e Tech Review**, appende `[T{N}] executor invocado: <agent_name>` e `[T{N}] executada sem gates` em `shared.workflow_report.path`, e só então siga o fechamento da task. Não marque `Concluído` neste bullet.
 - `gates: [qa]` → execute executor + QA; PULE Tech Review.
 - `gates: [qa, tech_review]` (ou ausente) → fluxo completo.
+
+Após despachar o executor, appende `[T{N}] executor invocado: <agent_name>`. Sem essa linha a task **não** pode ir a `Concluído`.
 
 **Invocação do executor**:
 
@@ -875,6 +878,8 @@ Se após 3 tentativas totais o QA ou Tech Review ainda reprovar:
 
 ### Após aprovação dos gates aplicáveis (fechamento da task)
 
+Antes de marcar `Concluído`, appende `[T{N}] Gate 1: APROVADO` quando o Gate 1 rodou e `[T{N}] Gate 2: APROVADO` quando o Gate 2 rodou. Sem executor e gates aplicáveis, **não** feche a task (`skills/_shared/execution-close-guard.md`).
+
 0. **Stage real (`git add -- <task_paths>`) — TODA task aprovada, independente dos gates que rodaram**:
    - `gates: [qa, tech_review]` → o stage já aconteceu no Passo 8.5 — **não duplique**, apenas confirme.
    - `gates: [qa]` ou `gates: none` → **execute o stage AQUI**. Sem este passo, tasks fast-path terminariam unstaged (e arquivos novos, untracked) — working tree inconsistente e risco de perda silenciosa em checkout/stash.
@@ -887,6 +892,8 @@ Se após 3 tentativas totais o QA ou Tech Review ainda reprovar:
 2. **Atualize o `task_plan.md`**:
    - Status `Concluído` na tabela de tasks.
    - Se houver bloqueios, status `Bloqueado` + motivo.
+
+2.1. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --task T{N}` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Se falhar, reverta o Status da task e do plano para `Em Progresso` e **não** avance. A falha de outra task da mesma versão **não** reabre esta.
 
 3. **Incremente `tasks_completed`** no `_run/sdd_state.yaml`.
 
@@ -917,8 +924,9 @@ A cada regeneração, o orquestrador monta as 4 seções a partir do estado acum
    - [ ] Testes de integração passando (se aplicável)
    - [ ] Testes E2E passando (se aplicável)
    - Se algum critério NÃO atendido → investigue e corrija antes de marcar.
-2. Atualize Status geral do `task_plan.md` para `Concluído`.
-3. Atualize `_run/sdd_state.yaml`:
+2. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --require-complete` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Se falhar, **não** marque o plano nem o `status.md` como concluídos.
+3. Atualize Status geral do `task_plan.md` para `Concluído`.
+4. Atualize `_run/sdd_state.yaml`:
    ```yaml
    current_step: execution
    steps:
@@ -962,7 +970,7 @@ Aplique durante TODA a execução:
 
 ### DEVE
 
-1. **SEMPRE delegar** ao subagente `agent_name` — coordenador NUNCA implementa diretamente.
+1. **SEMPRE delegar** ao subagente `agent_name` — coordenador NUNCA implementa diretamente. Código já existente **não** dispensa o executor nem os gates (`skills/_shared/execution-close-guard.md`).
 2. **Executar sequencialmente por default** — paralelo APENAS via lote derivado com TODOS os guards da rule "Execução Paralela de Tasks" provados (DAG independente, símbolos e paths disjuntos, sem alta contenção, MAX_PARALLEL=4).
 3. **SEMPRE validar com QA** após cada task (exceto `gates: none`) — nenhuma task avança sem aprovação do QA.
 4. **SEMPRE validar com Tech Review** após QA (exceto `gates: none` ou `[qa]`) — nenhuma task concluída sem aprovação do Tech Review.
@@ -981,6 +989,7 @@ Aplique durante TODA a execução:
 ### NÃO DEVE
 
 1. **NUNCA implementar** uma task diretamente — sempre delegue.
+1.1. **NUNCA marcar** task `Concluído` ou `status.md` em 100% só porque a suíte passou ou o arquivo já existia. Exija executor invocado e gates aplicáveis; rode `assert-execution-close.mjs` antes de fechar o desenvolvimento.
 2. **Tasks em paralelo são permitidas APENAS quando** todos os guards de [`agent-spec-workflow-rules.md`](.claude/rules/agent-spec-workflow-rules.md) → "Execução Paralela de Tasks" passam (independência no DAG, disjunção de símbolo, paths disjuntos, sem arquivo de alta contenção compartilhado, lote ≤ MAX_PARALLEL=4). Qualquer guard sem prova de independência → fallback determinístico para sequencial.
 3. **NUNCA lançar QA e Tech Review em paralelo PARA A MESMA TASK**. Entre tasks diferentes do mesmo lote, pipelines isolados PODEM rodar em paralelo (cada um QA→TR sequencial internamente).
 4. **NUNCA usar Haiku no executor** — rejeite com erro claro se frontmatter declarar.
@@ -1008,11 +1017,11 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 
 ## Status humano e documentação de arquitetura
 
-A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), reescreva `shared.status.path` conforme `skills/_shared/status-write.md`. Atualize o Índice de acompanhamento e o percentual de cada `T1`…`TN` no Índice de Desenvolvimento. Feature legada sem o arquivo: recrie, não aborte. Se a escrita falhar, reporte; o resume continua em `_run/`.
+A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), reescreva `shared.status.path` conforme `skills/_shared/status-write.md` e `skills/_shared/execution-close-guard.md`. Use o helper `write-status.mjs`; não edite `status.md` à mão. Atualize o Índice de acompanhamento e o percentual de cada `T1`…`TN` no Índice de Desenvolvimento. Feature legada sem o arquivo: recrie, não aborte. Se a escrita falhar, reporte; o resume continua em `_run/`. Desenvolvimento em 100% só depois de `assert-execution-close.mjs --require-complete`.
 
 No encerramento da versão: atualize `status.md`; leia `.agent-spec/install.json`; se `architectureDocs.enabled` for true, invoque `/agent-spec-architecture-docs`. Falha da Archify não desfaz o ciclo.
 
-Se o ciclo de desenvolvimento chegou a 100% (todas as tasks concluídas, nenhuma bloqueada, `status.md` em 100%), siga `skills/_shared/qa-cycle-offer.md`: informe `Você completou 100% do ciclo de desenvolvimento.` e pergunte `Gostaria de um teste real na plataforma escolhida?`. Se sim, invoque `/agent-spec-qa-cycle`. Se o ciclo ainda não estiver em 100%, não sugira o teste real.
+Se o ciclo de desenvolvimento chegou a 100% (todas as tasks concluídas, nenhuma bloqueada, `status.md` em 100% e `assert-execution-close.mjs --require-complete` aprovado), siga `skills/_shared/qa-cycle-offer.md`: informe `Você completou 100% do ciclo de desenvolvimento.` e pergunte `Gostaria de um teste real na plataforma escolhida?`. Se sim, invoque `/agent-spec-qa-cycle`. Se o ciclo ainda não estiver em 100% comprovado, não sugira o teste real. A oferta não entra no meio do run nem depois de uma task isolada.
 
 ## Checklist Final (orquestrador, antes de encerrar)
 
@@ -1033,7 +1042,10 @@ Se o ciclo de desenvolvimento chegou a 100% (todas as tasks concluídas, nenhuma
 - [ ] `task_plan.md` (tabela + critérios gerais) atualizado ao final
 - [ ] `_run/sdd_state.yaml` atualizado para `execution: completed` ao final
 - [ ] Relatório Final apresentado ao usuário
-- [ ] Se a implementação chegou a 100%, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida
+- [ ] Cada task `Concluído` tem `[T{N}] executor invocado` e gates aplicáveis em `_run/workflow-report.md`
+- [ ] `assert-execution-close.mjs --task T{N}` passou ao fechar cada task
+- [ ] `assert-execution-close.mjs --require-complete` passou antes de gravar desenvolvimento em 100%
+- [ ] Se a implementação chegou a 100% **com essa evidência**, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida
 
 ---
 

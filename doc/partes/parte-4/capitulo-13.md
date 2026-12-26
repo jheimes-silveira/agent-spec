@@ -48,5 +48,5 @@ A `categoria` do problema decide: se o conserto pode ter quebrado algo funcional
 ## 📚 Aprofundamento na Referência
 
 * **[Gates e Loops](../../concepts/gates-loops.md)** — o fluxo de validação e loop completo.
-* **[_run/run-report.md](../../observability/qa-observations.md)** — onde cada rodada é logada para auditoria.
+* **[_run/run-report.md](../../observability/qa-observations.md)** — snapshot humano da rodada; a telemetria de auditoria fica em `_run/workflow-report.md`.
 * **[Pipeline — visão geral](../../pipeline/overview.md)** — o orquestrador que conduz o loop.

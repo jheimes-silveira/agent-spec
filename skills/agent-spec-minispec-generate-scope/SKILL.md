@@ -464,7 +464,7 @@ Legenda: `[N]` Novo  `[M]` Modificado  `[R]` Referência
 
 ## Status humano (`status.md`)
 
-Ao salvar o scope, atualize `shared.status.path` conforme `skills/_shared/status-write.md`, inclusive a etapa Scope no Índice de acompanhamento. Interação: `aguardando aprovação do scope`.
+Ao salvar o scope, atualize `shared.status.path` conforme `skills/_shared/status-write.md`, gravando pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`), inclusive a etapa Scope no Índice de acompanhamento. Interação: `aguardando aprovação do scope`.
 
 ## Entrada
 

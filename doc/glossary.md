@@ -43,7 +43,7 @@ Termos usados ao longo da documentação.
 | **pre-refinement.md** | Artefato gerado por [agent-spec-pre-refinement](skills/shared/pre-refinement.md). 16 seções com Fato/Hipótese/Dúvida + Brainstorm + Strategy Selector. |
 | **agent-spec-qa-test-generator** | [Agent gerador](agents/qa-test-generator.md) de casos de teste de alto valor. Invocado pelas skills `*-generate-*` (não é gate). |
 | **`.qa_context.md`** | Resumo denso extraído do tech_spec/intent+scope para evitar releitura por N subagentes. Veja [qa_context](advanced/qa-context.md). |
-| **`_run/run-report.md`** | Log persistente de auto-escalações, fast-paths e tasks bloqueadas. Veja [qa-observations](observability/qa-observations.md). |
+| **`_run/run-report.md`** | Snapshot humano do run: resumo, débitos, tasks bloqueadas e notas. Telemetria (`base_sha`, retries, gates) vive em `_run/workflow-report.md`. Veja [qa-observations](observability/qa-observations.md). |
 | **Retry attempt** | Contador compartilhado entre Gate 1 e Gate 2. Máximo 3 tentativas TOTAIS. |
 | **`risk:` (frontmatter)** | Campo da task (`low` / `medium` / `high`) que sinaliza criticidade. Dispara escalação de gates. |
 | **Rubric** | Conjunto de regras objetivas. [Strategy Selector](discovery/strategy-selector.md) usa checklist de 8 sinais. |

@@ -175,8 +175,8 @@ se diff_touches_critical_path OR task_risk == "ALTO"
 
 ```
 gates: none           → executor roda; SEM QA, SEM Tech Review
-                        marcar concluída após executor
-                        appende em _run/workflow-report.md: "T[N] executada sem gates"
+                        appende em _run/workflow-report.md: "[T{N}] executor invocado: <agent>" e "[T{N}] executada sem gates"
+                        só então feche a task (não marque Concluído no fast-path)
 
 gates: [qa]           → executor + QA apenas; PULA Tech Review
 

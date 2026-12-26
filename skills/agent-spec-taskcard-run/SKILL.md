@@ -202,7 +202,7 @@ se diff_touches_critical_path OR task_risk == "ALTO"
 ```
 gates: none           → executor roda; SEM QA, SEM Tech Review
                         stage (Passo 5.5) e marcar `Status: Concluído` na seção 1 (Passo 5.5.5)
-                        appende em _run/workflow-report.md: "TC-[id] executada sem gates"
+                        appende em _run/workflow-report.md: "[TC-<id>] executor invocado: <agent>" e "[TC-<id>] executada sem gates"
 
 gates: [qa]           → executor + QA apenas; PULA Tech Review
 
@@ -283,7 +283,8 @@ Aplique durante TODA a execução:
 ### Passo 2 — Executar
 
 **Pré-verificação fast-path**:
-- `gates: none` → execute o executor, **PULE QA e Tech Review** (Passos 4 e 5), pule diretamente para Passo 5.5 (stage) e Passo 7 (relatório). Appende observação no `shared.workflow_report.path`: "TC-[id] executada sem gates".
+- `gates: none` → execute o executor, **PULE QA e Tech Review** (Passos 4 e 5), pule diretamente para Passo 5.5 (stage) e Passo 7 (relatório). Appende observação no `shared.workflow_report.path`: `[TC-<id>] executada sem gates`.
+Após despachar o executor, appende `[TC-<id>] executor invocado: <agent_name>`. Sem essa linha a card **não** pode ir a `Concluído`. Código já existente não dispensa o executor (`skills/_shared/execution-close-guard.md`).
 - `gates: [qa]` → execute executor + QA; PULE Tech Review (Passo 5) — siga direto para Passo 5.5 após QA aprovar.
 - `gates: [qa, tech_review]` (ou ausente) → fluxo completo.
 
@@ -634,13 +635,15 @@ NÃO re-execute a suíte de testes salvo nas 3 condições do seu contrato: (1) 
 2. **Stage real**: `git add -- <task_paths>` (substitui o `git add -N` do Passo 5.1 por adição definitiva).
 3. **NÃO commitar** — o usuário decide quando agrupar TaskCards num commit.
 4. **Logar**: registre uma linha curta no `shared.workflow_report.path`: `TC-[ID] — staged: [lista de paths]`.
-5. **Marque `Status: Concluído`** na seção 1 da TaskCard (e na linha correspondente do `task_plan.md`, se existir) — é esse registro que permite ao Passo 1.11 de cards dependentes validar a conclusão desta.
+5. Antes de marcar `Concluído`, appende `[TC-<id>] Gate 1: APROVADO` e/ou `[TC-<id>] Gate 2: APROVADO` conforme os gates aplicáveis.
+6. **Marque `Status: Concluído`** na seção 1 da TaskCard (e na linha correspondente do `task_plan.md`, se existir) — é esse registro que permite ao Passo 1.11 de cards dependentes validar a conclusão desta.
+7. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --task <ID da card>` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Se falhar, reverta o Status para `Em Progresso` e **não** grave desenvolvimento em 100%. A falha de outra card da mesma versão **não** reabre esta. Quando todas as cards da versão estiverem `Concluído`, rode também `--require-complete` antes de gravar desenvolvimento em 100%.
 
 > **Por que stage real ao final**: o stage marca o trabalho aprovado para o commit do usuário — ele **NÃO move o HEAD nem reseta baseline** (só commit faz isso). O isolamento entre TaskCards vem do **filtro por paths** no `git diff <base_sha> -- <paths>`. Se houver overlap real de paths (raro), o usuário precisa commitar entre elas para resetar o baseline.
 
 **Em caso de erro no `git add`** (path inválido, etc.): NÃO falhe a TaskCard — registre em `shared.workflow_report.path` como observação não-bloqueante.
 
-6. **Regenere o snapshot `_run/run-report.md`** (ver "Regeneração do snapshot `_run/run-report.md`" abaixo) — a TaskCard atingiu estado terminal (concluída). Reescreva o relatório humano por inteiro a partir do estado acumulado.
+8. **Regenere o snapshot `_run/run-report.md`** (ver "Regeneração do snapshot `_run/run-report.md`" abaixo) — a TaskCard atingiu estado terminal (concluída). Reescreva o relatório humano por inteiro a partir do estado acumulado.
 
 ---
 
@@ -842,7 +845,8 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 
 ### NÃO DEVE
 
-1. **NUNCA implementar** uma TaskCard diretamente — sempre delegue via `Agent` (a variante "execução direta pelo orquestrador" foi removida).
+1. **NUNCA implementar** uma TaskCard diretamente — sempre delegue via `Agent` (a variante "execução direta pelo orquestrador" foi removida). Código já existente **não** dispensa o executor nem os gates.
+1.1. **NUNCA marcar** a card `Concluído` ou `status.md` em 100% só porque a suíte passou ou o arquivo já existia. Exija executor invocado e gates aplicáveis; rode `assert-execution-close.mjs`.
 2. **NUNCA lançar QA e Tech Review em paralelo** para a mesma TaskCard.
 3. **NUNCA usar Haiku no executor** — rejeite com erro claro se frontmatter declarar.
 4. **Política débito-controlado em retry**: envie ao executor como bloqueantes os problemas com `severity` `CRITICO`, `ALTO` ou `MEDIO`; apenas problemas `BAIXO` vão como "Observações" opcionais no mesmo prompt (não exigem correção no ciclo). Esses baixos ficam anotados na §2 do snapshot `_run/run-report.md` para cleanup futuro.
@@ -856,11 +860,11 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 
 ## Status humano e documentação de arquitetura
 
-A cada transição, reescreva `shared.status.path` conforme `skills/_shared/status-write.md`. Atualize o Índice de acompanhamento e o percentual de cada card no Índice de Desenvolvimento. Feature legada sem o arquivo: recrie, não aborte.
+A cada transição, reescreva `shared.status.path` conforme `skills/_shared/status-write.md` e `skills/_shared/execution-close-guard.md`. Use o helper `write-status.mjs`; não edite `status.md` à mão. Atualize o Índice de acompanhamento e o percentual de cada card no Índice de Desenvolvimento. Feature legada sem o arquivo: recrie, não aborte. Desenvolvimento em 100% só depois de `assert-execution-close.mjs`.
 
 No encerramento do card: atualize `status.md`; se `architectureDocs.enabled` for true, invoque `/agent-spec-architecture-docs`. Falha da Archify não desfaz o ciclo.
 
-Se o ciclo de desenvolvimento chegou a 100% (cards da versão concluídos, nenhum bloqueado, `status.md` em 100%), siga `skills/_shared/qa-cycle-offer.md`: informe `Você completou 100% do ciclo de desenvolvimento.` e pergunte `Gostaria de um teste real na plataforma escolhida?`. Se sim, invoque `/agent-spec-qa-cycle`. Se o ciclo ainda não estiver em 100%, não sugira o teste real.
+Se o ciclo de desenvolvimento chegou a 100% (cards da versão concluídos, nenhum bloqueado, `status.md` em 100% e `assert-execution-close.mjs --require-complete` aprovado), siga `skills/_shared/qa-cycle-offer.md`: informe `Você completou 100% do ciclo de desenvolvimento.` e pergunte `Gostaria de um teste real na plataforma escolhida?`. Se sim, invoque `/agent-spec-qa-cycle`. Se o ciclo ainda não estiver em 100% comprovado, não sugira o teste real. A oferta não aparece no encerramento de uma card isolada enquanto outra card da versão ainda estiver aberta.
 
 ## Checklist Final (orquestrador, antes de encerrar)
 
@@ -875,13 +879,15 @@ Se o ciclo de desenvolvimento chegou a 100% (cards da versão concluídos, nenhu
 - [ ] Memória lazy criada apenas em rejeição
 - [ ] `git add -N` aplicado após o executor, ANTES do Gate 1 (Passo 3.5; confirmado idempotentemente no Passo 5.1)
 - [ ] Fechamento (Passo 5.5) executado para a TaskCard aprovada: stage real + `Status: Concluído` na seção 1 (conforme gates aplicáveis)
+- [ ] `[TC-<id>] executor invocado` e gates aplicáveis registrados em `_run/workflow-report.md`
+- [ ] `assert-execution-close.mjs --task` passou ao fechar a card; `--require-complete` passou antes de gravar desenvolvimento em 100%
 - [ ] `Status` da seção 1 atualizado nas transições (`Em Progresso` no Passo 1.12; `Concluído` no 5.5.5; `Bloqueado` no 6.1)
 - [ ] Memória lazy `TC-[id].md` deletada ao aprovar (se foi criada por rejeição)
 - [ ] TaskCards bloqueadas escaladas ao usuário (após 3 tentativas)
 - [ ] Logs de telemetria (escolha do executor, `base_sha`, ADRs injetadas, stage, retries) no `shared.workflow_report.path` — nunca no relatório humano
 - [ ] `_run/run-report.md` gerado como snapshot (4 seções) ao final/bloqueio
 - [ ] Relatório final apresentado ao usuário
-- [ ] Se a implementação chegou a 100%, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida
+- [ ] Se a implementação da versão chegou a 100% comprovado, informou a conclusão e perguntou se deseja o teste real na plataforma escolhida
 
 ---
 

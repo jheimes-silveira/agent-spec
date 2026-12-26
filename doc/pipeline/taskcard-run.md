@@ -87,7 +87,7 @@ Mesmo numa TaskCard isolada, o orquestrador injeta **verbatim** o bloco entre `<
 Exemplo:
 
 * `docs/specs/features/<feature>/<v>/_run/tmp/TC-001.md` — memória lazy (só nasce em rejeição)
-* `base_sha` e sumário do executor passam **inline em `instrucoes`** aos gates (sem arquivo intermediário); o `base_sha` é adicionalmente registrado como linha `[TC-[id]] base_sha=` em `_run/run-report.md` para o resume pós-interrupção recuperá-lo
+* `base_sha` e sumário do executor passam **inline em `instrucoes`** aos gates (sem arquivo intermediário); o `base_sha` é adicionalmente registrado como linha `[TC-[id]] base_sha=` em `_run/workflow-report.md` para o resume pós-interrupção recuperá-lo
 
 ---
 
@@ -153,7 +153,7 @@ Mesmos cenários do [agent-spec-sdd-run-tasks](sdd-run-tasks.md). Note que:
 
 ## Status humano
 
-A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`, inclusive o percentual de cada card. No encerramento do card, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`. Se a implementação chegou a 100%, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+A cada transição, o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md` pelo helper, inclusive o percentual de cada card. Código já existente não pula o executor nem os gates. A card só vai a `Concluído` com executor invocado e gates aplicáveis em `_run/workflow-report.md`. O fechamento de uma card usa `assert-execution-close.mjs --task`; a falha de outra card da versão não reabre esta. No encerramento do card, se a documentação de arquitetura estiver habilitada, atualiza `docs/doc-architecture-technical/`. Se a implementação da versão chegou a 100% com essa evidência, informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
 ## Próximos passos
 

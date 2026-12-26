@@ -53,9 +53,9 @@ Arquivo e pasta em `docs/plan-tests/` usam nome em inglês. O conteúdo permanec
 O `status.md` de `docs/plan-tests/` é o índice humano do ciclo de testes. Ele nasce quando o ciclo começa, com todas as etapas da rodada e o percentual de cada parte (`T-01`…`T-N` e bugs, quando houver), e é reescrito a cada rodada. O `status.md` de `docs/specs/` permanece o índice da spec e da implementação.
 
 Autonomia e retomada do ciclo:
-- O ciclo especializado só pode ser sugerido dentro de TaskCard, miniSpec ou SDD, e só depois que o ciclo de desenvolvimento da feature/versão chegou a 100%.
-- Ao completar 100% da implementação, o orquestrador informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
-- `/agent-spec-qa-cycle` recusa uma nova execução se a implementação ainda não estiver em 100%.
+- O ciclo especializado só pode ser sugerido dentro de TaskCard, miniSpec ou SDD, e só depois que o ciclo de desenvolvimento da feature/versão chegou a 100% comprovado.
+- Ao completar 100% da implementação, com `assert-execution-close.mjs --require-complete` aprovado, o orquestrador informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+- `/agent-spec-qa-cycle` recusa uma nova execução se a implementação ainda não estiver em 100% comprovado.
 - Antes do QA começar, uma nova execução pergunta ambientes (se houver mais de uma frente especializada) e o modo do bug (`só registrar` ou `corrigir`).
 - Retomada de ciclo `em-execucao` não pergunta de novo: relê `shared.test_status.path` e o plano.
 - Pedido de status com ciclo aberto executa o próximo item.
@@ -245,7 +245,7 @@ Log **append-only** (cresce durante o run), versionado, consumido pela LLM. Rece
 - `### {task_id} — retry classification` (loop de correção do Tech Review) e `### T{N} — escalonamento automático` (escalação de modelo);
 - `[Fase N] lote paralelo: ...`, `[Fase N] reconciliação: ...`, `[Fase N] fallback: ...`, `[Fase N] T{N} removida do lote: ...`;
 - `[T{N}] ADRs injetadas no executor: ...` e `[T{N}] TR consultou: ...` (audit de ADR);
-- `[T{N}] scope_deviation revertido: ...`, `[T{N}] staged: ...`, `T{N} executada sem gates`;
+- `[T{N}] scope_deviation revertido: ...`, `[T{N}] staged: ...`, `[T{N}] executada sem gates`;
 - `[run] executor resolvido: ...`, `[run] executor_discipline injetado ...`, `[run] rule_candidates: N ...`;
 - resultado bruto de cada gate por fase (critérios, security_flags) quando útil ao eval.
 

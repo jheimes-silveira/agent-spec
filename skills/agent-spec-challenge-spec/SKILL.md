@@ -251,7 +251,7 @@ Para cada **decisão técnica significativa** que foi canonizada/justificada dur
 
 ## Status humano (`status.md`)
 
-Se o challenge-spec foi iniciado, atualize `shared.status.path` conforme `skills/_shared/status-write.md` e acrescente a etapa no Índice de acompanhamento. Interação: `challenge-spec em andamento` ou `challenge-spec concluído`.
+Se o challenge-spec foi iniciado, atualize `shared.status.path` conforme `skills/_shared/status-write.md`, gravando pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`), e acrescente a etapa no Índice de acompanhamento. Interação: `challenge-spec em andamento` ou `challenge-spec concluído`. Não edite `status.md` à mão.
 
 # Entrada
 

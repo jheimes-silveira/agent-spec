@@ -132,7 +132,7 @@ O [Strategy Selector](../discovery/strategy-selector.md) recomenda automaticamen
 | Memória entre sessões | Nenhuma (você re-explica) | `/docs/specs/features/` carrega contexto |
 | Critério de aceite | Implícito | Explícito (CA-01, CA-02, ...) |
 | Validação | Manual ad-hoc | Gates automáticos com JSON de saída |
-| Rastreabilidade | Histórico de chat | Artefato + commits + qa-observations |
+| Rastreabilidade | Histórico de chat | Artefato + commits + `_run/run-report.md` + `_run/workflow-report.md` |
 | Ajuste de escopo | "ah, não era isso" | Editar PRD → regenerar tech_spec |
 
 ---

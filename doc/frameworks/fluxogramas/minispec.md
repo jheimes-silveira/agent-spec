@@ -174,7 +174,7 @@ Critérios de Conclusão Geral
     subgraph pos["Braços pós-execução (opcionais)"]
         direction TB
         debtres["/agent-spec-debt-resolution  
-lê qa-observations →  
+lê run-report →  
 v(N+1)-debits/ (intent+scope+tasks)  
 → re-executa via minispec-run-tasks"]
         mine["/agent-spec-mine-rule-candidates  

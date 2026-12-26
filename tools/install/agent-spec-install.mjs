@@ -465,12 +465,21 @@ function resolveFrameworkRoot(tag) {
     return FRAMEWORK_ROOT;
   }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "agent-spec-tag-"));
-  const archive = spawnSync("git", ["archive", "--format=tar", tag], { cwd: FRAMEWORK_ROOT, encoding: "buffer" });
-  if (archive.status !== 0) return FRAMEWORK_ROOT;
   const tarPath = path.join(tmp, "src.tar");
-  fs.writeFileSync(tarPath, archive.stdout);
+  // git archive em stdout estoura o maxBuffer padrão (~1 MiB) em repositório com imagens.
+  const archive = spawnSync("git", ["archive", "--format=tar", "-o", tarPath, tag], {
+    cwd: FRAMEWORK_ROOT,
+    encoding: "utf8",
+  });
+  if (archive.status !== 0 || !exists(tarPath)) {
+    console.log(`Aviso: não foi possível empacotar a tag ${tag}. A instalação usa a árvore atual.`);
+    return FRAMEWORK_ROOT;
+  }
   const extract = spawnSync("tar", ["-xf", tarPath, "-C", tmp], { encoding: "utf8" });
-  if (extract.status !== 0) return FRAMEWORK_ROOT;
+  if (extract.status !== 0) {
+    console.log(`Aviso: não foi possível extrair a tag ${tag}. A instalação usa a árvore atual.`);
+    return FRAMEWORK_ROOT;
+  }
   return tmp;
 }
 

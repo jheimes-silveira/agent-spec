@@ -89,6 +89,8 @@ Na inicialização, o denominador já inclui as etapas canônicas conhecidas daq
 
 Reescreva o arquivo inteiro. Não appende histórico. Histórico continua em `_run/workflow-report.md`.
 
+Não edite `status.md` à mão. Use o helper. `--init` só cria o arquivo na primeira escrita; se `status.md` já existe, etapas e partes são preservadas. Andamento `100%` só é gravado se o Índice de Desenvolvimento estiver fechado e `assert-execution-close.mjs --require-complete` confirmar, para cada task `Concluído`, as linhas `[T{N}] executor invocado`, Gate 1 e Gate 2 aplicáveis. Sem essa evidência o helper recusa a escrita. Código já presente no working tree não fecha task. Contrato: `skills/_shared/execution-close-guard.md`.
+
 Helper na inicialização do SDD:
 
 ```text

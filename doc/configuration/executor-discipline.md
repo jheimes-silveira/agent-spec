@@ -143,7 +143,7 @@ A Regra 3 (cirúrgico) já tem suporte via categoria `scope_deviation`. A **Regr
 
 ## Logs e auditabilidade
 
-O orquestrador loga **uma vez por run** em [`_run/run-report.md`](../observability/qa-observations.md):
+O orquestrador loga **uma vez por run** em `_run/workflow-report.md`:
 
 ```
 [run] executor_discipline injetado (fonte: references/executor-discipline.md)

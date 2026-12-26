@@ -11,6 +11,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { checkExecutionClose } from "./assert-execution-close.mjs";
 
 function arg(name, fallback = "") {
   const i = process.argv.indexOf(name);
@@ -186,7 +187,10 @@ const destDir =
     : path.join(root, "docs/specs/features", feature, version);
 fs.mkdirSync(destDir, { recursive: true });
 const dest = path.join(destDir, "status.md");
-const previous = init ? { stages: [], parts: [] } : readPrevious(dest);
+const destExists = fs.existsSync(dest);
+// --init só monta o arquivo na primeira escrita. Se status.md já existe,
+// preservar etapas e partes evita zerar o ciclo no meio da feature.
+const previous = init && !destExists ? { stages: [], parts: [] } : readPrevious(dest);
 
 const stagesArg = arg("--stages", "");
 const partsArg = arg("--parts", "");
@@ -198,6 +202,38 @@ if (init && stages.length && stages[0].state === "pendente") {
 let parts = partsArg ? parseParts(partsArg) : previous.parts;
 if (!parts.length) parts = defaultParts(scope);
 stages = applyDevelopmentPercent(stages, parts);
+
+if (scope === "specs") {
+  const tasksDir = path.join(root, "docs/specs/features", feature, version, "tasks");
+  const claimingComplete = total > 0 && done >= total;
+  const developmentClosed =
+    parts.length > 0 &&
+    parts.every((part) => part.total > 0 && part.done === part.total) &&
+    !parts.some((part) => /aguardando o plano/i.test(part.id));
+  if (claimingComplete && (!fs.existsSync(tasksDir) || !developmentClosed)) {
+    console.error("status.md recusado: andamento 100% exige o Índice de Desenvolvimento fechado.");
+    process.exit(1);
+  }
+  if (fs.existsSync(tasksDir)) {
+    const close = checkExecutionClose({
+      root,
+      feature,
+      version,
+      requireComplete: developmentClosed || claimingComplete,
+    });
+    // Recusa só o fechamento em 100%. Feature legada com task já Concluído
+    // sem workflow-report ainda pode ganhar/atualizar status.md parcial.
+    if (!close.ok && (developmentClosed || claimingComplete)) {
+      console.error("status.md recusado: desenvolvimento em 100% sem evidência de executor e gates.");
+      for (const error of close.errors) console.error(`- ${error}`);
+      process.exit(1);
+    }
+    if (!close.ok && close.completed > 0) {
+      console.error("Aviso: há task Concluído sem evidência canônica; status parcial gravado, 100% continua bloqueado.");
+      for (const error of close.errors) console.error(`- ${error}`);
+    }
+  }
+}
 
 if (scope === "tests") {
   let body = `# Status do ciclo de testes — ${feature} / ${version}

@@ -60,6 +60,6 @@ Esse log é **obrigatório**: sem ele, é impossível distinguir um bug do algor
 
 ## 📚 Aprofundamento na Referência
 
-* **[_run/run-report.md](../../observability/qa-observations.md)** — todos os eventos registrados.
+* **[_run/run-report.md](../../observability/qa-observations.md)** — snapshot humano; retries e `base_sha` ficam em `_run/workflow-report.md`.
 * **[Gates e Loops](../../concepts/gates-loops.md)** — a re-validação seletiva no loop.
 * **[Critical Paths](../../configuration/critical-paths.md)** — os overrides que forçam re-QA.

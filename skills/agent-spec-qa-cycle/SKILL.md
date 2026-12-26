@@ -30,8 +30,9 @@ Este ciclo só pode ser sugerido dentro de TaskCard, miniSpec ou SDD, e só depo
 Antes de uma **nova** execução:
 
 1. Leia `shared.status.path`. O andamento da spec precisa estar em `100%`.
-2. Confira que não há task bloqueada e que a implementação daquele caminho terminou (`execution: completed` no YAML do SDD/miniSpec, ou TaskCard `Concluído`).
-3. Se ainda não estiver em 100%, pare. Informe que o teste real só é oferecido quando o ciclo de implementação completa 100%. Não pergunte ambientes nem modo do bug.
+2. Confira que não há task bloqueada e que a implementação daquele caminho terminou (`execution: completed` no YAML do SDD/miniSpec, ou todas as TaskCards da versão em `Concluído`).
+3. Rode `node tools/status/assert-execution-close.mjs --root . --feature <feature> --version <version> --require-complete` (no host: `.agent-spec/tools/status/assert-execution-close.mjs`). Sem evidência de executor e gates, pare.
+4. Se ainda não estiver em 100% comprovado, pare. Informe que o teste real só é oferecido quando o ciclo de implementação completa 100%. Não pergunte ambientes nem modo do bug.
 
 Retomada de ciclo `em-execucao` não passa por esta oferta de novo.
 

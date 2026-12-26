@@ -22,7 +22,7 @@ O `agent-spec-qa-validator` continua sendo o Gate 1 das tasks. Este ciclo fecha 
 
 ## Início da rodada
 
-1. Confere se a implementação da feature/versão está em 100%. Se não estiver, recusa a nova execução.
+1. Confere se a implementação da feature/versão está em 100% comprovado (`status.md` em 100% e `assert-execution-close.mjs --require-complete`). Se não estiver, recusa a nova execução.
 2. Lê o plano. Se não existir, cria um plano mínimo a partir da spec.
 3. Uma frente especializada: usa essa frente. Duas ou três: pergunta quais ambientes testar agora.
 4. Pergunta o modo do bug: só registrar na doc, ou acionar o agente dev.

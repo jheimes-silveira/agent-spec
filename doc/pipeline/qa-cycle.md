@@ -7,7 +7,7 @@ sidebar_position: 5
 
 O ciclo especializado só pode ser sugerido dentro de TaskCard, miniSpec ou SDD. A oferta aparece quando todo o ciclo de desenvolvimento chegou a 100%: o run informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
 
-Se a implementação ainda não estiver em 100%, o framework não sugere o teste real. `/agent-spec-qa-cycle` recusa uma nova execução nesse estado. Retomada de ciclo `em-execucao` continua sozinha.
+Se a implementação ainda não estiver em 100%, o framework não sugere o teste real. `/agent-spec-qa-cycle` recusa uma nova execução nesse estado e também recusa se `assert-execution-close.mjs --require-complete` falhar. Retomada de ciclo `em-execucao` continua sozinha.
 
 Aceito o teste, `/agent-spec-qa-cycle` conduz o plano de testes da feature/versão até 100%.
 

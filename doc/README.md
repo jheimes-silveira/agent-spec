@@ -204,7 +204,7 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 * [Sobrescrita de Modelos](customization/override-models.md)
 * [Observabilidade de Estado](observability/state-files.md)
 * [Debug de Memória Temporária](observability/temp-memory-debug.md)
-* [Observações de QA](observability/qa-observations.md)
+* [Relatório do run](observability/qa-observations.md)
 * [status.md — índices humanos da spec e do ciclo de testes](observability/status.md)
 * [Documentação técnica de arquitetura](observability/architecture-docs.md)
 * [Guia de Estilo da Documentação](contributing/docs-style-guide.md)

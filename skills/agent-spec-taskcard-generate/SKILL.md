@@ -512,7 +512,7 @@ Antes de fixar a ordem na tabela, valide três direções que historicamente for
 
 ## Status humano (`status.md`)
 
-Ao salvar a TaskCard, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Liste as etapas do TaskCard no Índice de acompanhamento e registre cada card no Índice de Desenvolvimento. Denominador típico: TaskCard gerada, execução, Gate 1, Gate 2. Se nascer um segundo card, o denominador sobe e entra outra parte no Índice de Desenvolvimento.
+Ao salvar a TaskCard, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`, gravando pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`). Liste as etapas do TaskCard no Índice de acompanhamento e registre cada card no Índice de Desenvolvimento. Denominador típico: TaskCard gerada, execução, Gate 1, Gate 2. Se nascer um segundo card, o denominador sobe e entra outra parte no Índice de Desenvolvimento. Não marque a card `Concluído`.
 
 ## FASE 9 — Saída Esperada (após salvar)
 
@@ -555,7 +555,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 6. **Processo interativo** — faça uma pergunta por vez para preencher lacunas (use `AskUserQuestion`).
 7. **Gerar sem pedir aprovação** — NUNCA peça aprovação para gerar os arquivos. Gere os arquivos da TaskCard imediatamente e apresente apenas um resumo curto do que foi criado.
 8. **Análise obrigatória do projeto** — explore o codebase, ADRs, CLAUDE.md, `.claude/rules/` antes de planejar.
-9. **NUNCA inicie automaticamente a próxima etapa** (`agent-spec-taskcard-run`) — apenas encerre e aguarde.
+9. **NUNCA inicie automaticamente a próxima etapa** (`agent-spec-taskcard-run`) — apenas encerre e aguarde. **Não** implemente código e **não** marque a card `Concluído` nesta skill (`skills/_shared/execution-close-guard.md`).
 10. **NUNCA use paths hardcoded** — sempre resolva via `taskcard.*` definidos em `.claude/rules/agent-spec-taskcard-workflow-rules.md`.
 
 ---

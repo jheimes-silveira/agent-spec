@@ -100,7 +100,7 @@ As TASKS transformam o SCOPE aprovado em **unidades atômicas de trabalho** exec
    - Há ambiguidades que precisam esclarecimento?
    - Detectou dependências ocultas?
    - Algo parece inviável ou conflitante?
-4. **Explorar o codebase** para identificar padrões existentes, código reutilizável, dependências reais. Nunca assuma que algo precisa ser criado se já pode existir.
+4. **Explorar o codebase** para identificar padrões existentes, código reutilizável, dependências reais. Nunca assuma que algo precisa ser criado se já pode existir. Se arquivos da task já existirem, registre isso como ponto de partida do **executor**. Não escreva nota que autorize o orquestrador a pular implementação ou gates.
 
 Se houver dúvidas, **PERGUNTE** ao usuário via `AskUserQuestion` antes de prosseguir.
 
@@ -522,7 +522,7 @@ Leia a subseção **"ADRs Aplicáveis nesta Feature"** do `scope.md` (produzida 
 4. **Salvar cada `tasks/TN.md`** ANTES de avançar para a próxima task.
 5. **Salvar o `task_plan.md`** APÓS todas as tasks estarem salvas.
 6. Confirmar que todos os arquivos foram criados.
-7. Criar ou atualizar `shared.status.path` (`status.md`) conforme `skills/_shared/status-write.md`. Consolide intent + scope + plano + 3 processos por task. No Índice de Desenvolvimento, liste `T1`…`TN` com `0%`. Informe o path ao usuário.
+7. Criar ou atualizar `shared.status.path` (`status.md`) conforme `skills/_shared/status-write.md`, gravando pelo helper `write-status.mjs` (no host: `.agent-spec/tools/status/write-status.mjs`). Consolide intent + scope + plano + 3 processos por task. No Índice de Desenvolvimento, liste `T1`…`TN` com `0%`. Informe o path ao usuário. Não marque tasks `Concluído` e não grave desenvolvimento em 100%.
 
 ### Templates
 
@@ -556,7 +556,7 @@ Aprova essas tasks para execução? (sim/não)
 - **NÃO** inicie `/agent-spec-minispec-run-tasks` automaticamente.
 - **NÃO** sugira executar o próximo comando.
 - **NÃO** sugira próximos passos do framework.
-- **Se "sim"** → execute a FASE 7 (Estado do Pipeline) e encerre.
+- **Se "sim"** → execute a FASE 7 (Estado do Pipeline) e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. A execução começa só em `/agent-spec-minispec-run-tasks` (`skills/_shared/execution-close-guard.md`).
 - **Se "não"** → **NÃO atualize o estado** (o state não pode registrar `completed` para um task plan reprovado). Colete os ajustes, revise tasks/task_plan e repita esta FASE 6.
 
 ---
