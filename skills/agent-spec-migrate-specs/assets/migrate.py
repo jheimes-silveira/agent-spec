@@ -156,6 +156,62 @@ def _target_relpath(vdir, abs_path):
     return rel
 
 
+def _legacy_status_body(vdir, feature, version):
+    """Monta um status.md inicial a partir do que já existe na versão."""
+    tasks_dir = os.path.join(vdir, "tasks")
+    task_files = []
+    if os.path.isdir(tasks_dir):
+        task_files = sorted(
+            fn for fn in os.listdir(tasks_dir)
+            if fn.endswith(".md") and os.path.isfile(os.path.join(tasks_dir, fn))
+        )
+    done = 0
+    total = 0
+    missing = []
+    if os.path.exists(os.path.join(vdir, "prd.md")):
+        total += 1
+        done += 1
+        total += 1
+        if os.path.exists(os.path.join(vdir, "tech_spec.md")):
+            done += 1
+        else:
+            missing.append("Aprovar tech spec")
+    elif os.path.exists(os.path.join(vdir, "intent.md")):
+        total += 1
+        done += 1
+        total += 1
+        if os.path.exists(os.path.join(vdir, "scope.md")):
+            done += 1
+        else:
+            missing.append("Aprovar scope")
+    elif task_files:
+        total += 1
+        done += 1
+    if os.path.exists(os.path.join(vdir, "task_plan.md")) or task_files:
+        total += 1
+        if os.path.exists(os.path.join(vdir, "task_plan.md")):
+            done += 1
+        else:
+            missing.append("Gerar plano de tasks")
+        total += 3 * len(task_files)
+        for fn in task_files:
+            missing.append(f"Executar {os.path.splitext(fn)[0]}")
+    if total == 0:
+        total = 1
+        missing.append("Recalcular andamento no próximo avanço da feature")
+    percent = round(100 * done / total)
+    missing_block = "\n".join(f"- [ ] {item}" for item in missing) if missing else "- (nada pendente)"
+    return (
+        f"# Status — {feature} / {version}\n\n"
+        "## Índice de acompanhamento\n\n"
+        "| Campo | Valor |\n|---|---|\n"
+        f"| Andamento | {percent}% ({done} / {total}) |\n"
+        "| Última atualização | migração |\n"
+        "| Interação | status criado na migração; recalcular no próximo passo |\n\n"
+        f"## O que falta\n\n{missing_block}\n"
+    )
+
+
 def migrate_feature(vdir, apply, git, log, root):
     rel = vdir
     actions = {"moved": [], "rewritten": [], "skipped": []}
@@ -205,6 +261,16 @@ def migrate_feature(vdir, apply, git, log, root):
             continue
         move(src, dst, apply, git, root)
         actions["moved"].append(f"{old}/ → {new}/")
+
+    status_path = os.path.join(vdir, "status.md")
+    if not os.path.exists(status_path):
+        feature = os.path.basename(os.path.dirname(vdir))
+        version = os.path.basename(vdir)
+        body = _legacy_status_body(vdir, feature, version)
+        if apply:
+            with open(status_path, "w", encoding="utf-8") as fh:
+                fh.write(body)
+        actions["rewritten"].append("status.md (criar índice humano)")
 
     # relatório por feature
     if actions["moved"] or actions["rewritten"] or actions["skipped"]:

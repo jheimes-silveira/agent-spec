@@ -116,7 +116,7 @@ Técnico coberto?"}
 critérios de aceitação +  
 EXECUTA testes da §10"}}
         corrExec["Correção do executor  
-(memória lazy tasks/.tmp/TC-id.md)  
+(memória lazy _run/tmp/TC-id.md)  
 sempre re-QA"]
         gate2{{"Gate 2 — agent-spec-staff-  
 architecture-review  
@@ -135,8 +135,8 @@ segurança (recebe DIFF)"}}
         fecha["FECHAMENTO POR GATES APLICÁVEIS  
 git add real · Status: Concluído ·  
 atualiza task_plan · NÃO commita"]
-        qaobs[("qa-observations.md  
-débitos médios/baixos +  
+        qaobs[("_run/run-report.md  
+débitos baixos +  
 decisões de pipeline")]
         rulec[("rule-candidates.md  
 sinais de convenção")]
@@ -237,7 +237,7 @@ auditoria código ↔ docs do site"]
 * **Gate 1 rejeita** (críticos/altos) → Correção com memória lazy `TC-{id}.md` → re-QA (máx 3 tentativas).
 * **Gate 2 rejeita** → `requires_qa_revalidation?` decide: re-QA completo ou direto a novo Tech Review.
 * **3 tentativas esgotadas** → Card Bloqueado + `AskUserQuestion` para o usuário decidir.
-* **Débito médio/baixo** → `qa-observations.md` → `/agent-spec-debt-resolution`.
+* **Débito baixo** → `_run/run-report.md` → `/agent-spec-debt-resolution`.
 
 ::: danger 🚫 Regra
 **Fechamento por gates aplicáveis**: o card só fecha quando **todos os gates declarados no frontmatter** aprovam — `gates: none` fecha após o executor, `gates: [qa]` fecha após o QA, `gates: [qa, tech_review]` exige os dois. O TaskCard **nunca paraleliza** — é por definição 1 card por vez.

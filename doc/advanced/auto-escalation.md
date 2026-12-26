@@ -70,9 +70,9 @@ Tentativa 3: auto-escalation ativa (attempt_count >= 2)
 
 ---
 
-## Log em qa-observations.md
+## Log em _run/run-report.md
 
-A escalação é registrada em `qa-observations.md` (`shared.qa_observations.path`):
+A escalação é registrada em `_run/run-report.md` (`shared.run_report.path`):
 
 ```markdown
 ## 2026-04-28

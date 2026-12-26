@@ -35,7 +35,7 @@ Cada convicção acima se manifesta como um mecanismo. Guarde esta tabela — el
 | **Spec antes de código** | Skills `*-generate-*` produzem artefatos versionados antes de qualquer linha de código | Parte III |
 | **Contexto mínimo** | Gates recebem `base_sha` + sumário inline, não arquivos inteiros | Partes IV, VIII |
 | **Modelo mínimo** | `model: sonnet` por default; escala para Opus por heurística | Parte IV |
-| **Débito-controlado** | Veredito por severidade: crítico/alto reprova, médio/baixo vira dívida anotada | Parte V |
+| **Débito-controlado** | Veredito por severidade: crítico, alto e médio reprovam; só baixo vira dívida anotada | Parte V |
 | **Fonte única de paths** | `.claude/rules/framework-paths.md` é autoritativo; nunca hardcode | Apêndice A |
 | **Rastreabilidade total** | US → CA → CT → código; cada problema carrega o critério violado | Capítulo 3 |
 

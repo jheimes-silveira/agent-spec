@@ -331,6 +331,10 @@ Estas regras são **absolutas** e não podem ser violadas:
 
 ---
 
+## Status humano (`status.md`)
+
+Ao salvar o intent, atualize `shared.status.path` se existir; senão, pode criar cedo. Siga `skills/_shared/status-write.md`. Interação: `aguardando aprovação do intent`.
+
 ## Entrada
 
 $ARGUMENTS

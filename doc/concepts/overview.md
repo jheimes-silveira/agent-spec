@@ -118,7 +118,7 @@ Veja [Fast-path Gates](../advanced/fast-path-gates.md).
 
 ### 4. Política débito-controlado
 
-Críticos/altos sempre rejeitam (loop de correção até 3 tentativas com auto-escalação sonnet→opus). Médios/baixos em categorias `code_review_only` (code_quality, naming, style, documentation, dead_code, imports) passam como `APROVADO_COM_OBSERVACOES` (Gate 1) / `approved_with_observations` (Gate 2) — débito anotado em [`qa-observations.md`](../observability/qa-observations.md) e recolhido pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) para gerar uma `v{N+1}-debits/` de cleanup. Detalhes em [Gates e Loops](gates-loops.md).
+Críticos, altos e médios sempre rejeitam (loop de correção até 3 tentativas com auto-escalação sonnet→opus). Só baixos em categorias `code_review_only` (code_quality, naming, style, documentation, dead_code, imports) passam como `APROVADO_COM_OBSERVACOES` (Gate 1) / `approved_with_observations` (Gate 2) — débito anotado em [`_run/run-report.md`](../observability/qa-observations.md) e recolhido pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) para gerar uma `v{N+1}-debits/` de cleanup. Detalhes em [Gates e Loops](gates-loops.md).
 
 ### 5. Single source of truth de paths no `framework-paths.md`
 
@@ -132,4 +132,4 @@ Os paths canônicos do framework vivem em `.claude/rules/framework-paths.md`, um
 * [Os 4 Caminhos](four-paths.md) — escolher o caminho certo.
 * [Gates e Loops](gates-loops.md) — pipeline de validação.
 * [Discovery](../discovery/overview.md) — ponto de entrada (agent-spec-pre-refinement + Strategy Selector).
-* [Skills — Visão Geral](../skills/overview.md) — todas as 36 skills disponíveis.
+* [Skills — Visão Geral](../skills/overview.md) — todas as 39 skills disponíveis.

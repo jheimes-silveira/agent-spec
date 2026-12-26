@@ -63,7 +63,7 @@ sidebar_position: 4
 
 #### Regras de decomposição (10 regras)
 
-As regras 1-8 cobrem anti-fragmentação e mandato de testes (Regras 1-7 anti-fragmentação + Regra 8 "Testes são MANDATÓRIOS — BLOQUEANTE" — ver detalhe em [Skill: agent-spec-minispec-generate-tasks](https://github.com/)). A 9ª é **anti-agregação** e a 10ª é **coerência de dependências e escopo**:
+As regras 1-8 cobrem anti-fragmentação e mandato de testes (Regras 1-7 anti-fragmentação + Regra 8 "Testes são MANDATÓRIOS — BLOQUEANTE" — ver detalhe em [Skill: agent-spec-minispec-generate-tasks](../../../skills/agent-spec-minispec-generate-tasks/SKILL.md)). A 9ª é **anti-agregação** e a 10ª é **coerência de dependências e escopo**:
 
 **Regra 9 ⚡ — Anti-Agregação de Contratos + Handlers (BLOQUEANTE)**: se uma task acumula `≥ 3 contratos novos` (DTOs/Requests/Responses) + `≥ 1 handler com lógica` → quebrar em ≥ 2 tasks:
 

@@ -1,15 +1,15 @@
 ---
-title: "Capítulo 23 — A trilha de auditoria: qa-observations.md"
+title: "Capítulo 23 — A trilha de auditoria: _run/run-report.md"
 description: "O arquivo versionado que registra escalações, bloqueios, débito e decisões de retry — a caixa-preta de cada run."
 ---
-# Capítulo 23 — A trilha de auditoria: qa-observations.md
+# Capítulo 23 — A trilha de auditoria: _run/run-report.md
 
-`docs/specs/features/{feature}/{version}/qa-observations.md` é o **arquivo versionado** (entra no Git) que os três orquestradores appendam incrementalmente durante a execução. É a caixa-preta do run.
+`docs/specs/features/{feature}/{version}/_run/run-report.md` é o **arquivo versionado** (entra no Git) que os três orquestradores appendam incrementalmente durante a execução. É a caixa-preta do run.
 
 ```mermaid
 flowchart LR
   ORQ["Orquestrador (*-run-tasks)  
-anota durante o run"] --> QO["qa-observations.md  
+anota durante o run"] --> QO["_run/run-report.md  
 (versionado no Git)"]
   G1{"Gate 1 — QA Validator"} -.->|veredito + débito| ORQ
   G2{"Gate 2 — Tech Review"} -.->|veredito + escalações| ORQ
@@ -44,11 +44,11 @@ recolhe o débito anotado"]
 O log de **retry classification** é o melhor exemplo: sem ele, é impossível distinguir um bug do algoritmo de uma decisão correta de pular/re-rodar o QA. O post-mortem `cadastro-pratos-franquia` levantou suspeita de que uma task `naming/style` foi re-QA indevidamente — só foi possível investigar porque a decisão e a justificativa estavam logadas.
 
 ::: info 📝 Nota
-`qa-observations.md` é também a **fonte primária** de [`/agent-spec-debt-resolution`](../../skills/shared/debt-resolution.md) (visto na [Parte V](../parte-5/capitulo-17.md)): o débito anotado aqui é o que a skill de cleanup recolhe depois. Observabilidade e a política débito-controlado são dois usos do mesmo arquivo.
+`_run/run-report.md` é também a **fonte primária** de [`/agent-spec-debt-resolution`](../../skills/shared/debt-resolution.md) (visto na [Parte V](../parte-5/capitulo-17.md)): o débito anotado aqui é o que a skill de cleanup recolhe depois. Observabilidade e a política débito-controlado são dois usos do mesmo arquivo.
 :::
 
 ## 📚 Aprofundamento na Referência
 
-* **[qa-observations.md](../../observability/qa-observations.md)** — todos os eventos e o formato do log.
+* **[_run/run-report.md](../../observability/qa-observations.md)** — todos os eventos e o formato do log.
 * **[State files](../../observability/state-files.md)** — o estado estruturado que complementa a trilha.
 * **[/agent-spec-debt-resolution](../../skills/shared/debt-resolution.md)** — consome o débito anotado.

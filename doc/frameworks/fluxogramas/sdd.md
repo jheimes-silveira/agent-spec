@@ -108,7 +108,7 @@ critical path / risk high)
 critérios de aceitação +  
 EXECUTA testes"}}
         corrExec["Correção do executor  
-(memória lazy tasks/.tmp/)  
+(memória lazy _run/tmp/)  
 sempre re-QA"]
         gate2{{"Gate 2 — agent-spec-staff-  
 architecture-review  
@@ -127,8 +127,8 @@ segurança (recebe DIFF)"}}
         stage["git add determinístico  
 (ordem por ID da task)  
 Status: Concluído"]
-        qaobs[("qa-observations.md  
-débitos médios/baixos +  
+        qaobs[("_run/run-report.md  
+débitos baixos +  
 decisões de pipeline")]
         rulec[("rule-candidates.md  
 sinais de convenção")]
@@ -232,7 +232,7 @@ A reprovação do **Gate 1** sempre re-passa pelo QA. Já a reprovação do **Ga
 * **Gate 1 rejeita** (críticos/altos) → Correção do executor com memória lazy → re-QA (máx 3 tentativas totais).
 * **Gate 2 rejeita** (`rejected`/`partial`) → `requires_qa_revalidation?` decide o retorno: re-QA completo ou direto a novo Tech Review.
 * **3 tentativas esgotadas** → Task Bloqueada (dependentes bloqueadas; run continua nas demais).
-* **Débito médio/baixo** → anotado em `qa-observations.md` → resolvido depois via `/agent-spec-debt-resolution`.
+* **Débito baixo** → anotado em `_run/run-report.md` → resolvido depois via `/agent-spec-debt-resolution`.
 
 ## 📚 Aprofundamento na Referência
 

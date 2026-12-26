@@ -85,7 +85,7 @@ Pensado para cobrir as seções que os subagentes **realmente** usam:
 Salvo em `sdd.qa_context.path` (ou `minispec.qa_context.path`):
 
 ```
-/docs/specs/features/{feature}/{version}/.qa_context.md
+/docs/specs/features/{feature}/{version}/_run/qa_context.md
 ```
 
 Prefixo `.` sinaliza **artefato intermediário**. Adicione ao `.gitignore` se preferir não versionar.

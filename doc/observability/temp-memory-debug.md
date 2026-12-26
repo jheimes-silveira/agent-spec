@@ -5,7 +5,7 @@ sidebar_position: 3
 ---
 # Inspeção de Memória Temporária
 
-Memória lazy em `docs/specs/features/{feature}/{version}/tasks/.tmp/` é **descartável** mas pode ser útil para debug. Esta página é um guia operacional para inspecionar/depurar problemas de execução.
+Memória lazy em `docs/specs/features/{feature}/{version}/_run/tmp/` é **descartável** mas pode ser útil para debug. Esta página é um guia operacional para inspecionar/depurar problemas de execução.
 
 > Para a referência conceitual, veja [Memória Temporária](../configuration/temp-memory.md). Para histórico do antigo `execution-summary.md` (deprecado), veja [Memória Proativa](../advanced/proactive-memory.md).
 
@@ -14,7 +14,7 @@ Memória lazy em `docs/specs/features/{feature}/{version}/tasks/.tmp/` é **desc
 ## Diretório
 
 ```
-docs/specs/features/<feature>/<v>/tasks/.tmp/
+docs/specs/features/<feature>/<v>/_run/tmp/
 ├── T1.md                  # memória lazy (SÓ em rejeição)
 ├── T2.md
 ├── TC-001.md              # TaskCard usa pattern diferente
@@ -30,8 +30,8 @@ docs/specs/features/<feature>/<v>/tasks/.tmp/
 Se um `*-run-tasks` está rodando E uma task foi rejeitada por algum gate, você pode inspecionar:
 
 ```bash
-ls -lh docs/specs/features/<feature>/<v>/tasks/.tmp/
-cat docs/specs/features/<feature>/<v>/tasks/.tmp/T5.md
+ls -lh docs/specs/features/<feature>/<v>/_run/tmp/
+cat docs/specs/features/<feature>/<v>/_run/tmp/T5.md
 ```
 
 Veja:
@@ -77,7 +77,7 @@ Protege contra órfãos por crashes ou interrupções.
 Durante a execução, leia `T{N}.md`:
 
 ```bash
-cat docs/specs/features/<feature>/<v>/tasks/.tmp/T5.md
+cat docs/specs/features/<feature>/<v>/_run/tmp/T5.md
 ```
 
 Você verá:
@@ -91,7 +91,7 @@ Você verá:
 ### "Task BLOQUEADA — quero entender o histórico"
 
 ```bash
-cat docs/specs/features/<feature>/<v>/tasks/.tmp/T12.md
+cat docs/specs/features/<feature>/<v>/_run/tmp/T12.md
 ```
 
 Como a task foi bloqueada, o cleanup **não** rodou. O arquivo permanece com:
@@ -115,16 +115,16 @@ Se você suspeita que o sumário não está sendo passado: cheque os logs do orq
 Adicione sempre:
 
 ```
-docs/specs/features/*/*/tasks/.tmp/
+docs/specs/features/*/*/_run/tmp/
 ```
 
 Memória lazy **não** deve ir para Git.
 
 ---
 
-## Diferença vs `qa-observations.md`
+## Diferença vs `_run/run-report.md`
 
-| Aspecto | `tasks/.tmp/` | `qa-observations.md` |
+| Aspecto | `_run/tmp/` | `_run/run-report.md` |
 | --- | --- | --- |
 | Lifecycle | Descartável (cleanup automático; só nasce em rejeição) | Versionado (cresce indefinidamente) |
 | Conteúdo | JSON completo dos gates, attempt_count, diff | Sumário curto de eventos (escalações, bloqueios, log de `requires_qa_revalidation`, linha `[T{N}] base_sha=` por task) |
@@ -138,4 +138,4 @@ Memória lazy **não** deve ir para Git.
 * [Memória Temporária (referência)](../configuration/temp-memory.md) — paths e ciclo de vida.
 * [Memória Proativa](../advanced/proactive-memory.md) — histórico do antigo execution-summary (deprecado; agora inline).
 * [Gates e Loops](../concepts/gates-loops.md) — onde a memória lazy é criada/lida.
-* [qa-observations.md](qa-observations.md) — log persistente.
+* [_run/run-report.md](_run/run-report.md) — log persistente.

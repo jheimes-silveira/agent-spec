@@ -10,8 +10,8 @@ Cada framework persistente tem um `state.yaml` na raiz da versão — a fonte es
 
 | Arquivo | Framework |
 | --- | --- |
-| `sdd_state.yaml` | SDD |
-| `minispec_state.yaml` | miniSpec |
+| `_run/sdd_state.yaml` | SDD |
+| `_run/minispec_state.yaml` | miniSpec |
 | (nenhum) | TaskCard — task única, sem state |
 
 ## Campos canônicos

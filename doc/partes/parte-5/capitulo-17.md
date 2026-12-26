@@ -19,7 +19,7 @@ recomendado_corrigir vs perfumaria"]
 usuário escolhe o que entra"]
   F3 --> F4["FASE 4: gera v&#123;N+1&#125;-debits/  
 tasks de cleanup (gates: [qa])"]
-  F4 --> F5["FASE 5: loga o batch na qa-observations.md original"]
+  F4 --> F5["FASE 5: loga o batch na _run/run-report.md original"]
   classDef phase fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#111
   classDef done fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#111
   class F0,F1,F2,F3,F4 phase
@@ -41,10 +41,10 @@ Dois níveis apenas — mais confundiriam sem trazer ganho.
 
 ## O resultado
 
-O débito sai como um **batch coordenado** após cada feature, em vez de virar 50 micro-loops de 5 min durante a execução. Mais barato em tokens, mais limpo em commits — e o ciclo se fecha com um log do que foi resolvido na `qa-observations.md` original.
+O débito sai como um **batch coordenado** após cada feature, em vez de virar 50 micro-loops de 5 min durante a execução. Mais barato em tokens, mais limpo em commits — e o ciclo se fecha com um log do que foi resolvido na `_run/run-report.md` original.
 
 ## 📚 Aprofundamento na Referência
 
 * **[/agent-spec-debt-resolution (skill)](../../skills/shared/debt-resolution.md)** — a skill completa, fase a fase.
-* **[qa-observations.md](../../observability/qa-observations.md)** — a fonte primária dos débitos.
+* **[_run/run-report.md](../../observability/qa-observations.md)** — a fonte primária dos débitos.
 * **[Fast-path Gates](../../advanced/fast-path-gates.md)** — por que cleanup recebe `gates: [qa]`.

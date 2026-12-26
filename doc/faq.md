@@ -9,11 +9,11 @@ sidebar_position: 99
 
 ### Posso usar o framework em um projeto existente?
 
-Sim. Copie `.claude/` e `.mcp.json` para a raiz do projeto. Crie/atualize o `CLAUDE.md` na raiz. Adapte critical paths se sua stack tem layout diferente. Rode [agent-spec-adr-bootstrap](skills/adr/adr-bootstrap.md) para capturar decisões arquiteturais já tomadas como ADRs retroativas.
+Sim. Copie o texto do wizard no [README](../README.md#instalar) e cole no chat da IA. O wizard varre o ambiente, aceita vários hosts e grava a visão certa. Cada pergunta e o porquê dela estão em [Perguntas do wizard](getting-started/wizard-questions.md). Adapte critical paths se sua stack tem layout diferente. Rode [agent-spec-adr-bootstrap](skills/adr/adr-bootstrap.md) para capturar decisões arquiteturais já tomadas como ADRs retroativas.
 
 ### O framework é específico de alguma linguagem?
 
-Não. É **agnóstico de stack**. O framework não inclui executor pronto — você [registra um especialista da sua stack](customization/custom-executor.md) em `.claude/agents/`. Os gates ([agent-spec-qa-validator](agents/qa-validator.md), [agent-spec-staff-architecture-review](agents/staff-architecture-review-agent.md)) e as skills geradoras (PRD, Intent, Tech Spec, Scope, etc.) são agnósticos e funcionam para qualquer stack.
+Não. É **agnóstico de stack**. O framework não inclui executor pronto — você [registra um especialista da sua stack](customization/custom-executor.md) no diretório de agents do host. Os gates ([agent-spec-qa-validator](agents/qa-validator.md), [agent-spec-staff-architecture-review](agents/staff-architecture-review-agent.md)) e as skills geradoras (PRD, Intent, Tech Spec, Scope, etc.) são agnósticos e funcionam para qualquer stack.
 
 ### Preciso rodar todos os comandos SDD em ordem?
 
@@ -27,9 +27,9 @@ Sim. Invoque a skill geradora diretamente ([agent-spec-sdd-generate-prd](skills/
 
 `git revert`. O framework não rastreia reverts — é Git puro.
 
-### Posso usar modelos que não sejam Claude?
+### Quais hosts o AgentSpec suporta?
 
-Não. O framework depende de features específicas do Claude Code (subagents com `model:`, skills, system-prompt do CLAUDE.md). Portar para outro modelo exige reescrever a infra.
+O wizard oficial configura Claude Code, Cursor, VS Code + OpenCode, Antigravity e OpenCode CLI. Skills e rules compartilhadas não divergem entre hosts no mesmo projeto. Agents de gate podem ter frontmatter próprio por host, com o mesmo corpo. O modelo efetivo segue o vocabulário do host (por exemplo `sonnet`/`opus` no Claude Code, `flash`/`pro` no Antigravity, ou o modelo da sessão no OpenCode).
 
 ---
 
@@ -65,7 +65,12 @@ Não. O framework depende de features específicas do Claude Code (subagents com
 
 ### Posso rodar várias tasks em paralelo?
 
-Não. Os orquestradores `*-run-tasks` rodam **sequencialmente** respeitando o grafo de dependências. Tasks marcadas como paralelizáveis no `task_plan.md` são informacionais — a execução ainda é sequencial.
+Depende do caminho.
+
+- **TaskCard:** uma task por invocação. Sem lote.
+- **miniSpec e SDD:** execução por fases. Lote paralelo só quando todos os guards passam: DAG independente, paths disjuntos, símbolos disjuntos, nenhum arquivo de alta contenção compartilhado, teto de 4, e serialização de QA se duas tasks do lote tiverem integração/E2E no mesmo working tree.
+- **Dentro da mesma task:** Gate 1 e Gate 2 continuam sequenciais. Nunca em paralelo entre si.
+- Se um guard falhar, o orquestrador cai para sequencial e registra o motivo em `_run/workflow-report.md`.
 
 ### O que acontece se eu interromper um `run-tasks`?
 
@@ -192,7 +197,7 @@ Sim. Copie `.claude/skills/<nome>/` para outro projeto. Desde que o destino tenh
 
 ### Como medir aderência ao Strategy Selector?
 
-Campo `source` no state file ([sdd_state.yaml](observability/state-files.md), `minispec_state.yaml`):
+Campo `source` no state file ([sdd_state.yaml](observability/state-files.md), `_run/minispec_state.yaml`):
 
 * `recommended` — seguiu.
 * `overridden` — divergiu.

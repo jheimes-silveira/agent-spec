@@ -510,6 +510,10 @@ Antes de fixar a ordem na tabela, valide três direções que historicamente for
 
 ---
 
+## Status humano (`status.md`)
+
+Ao salvar a TaskCard, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Denominador típico: TaskCard gerada, execução, Gate 1, Gate 2. Se nascer um segundo card, o denominador sobe.
+
 ## FASE 9 — Saída Esperada (após salvar)
 
 Apresente um **resumo curto** do que foi criado:
@@ -521,6 +525,7 @@ Arquivo(s) salvo(s):
 - <path resolvido task-01-...md>
 - <path resolvido task-02-...md (se múltiplas)>
 - <path resolvido task_plan.md (se múltiplas)>
+- <path resolvido shared.status.path (`status.md`)>
 
 Resumo:
 - ID: TC-XXX

@@ -94,7 +94,7 @@ Se algum gate reprova, entra um **loop de correção** (no máximo 3 tentativas)
 A decisão de design que mais separa o `agent-spec` de pipelines típicas de IA:
 
 ::: danger 🚫 Regra de ouro
-**Médios e baixos não reprovam. Só risco real (crítico/alto) bloqueia.**
+**Críticos, altos e médios bloqueiam. Só o baixo vira débito anotado.**
 :::
 
 Bugs, vulnerabilidades e testes que mascaram regressão → reprovam e disparam o loop. Uma magic string num teste que já passa? Vira **dívida anotada**, não um loop de 6 minutos. Depois, a skill `/agent-spec-debt-resolution` recolhe a dívida acumulada num batch só.

@@ -462,6 +462,10 @@ Legenda: `[N]` Novo  `[M]` Modificado  `[R]` Referência
 
 ---
 
+## Status humano (`status.md`)
+
+Ao salvar o scope, atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Interação: `aguardando aprovação do scope`.
+
 ## Entrada
 
 `$ARGUMENTS` deve conter o caminho do `intent.md` aprovado (ex: `/docs/specs/features/{feature}/v1/intent.md`).

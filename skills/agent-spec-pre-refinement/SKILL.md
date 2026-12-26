@@ -364,6 +364,10 @@ Esse pré-refinamento representa corretamente a sua ideia? (sim / ajustar)
 - [ ] **Gatilhos (15.5)** de reclassificação listados
 - [ ] Arquivo salvo no path resolvido via `pre_refinement.path`
 
+## Status humano (`status.md`)
+
+Se a pasta `{feature}/{version}` já existir, crie ou atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Interação: `aguardando aprovação do pré-refinamento` ou o passo seguinte. O mínimo obrigatório continua sendo o plano; criar cedo é desejável.
+
 ---
 
 # Entrada

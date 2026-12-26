@@ -36,7 +36,7 @@ sidebar_position: 1
 | Artefato | Path resolvido | Consumido por |
 | --- | --- | --- |
 | `intent.md` | `minispec.intent.path` → `/docs/specs/features/{feature}/{version}/intent.md` | [agent-spec-minispec-generate-scope](minispec-generate-scope.md), [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md) |
-| `minispec_state.yaml` | `minispec.state.path` | [agent-spec-minispec-run-tasks](minispec-run-tasks.md) |
+| `_run/minispec_state.yaml` | `minispec.state.path` | [agent-spec-minispec-run-tasks](minispec-run-tasks.md) |
 
 ---
 
@@ -44,7 +44,7 @@ sidebar_position: 1
 
 ### FASE 0 — Pré-verificação
 
-Lê `pre-refinement.md` (se existir) e checa recomendação de framework. Se divergente, emite aviso não-bloqueante. Registra `source` no `minispec_state.yaml` (`recommended` / `overridden` / `no_discovery`).
+Lê `pre-refinement.md` (se existir) e checa recomendação de framework. Se divergente, emite aviso não-bloqueante. Registra `source` no `_run/minispec_state.yaml` (`recommended` / `overridden` / `no_discovery`).
 
 ### FASE 1 — Construção interativa do INTENT
 
@@ -57,7 +57,7 @@ Lê `pre-refinement.md` (se existir) e checa recomendação de framework. Se div
 
 ### FASE 2 — Salvamento e confirmação
 
-Resolve `minispec.intent.path`, salva a INTENT e pede confirmação ("Essa Intent representa o que você quer? sim/não"). Após o "sim", cria/atualiza `minispec_state.yaml` (steps: `intent=completed`, `tech_alignment`/`scope`/`task_plan`/`execution=pending`).
+Resolve `minispec.intent.path`, salva a INTENT e pede confirmação ("Essa Intent representa o que você quer? sim/não"). Após o "sim", cria/atualiza `_run/minispec_state.yaml` (steps: `intent=completed`, `tech_alignment`/`scope`/`task_plan`/`execution=pending`).
 
 ---
 

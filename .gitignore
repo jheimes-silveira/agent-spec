@@ -1,0 +1,34 @@
+# Sistema operacional
+__MACOSX/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temporários do framework (memória lazy do run)
+_run/tmp/
+**/_run/tmp/
+
+# Node / Python locais
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Segredos e credenciais locais de teste
+.env
+.env.*
+!.env.example
+**/.qa-e2e-test-users.local.json
+**/*credentials*.local.*
+
+# Logs
+*.log
+npm-debug.log*

@@ -120,7 +120,7 @@ O [Strategy Selector](../discovery/strategy-selector.md) recomenda automaticamen
 3. **Aprovação humana entre etapas** — Claude não avança para Tech Spec antes que você aprove o PRD.
 4. **Contexto mínimo** — spec carrega só o que a IA precisa para a próxima etapa, nada mais (ver [Contexto Mínimo](minimum-context.md)).
 5. **Gates automáticos** — toda task implementada passa por QA + Tech Review.
-6. **Débito-controlado** — críticos/altos sempre disparam correção; médios/baixos viram débito anotado em `qa-observations.md` (cleanup futuro via `/agent-spec-debt-resolution`). Veja [Gates e Loops](gates-loops.md).
+6. **Débito-controlado** — críticos, altos e médios sempre disparam correção; só baixos viram débito anotado em `_run/run-report.md` (cleanup futuro via `/agent-spec-debt-resolution`). Veja [Gates e Loops](gates-loops.md).
 
 ---
 

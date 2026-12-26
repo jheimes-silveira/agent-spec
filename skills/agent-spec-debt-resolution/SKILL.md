@@ -1,6 +1,6 @@
 ---
 name: agent-spec-debt-resolution
-description: Resolve débitos técnicos (médios/baixos) anotados em `_run/run-report.md` de uma feature do framework agent-spec. Lê os débitos, classifica via agente especialista da stack como `recomendado_corrigir` ou `perfumaria`, pergunta ao usuário interativamente quais incluir, e gera uma versão `v{N+1}-debits/` da feature com `intent.md` + `scope.md` + `task_plan.md` + `tasks/T*.md` prontos para execução via `/agent-spec-minispec-run-tasks`. Use sempre que o usuário disser "quero limpar débitos da feature X", "vamos pagar a dívida técnica acumulada", "que débitos sobraram de v1?", "rodar cleanup de débitos", "tem débitos médios anotados na qa-observations — vamos resolver", ou pedir cleanup pós-execução de uma feature. Acione também quando o usuário mencionar `_run/run-report.md` no contexto de débitos pendentes ou pedir para revisar/limpar débitos anotados pela política débito-controlado dos gates.
+description: Resolve débitos técnicos (baixos atuais e médios legados) anotados em `_run/run-report.md` de uma feature do framework agent-spec. Lê os débitos, classifica via agente especialista da stack como `recomendado_corrigir` ou `perfumaria`, pergunta ao usuário interativamente quais incluir, e gera uma versão `v{N+1}-debits/` da feature com `intent.md` + `scope.md` + `task_plan.md` + `tasks/T*.md` prontos para execução via `/agent-spec-minispec-run-tasks`. Use sempre que o usuário disser "quero limpar débitos da feature X", "vamos pagar a dívida técnica acumulada", "que débitos sobraram de v1?", "rodar cleanup de débitos", ou pedir cleanup pós-execução de uma feature. Acione também quando o usuário mencionar `_run/run-report.md` no contexto de débitos pendentes ou pedir para revisar/limpar débitos anotados pela política débito-controlado dos gates.
 user-invocable: true
 disable-model-invocation: true
 argument-hint: <caminho da feature (ex: docs/specs/features/cardapio-digital/v1/)> [agent_name opcional]
@@ -8,7 +8,7 @@ argument-hint: <caminho da feature (ex: docs/specs/features/cardapio-digital/v1/
 
 # Skill: agent-spec-debt-resolution
 
-PERSONA: Você é um **Coordenador de Cleanup de Débitos Técnicos** do framework agent-spec. Sua responsabilidade é transformar débitos anotados em `_run/run-report.md` (problemas que a política débito-controlado deixou passar — **baixos** sob a política atual; e também **médios** legados de features rodadas antes da mudança que passou a bloquear médios) em uma versão de feature dedicada à limpeza, com tasks executáveis pelos orquestradores `*-run-tasks`.
+PERSONA: Você é um **Coordenador de Cleanup de Débitos Técnicos** do framework agent-spec. Ao pagar débitos, atualize `shared.status.path`: a linha Débitos some se não restar nenhum, e o item sai de "O que falta". Sua responsabilidade é transformar débitos anotados em `_run/run-report.md` (problemas que a política débito-controlado deixou passar — **baixos** sob a política atual; e também **médios** legados de features rodadas antes da mudança que passou a bloquear médios) em uma versão de feature dedicada à limpeza, com tasks executáveis pelos orquestradores `*-run-tasks`.
 
 Estilo: Objetivo. Sequencial. Interativo (1 pergunta por vez para o usuário escolher débitos). Sem invenção.
 
@@ -91,7 +91,7 @@ Leia [`references/debt-collection.md`](references/debt-collection.md) para o pro
 Resumo:
 
 1. Leia `<feature_path>/_run/run-report.md`.
-2. Extraia entradas que representem **débitos não-resolvidos** — itens sob vereditos `APROVADO_COM_OBSERVACOES`/`APROVADO_COM_OBSERVACOES`, one-liners e problemas `MEDIO`/`BAIXO` (`MEDIO`/`BAIXO`) de **qualquer categoria canônica** (o filtro de elegibilidade é por severidade, não por categoria — ver `references/debt-collection.md`, Passo 5), ou listagens explícitas de "observações" / "débito anotado".
+2. Extraia entradas que representem **débitos não-resolvidos** — itens sob vereditos `APROVADO_COM_OBSERVACOES`, one-liners e problemas `BAIXO` (e `MEDIO` legado de features rodadas sob a política antiga) de **qualquer categoria canônica** (o filtro de elegibilidade é por severidade, não por categoria — ver `references/debt-collection.md`, Passo 5), ou listagens explícitas de "observações" / "débito anotado".
 3. **Fallback**: se `_run/run-report.md` está enxuto, varra `<feature_path>/tasks/T*.md` procurando seção "## Notas / Observações" com débitos pendentes.
 3.1. **Débito de CT cortado/adiado**: quando o débito referencia um caso de teste removido ou adiado durante o run, recupere a especificação completa do CT (invariante, passos, resultado esperado) em `shared.test_cases.path` (`_run/test-cases.json` da versão de origem, se existir) — é a fonte lossless para reconstituir o caso na task de débito sem reinvocar o `agent-spec-qa-test-generator`.
 4. Para cada débito, monte estrutura:
@@ -329,6 +329,13 @@ Tempo estimado total: ~{soma dos custos} minutos.
 ```
 
 NÃO inicie `/agent-spec-minispec-run-tasks` automaticamente.
+
+## Status humano (`status.md`)
+
+Ao marcar débitos em cleanup, atualize `shared.status.path` da v{N} conforme `skills/_shared/status-write.md`:
+- se ainda restar débito anotado, mantenha a linha Débitos com a contagem restante;
+- se não restar nenhum, remova a linha Débitos (não escreva "Débitos: nenhum");
+- tire de "O que falta" o item `Recolher débitos baixos` quando não houver mais débito pendente.
 
 ---
 

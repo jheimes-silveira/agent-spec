@@ -158,7 +158,7 @@ Tentativas: 3
 Última falha: CRIT-002 — circuit breaker estado inconsistente após N falhas
 
 JSON Gate 1 (Tentativa 3): { ... }
-Memória lazy: /docs/specs/features/{feature}/{version}/tasks/.tmp/T7.md
+Memória lazy: /docs/specs/features/{feature}/{version}/_run/tmp/T7.md
 Paths tocados: internal/psp/circuit_breaker.go, internal/psp/circuit_breaker_test.go
 
 Próximo passo: revisar manualmente. Edite a task e re-rode /agent-spec-sdd-run-tasks.
@@ -166,9 +166,9 @@ Próximo passo: revisar manualmente. Edite a task e re-rode /agent-spec-sdd-run-
 
 ---
 
-## Logs em qa-observations.md
+## Logs em _run/run-report.md
 
-Auto-escalações e tasks bloqueadas vão para `docs/specs/features/<feature>/<version>/qa-observations.md`:
+Auto-escalações e tasks bloqueadas vão para `docs/specs/features/<feature>/<version>/_run/run-report.md`:
 
 ```markdown
 ## 2026-04-28
@@ -190,6 +190,10 @@ Auto-escalações e tasks bloqueadas vão para `docs/specs/features/<feature>/<v
 | Tokens explodindo | qa_context.md ausente OU consolidação por camada não aplicada | Veja [qa_context](../advanced/qa-context.md) e [QA Consolidation](../advanced/qa-consolidation.md) |
 
 ---
+
+## Status humano
+
+A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), o orquestrador reescreve `docs/specs/features/{feature}/{version}/status.md`. Feature legada sem o arquivo: o run recria o índice e segue. No encerramento da versão, se `architectureDocs.enabled` for true, atualiza `docs/doc-architecture-technical/`.
 
 ## Próximos passos
 

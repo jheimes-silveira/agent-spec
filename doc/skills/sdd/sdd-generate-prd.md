@@ -37,7 +37,7 @@ sidebar_position: 1
 | Artefato | Path resolvido | Consumido por |
 | --- | --- | --- |
 | `prd.md` | `sdd.prd.path` → `/docs/prds/features/{feature}/{version}/prd.md` | [agent-spec-sdd-generate-tech-spec](sdd-generate-tech-spec.md), [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md) |
-| `sdd_state.yaml` | `sdd.state.path` → `/docs/specs/features/{feature}/{version}/sdd_state.yaml` | [agent-spec-sdd-run-tasks](sdd-run-tasks.md) (estado do pipeline) |
+| `_run/sdd_state.yaml` | `sdd.state.path` → `/docs/specs/features/{feature}/{version}/_run/sdd_state.yaml` | [agent-spec-sdd-run-tasks](sdd-run-tasks.md) (estado do pipeline) |
 
 ---
 
@@ -45,7 +45,7 @@ sidebar_position: 1
 
 ### FASE 0 — Pré-verificação
 
-Lê `pre-refinement.md` (se existir) e checa se a recomendação de framework é SDD. Se divergente, emite aviso não-bloqueante via `AskUserQuestion`. Registra `source` em `sdd_state.yaml`:
+Lê `pre-refinement.md` (se existir) e checa se a recomendação de framework é SDD. Se divergente, emite aviso não-bloqueante via `AskUserQuestion`. Registra `source` em `_run/sdd_state.yaml`:
 
 * `recommended` — usuário seguiu a recomendação
 * `overridden` — usuário divergiu
@@ -90,8 +90,8 @@ Se **qualquer** lista for não-vazia, a skill volta ao usuário (completar a cob
 Em seguida:
 
 * Resolve path via `sdd.prd.path` e salva o arquivo físico.
-* Cria `sdd_state.yaml` com `source` (recommended/overridden/no_discovery), feature e o bloco `steps` completo.
-* Estrutura do `sdd_state.yaml`:
+* Cria `_run/sdd_state.yaml` com `source` (recommended/overridden/no_discovery), feature e o bloco `steps` completo.
+* Estrutura do `_run/sdd_state.yaml`:
 
 ```yaml
 feature: "<nome da feature extraído da seção 1 do PRD>"

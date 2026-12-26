@@ -109,7 +109,7 @@ critical path / risk high)
 critérios de aceitação +  
 EXECUTA testes (CT-XX)"}}
         corrExec["Correção do executor  
-(memória lazy tasks/.tmp/)  
+(memória lazy _run/tmp/)  
 sempre re-QA"]
         gate2{{"Gate 2 — agent-spec-staff-  
 architecture-review  
@@ -128,8 +128,8 @@ segurança (recebe DIFF)"}}
         stage["git add determinístico  
 (ordem por ID da task)  
 Status: Concluído"]
-        qaobs[("qa-observations.md  
-débitos médios/baixos +  
+        qaobs[("_run/run-report.md  
+débitos baixos +  
 decisões de pipeline")]
         rulec[("rule-candidates.md  
 sinais de convenção")]
@@ -231,7 +231,7 @@ auditoria código ↔ docs do site"]
 * **Gate 1 rejeita** (críticos/altos) → Correção do executor com memória lazy → re-QA (máx 3 tentativas totais).
 * **Gate 2 rejeita** (`rejected`/`partial`) → `requires_qa_revalidation?` decide: re-QA completo (lógica mudou) ou direto a novo Tech Review (só code-review).
 * **3 tentativas esgotadas** → Task Bloqueada (run continua nas demais).
-* **Débito médio/baixo** → `qa-observations.md` → `/agent-spec-debt-resolution` gera `v{N+1}-debits/` e re-executa via `minispec-run-tasks`.
+* **Débito baixo** → `_run/run-report.md` → `/agent-spec-debt-resolution` gera `v{N+1}-debits/` e re-executa via `minispec-run-tasks`.
 
 ::: info 📝 Nota
 O miniSpec usa o **mesmo motor de execução** do SDD (lotes paralelos derivados, MAX_PARALLEL=4, guard de suítes E2E/integração que serializa os QAs). A diferença está na camada de especificação: Intent + Scope no lugar de PRD + Tech Spec.

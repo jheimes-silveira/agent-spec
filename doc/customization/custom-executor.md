@@ -5,7 +5,9 @@ sidebar_position: 1
 ---
 # Criar Agent Executor Custom
 
-O framework é **agnóstico de stack** — não inclui executor pronto. Você registra um agent especialista da sua stack em `.claude/agents/`. Os gates ([agent-spec-qa-validator](../agents/qa-validator.md), [agent-spec-staff-architecture-review](../agents/staff-architecture-review-agent.md), [agent-spec-qa-test-generator](../agents/qa-test-generator.md)) já vêm prontos e funcionam para qualquer executor.
+O framework é **agnóstico de stack** — não inclui executor de implementação pronto. Você registra um agent especialista da sua stack no diretório de agents do host. Os gates ([agent-spec-qa-validator](../agents/qa-validator.md), [agent-spec-staff-architecture-review](../agents/staff-architecture-review-agent.md), [agent-spec-qa-test-generator](../agents/qa-test-generator.md)) já vêm prontos e funcionam para qualquer executor.
+
+Não confunda com os papéis do ciclo de testes: o **QA runner** executa o plano de testes; o **fix runner** corrige defeitos. Esses dois nascem como templates e são materializados pelo wizard. O executor desta página implementa as tasks.
 
 ---
 

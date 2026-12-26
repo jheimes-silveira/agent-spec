@@ -10,6 +10,10 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 ## 🧭 Mapa de Navegação da Documentação
 
 ### Fundamentos & Introdução
+* [Instalação](getting-started/installation.md) — copiar o texto do wizard e colar no chat da IA.
+* [Perguntas do wizard](getting-started/wizard-questions.md) — o que cada pergunta da instalação significa e por que ela é feita.
+* [Quick Start](getting-started/quick-start.md) — primeira feature em 5 minutos.
+* [Primeira feature completa](getting-started/first-feature.md) — exemplo miniSpec ponta a ponta.
 * [O que o framework resolve](index.md) — Visão geral da dor e o valor de especificar antes de codar.
 * [Introdução](intro.md) — Filosofia e contexto do desenvolvimento com agentes.
 * [Prefácio — Como navegar esta documentação](prefacio.md) — Para quem é, trilhas de estudo e convenções.
@@ -132,6 +136,13 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 * [`/agent-spec-semantic-commit`](skills/shared/semantic-commit.md)
 * [`/agent-spec-testing-stack-bootstrap`](skills/shared/testing-stack-bootstrap.md)
 * [`/agent-spec-testing-best-practices`](skills/shared/testing-best-practices.md)
+* [`/agent-spec-guide`](skills/shared/guide.md)
+* [`/agent-spec-migrate-specs`](skills/shared/migrate-specs.md)
+* [`/agent-spec-generate-claude-md`](skills/shared/generate-claude-md.md)
+* [`/agent-spec-readme-generator`](skills/shared/readme-generator.md)
+* [`/agent-spec-install`](skills/shared/install.md)
+* [`/agent-spec-qa-cycle`](skills/shared/qa-cycle.md)
+* [`/agent-spec-architecture-docs`](skills/shared/architecture-docs.md)
 
 ---
 
@@ -140,6 +151,8 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 * [QA Validator](agents/qa-validator.md) — Gate 1: Validação funcional, comportamental e casos de teste.
 * [QA Test Generator](agents/qa-test-generator.md) — Geração de suítes de teste alinhadas aos critérios de aceitação.
 * [Staff Architecture Review Agent](agents/staff-architecture-review-agent.md) — Gate 2: Revisão arquitetural, conformidade com ADRs e regras globais.
+* [QA runner especializado](agents/qa-runner.md) — executa o plano de testes da feature.
+* [Desenvolvedor de correção](agents/fix-runner.md) — corrige defeitos e devolve para reteste.
 
 ---
 
@@ -148,6 +161,7 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 * [Execução TaskCard](pipeline/taskcard-run.md)
 * [Execução miniSpec](pipeline/minispec-run-tasks.md)
 * [Execução SDD](pipeline/sdd-run-tasks.md)
+* [Ciclo de QA, correção e reteste](pipeline/qa-cycle.md)
 
 ---
 
@@ -191,6 +205,8 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 * [Observabilidade de Estado](observability/state-files.md)
 * [Debug de Memória Temporária](observability/temp-memory-debug.md)
 * [Observações de QA](observability/qa-observations.md)
+* [status.md — índices humanos da spec e do ciclo de testes](observability/status.md)
+* [Documentação técnica de arquitetura](observability/architecture-docs.md)
 * [Guia de Estilo da Documentação](contributing/docs-style-guide.md)
 
 ---

@@ -12,6 +12,12 @@ paths:
   - ".claude/skills/agent-spec-challenge-spec/**"
   - ".claude/skills/agent-spec-backend-contract-handoff/**"
   - ".claude/skills/agent-spec-debt-resolution/**"
+  - ".claude/skills/agent-spec-install/**"
+  - ".claude/skills/agent-spec-qa-cycle/**"
+  - ".claude/skills/agent-spec-architecture-docs/**"
+  - ".claude/skills/agent-spec-guide/**"
+  - ".claude/skills/agent-spec-docs-sync/**"
+  - ".claude/skills/agent-spec-migrate-specs/**"
 ---
 
 # Regras Compartilhadas — Workflows agent-spec

@@ -29,7 +29,7 @@ A skill [agent-spec-minispec-generate-scope](../skills/minispec/minispec-generat
 
 **Persistência:** A variante é gravada em:
 
-* `minispec_state.yaml` (raiz + `steps.scope.variant`)
+* `_run/minispec_state.yaml` (raiz + `steps.scope.variant`)
 * Cabeçalho (campo `Variante`) do `scope.md`
 
 ---

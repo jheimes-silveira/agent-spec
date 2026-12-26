@@ -1006,6 +1006,12 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 
 ---
 
+## Status humano e documentação de arquitetura
+
+A cada transição (início da task, Gate 1, loop, Gate 2, bloqueio, débito, conclusão), reescreva `shared.status.path` conforme `skills/_shared/status-write.md`. Feature legada sem o arquivo: recrie, não aborte. Se a escrita falhar, reporte; o resume continua em `_run/`.
+
+No encerramento da versão: atualize `status.md`; leia `.agent-spec/install.json`; se `architectureDocs.enabled` for true, invoque `/agent-spec-architecture-docs`. Falha da Archify não desfaz o ciclo.
+
 ## Checklist Final (orquestrador, antes de encerrar)
 
 - [ ] Repositório git verificado no início

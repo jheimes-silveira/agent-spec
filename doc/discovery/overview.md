@@ -59,7 +59,7 @@ Contém:
 
 | Skill | Comportamento |
 | --- | --- |
-| [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) | Lê Seção 15; se recomendação ≠ SDD, emite aviso não-bloqueante e registra `source: overridden` em `sdd_state.yaml` |
+| [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) | Lê Seção 15; se recomendação ≠ SDD, emite aviso não-bloqueante e registra `source: overridden` em `_run/sdd_state.yaml` |
 | [agent-spec-minispec-generate-intent](../skills/minispec/minispec-generate-intent.md) | Idem para miniSpec |
 | [agent-spec-taskcard-generate](../skills/taskcard/taskcard-generate.md) | Idem para TaskCard |
 

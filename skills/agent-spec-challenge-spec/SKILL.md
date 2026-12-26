@@ -240,7 +240,7 @@ Para cada **decisão técnica significativa** que foi canonizada/justificada dur
 ### NÃO DEVE
 
 1. **NUNCA** operar sobre PRD, Intent, Task Plan ou TaskCard — fora de escopo.
-2. **NUNCA** modificar arquivos fora de: o próprio artefato (tech_spec.md/scope.md), os dois `domain-glossary.md` (global em `/docs/specs/` e feature em `/docs/specs/features/{feature}/`), append em `_run/workflow-report.md`, e o campo `steps.validation` do `_run/sdd_state.yaml`/`_run/minispec_state.yaml` (FASE 5 — somente esse campo).
+2. **NUNCA** modificar arquivos fora de: o próprio artefato (tech_spec.md/scope.md), os dois `domain-glossary.md` (global em `/docs/specs/` e feature em `/docs/specs/features/{feature}/`), append em `_run/workflow-report.md`, o campo `steps.validation` do `_run/sdd_state.yaml`/`_run/minispec_state.yaml` (FASE 5 — somente esse campo), e `shared.status.path` quando o challenge-spec tiver sido iniciado.
 3. **NUNCA** criar uma ADR diretamente — apenas sugerir; a criação é da `agent-spec-adr-create`.
 4. **NUNCA** prosseguir sem aguardar a resposta do usuário a cada `AskUserQuestion`.
 5. **NUNCA** ignorar conflitos com ADRs existentes — sinalize sempre, mesmo que o usuário queira manter a divergência (registre como exceção justificada).
@@ -248,6 +248,10 @@ Para cada **decisão técnica significativa** que foi canonizada/justificada dur
 7. **NUNCA** crie o glossário se nenhum termo foi canonizado na sessão (não-vazio é regra).
 
 ---
+
+## Status humano (`status.md`)
+
+Se o challenge-spec foi iniciado, atualize `shared.status.path` conforme `skills/_shared/status-write.md`. Interação: `challenge-spec em andamento` ou `challenge-spec concluído`.
 
 # Entrada
 

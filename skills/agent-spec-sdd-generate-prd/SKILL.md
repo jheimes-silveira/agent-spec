@@ -336,6 +336,10 @@ O PRD inclui uma **tabela de rastreabilidade** mapeando User Stories (US-XX) par
 - [ ] Nenhuma informação foi inventada ou deduzida
 - [ ] Pronto para criar o TECH_SPEC (COMO)
 
+## Status humano (`status.md`)
+
+Ao salvar o PRD, atualize `shared.status.path` se o arquivo existir; senão, pode criar cedo. Siga `skills/_shared/status-write.md`. Interação: `aguardando aprovação do PRD`.
+
 ---
 
 ## Entrada

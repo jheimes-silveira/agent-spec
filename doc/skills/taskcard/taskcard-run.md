@@ -38,11 +38,11 @@ Detalhes operacionais em [Pipeline — agent-spec-taskcard-run](../../pipeline/t
 | --- | --- | --- |
 | Código implementado (stage real via `git add`) | Repositório | Fechamento (Passo 5.5) — quando os gates **aplicáveis** aprovaram (`approved`/`approved_with_observations`; só QA para `[qa]`; pós-executor para `none`) |
 | `Status` na seção 1 da TaskCard (e linha do `task_plan.md`, se existir) | `taskcard.tasks.*` / `taskcard.task_plan.path` | `Em Progresso` (Passo 1.12) → `Concluído` (Passo 5.5.5) ou `Bloqueado` (Passo 6.1) |
-| `qa-observations.md` | `shared.qa_observations.path` | Auto-escalações e tasks bloqueadas |
+| `_run/run-report.md` | `shared.run_report.path` | Auto-escalações e tasks bloqueadas |
 | `base_sha` + sumário do executor | em memória do orquestrador (inline no prompt dos gates) | Após executor concluir; sem arquivo em disco |
 | `TC-{nn}.md` (memória lazy) | `shared.temp_memory.dir` | Apenas em rejeição |
 
-> O `{task_id}` para TaskCard usa o ID do frontmatter (ex.: `TC-001`). Logo: `docs/specs/features/<feature>/<v>/tasks/.tmp/TC-001.md` (lazy, só em rejeição).
+> O `{task_id}` para TaskCard usa o ID do frontmatter (ex.: `TC-001`). Logo: `docs/specs/features/<feature>/<v>/_run/tmp/TC-001.md` (lazy, só em rejeição).
 
 ---
 
@@ -62,7 +62,7 @@ Detalhes operacionais em [Pipeline — agent-spec-taskcard-run](../../pipeline/t
 
 Análogo aos outros orquestradores, mas para uma única TaskCard:
 
-1. **Inicialização**: valida git, cleanup memória stale, captura `base_sha`, **carrega o bloco "Disciplina do Executor (Iron Rules)"** da referência [`executor-discipline.md`](../../configuration/executor-discipline.md) (arquivo sob demanda em `references/` — symlink para o canônico do miniSpec; **não é rule**) para injeção no prompt do executor (passo 4). **Resume pós-interrupção** (Passo 5.0.1) — 4 sinais: memória lazy recente (`< 24h`); `Status: Em Progresso` na seção 1 (setado no Passo 1.12 e nunca fechado); diff não-staged nos paths declarados; **arquivo da §8.2 já existente como untracked**. Qualquer um aciona `AskUserQuestion` — retomar nos gates (usa `base_sha` da memória lazy; se ausente, recupera via grep da linha `[TC-[id]] base_sha=` persistida em `qa-observations.md`) / reexecutar do zero (`git checkout` nos modificados + deleção explícita de arquivos a criar que existam como untracked) / resolver manual. A persistência do `base_sha` em `qa-observations.md` acontece **após** o check de resume (Passo 5.0.2 — evita linha duplicada ambígua em re-run). **Valida dependências** (Passo 1.11): lê o `Status` das cards listadas em `Dependências`; se alguma ≠ `Concluído`, pergunta prosseguir/abortar. **Marca `Status: Em Progresso`** (Passo 1.12). **Instrumenta [rule mining](../shared/mine-rule-candidates.md)** (não-bloqueante): emite `pre_refinement_decision` para cada item da seção 11 do `pre-refinement.md` se existir; prepara consumo de `rule_candidates_emitidos[]` dos gates (passos 6 e 7); registra `executor_askquestion` e `exemplar_file_read` durante o passo 4. Arquivo `rule_candidates.md` é lazy; falhas de append são não-bloqueantes.
+1. **Inicialização**: valida git, cleanup memória stale, captura `base_sha`, **carrega o bloco "Disciplina do Executor (Iron Rules)"** da referência [`executor-discipline.md`](../../configuration/executor-discipline.md) (arquivo sob demanda em `references/` — symlink para o canônico do miniSpec; **não é rule**) para injeção no prompt do executor (passo 4). **Resume pós-interrupção** (Passo 5.0.1) — 4 sinais: memória lazy recente (`< 24h`); `Status: Em Progresso` na seção 1 (setado no Passo 1.12 e nunca fechado); diff não-staged nos paths declarados; **arquivo da §8.2 já existente como untracked**. Qualquer um aciona `AskUserQuestion` — retomar nos gates (usa `base_sha` da memória lazy; se ausente, recupera via grep da linha `[TC-[id]] base_sha=` persistida em `_run/run-report.md`) / reexecutar do zero (`git checkout` nos modificados + deleção explícita de arquivos a criar que existam como untracked) / resolver manual. A persistência do `base_sha` em `_run/run-report.md` acontece **após** o check de resume (Passo 5.0.2 — evita linha duplicada ambígua em re-run). **Valida dependências** (Passo 1.11): lê o `Status` das cards listadas em `Dependências`; se alguma ≠ `Concluído`, pergunta prosseguir/abortar. **Marca `Status: Em Progresso`** (Passo 1.12). **Instrumenta [rule mining](../shared/mine-rule-candidates.md)** (não-bloqueante): emite `pre_refinement_decision` para cada item da seção 11 do `pre-refinement.md` se existir; prepara consumo de `rule_candidates_emitidos[]` dos gates (passos 6 e 7); registra `executor_askquestion` e `exemplar_file_read` durante o passo 4. Arquivo `rule_candidates.md` é lazy; falhas de append são não-bloqueantes.
 2. **Parse frontmatter**: `model`, `risk`, `gates`.
 3. **Resolve modelo do executor** (declarado → heurística → default `sonnet`). Se `agent_name` ausente → **descoberta interativa** via `AskUserQuestion` (lista executores em `.claude/agents/`, exclui os 3 agents de gate, oferece "Default" = sentinel `__default__` → Agent sem `subagent_type`).
 4. **Invoca executor** (sempre via `Agent` — a variante "execução direta" foi removida). **O prompt do executor inclui sempre o bloco verbatim da Disciplina do Executor (6 Iron Rules, incluindo a Regra 6 — Lei do seam)** — o sub-agente roda em contexto isolado e não herda a referência. Violações da Regra 2 viram problemas `speculative_complexity` no Gate 2. O reforço de testes manda ler a doutrina completa (`SKILL.md` + `antipadroes.md` + `ai-escreve-testes.md` — os 7 gates).
@@ -86,9 +86,9 @@ Análogo aos outros orquestradores, mas para uma única TaskCard:
 ## Loops e correção
 
 * **Limite**: 3 tentativas TOTAIS compartilhadas.
-* **Memória lazy**: `/docs/specs/features/{feature}/{version}/tasks/.tmp/TC-{NN}.md` (criada apenas em rejeição; co-localizada com as taskcards).
+* **Memória lazy**: `/docs/specs/features/{feature}/{version}/_run/tmp/TC-{NN}.md` (criada apenas em rejeição; co-localizada com as taskcards).
 * **Auto-escala** sonnet→opus em retry/severity/critical_path/security_flags.
-* **Política débito-controlado**: críticos/altos rejeitam (loop); médios/baixos viram débito anotado em `qa-observations.md`.
+* **Política débito-controlado**: críticos, altos e médios bloqueiam (loop); só baixos viram débito anotado em `_run/run-report.md`.
 
 > Detalhes em [Gates e Loops](../../concepts/gates-loops.md).
 
@@ -141,7 +141,7 @@ Se `agent_name` é **omitido** no comando, a skill executa descoberta interativa
 
 1. Lista agentes em `.claude/agents/` (exclui `agent-spec-qa-validator`, `agent-spec-staff-architecture-review`, `agent-spec-qa-test-generator` — agentes reservados do framework).
 2. Apresenta via `AskUserQuestion` com opção `Default (orquestrador genérico)` inclusa.
-3. Persiste a escolha em `qa-observations.md` para auditoria.
+3. Persiste a escolha em `_run/run-report.md` para auditoria.
 
 Casos de uso:
 
@@ -206,4 +206,4 @@ Casos de uso:
 
 ## Configuração via framework-paths.md
 
-Paths usados: `taskcard.tasks.dir`, `taskcard.tasks.pattern`, `taskcard.task_plan.path` (opcional), `shared.qa_observations.path`, `shared.temp_memory.*`, `adr.index_file`. Veja [Path Templates](../../configuration/path-templates.md).
+Paths usados: `taskcard.tasks.dir`, `taskcard.tasks.pattern`, `taskcard.task_plan.path` (opcional), `shared.run_report.path`, `shared.temp_memory.*`, `adr.index_file`. Veja [Path Templates](../../configuration/path-templates.md).

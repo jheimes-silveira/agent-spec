@@ -91,5 +91,5 @@ description: "Respostas dos exercícios de fixação por Parte."
 ## Parte VIII
 
 1. **(Memória)** Não. A memória lazy (`T{N}.md` em `.tmp/`) é criada **apenas em rejeição de gate**. Aprovação na primeira tentativa não gera arquivo — é o "lazy": custo só quando há retrabalho.
-2. **(Auditoria)** Em `qa-observations.md` da feature, no log de **retry classification** daquela task. Esperaria encontrar `problemas_por_categoria`, os `overrides_ativos`, o `requires_qa_revalidation` calculado e a `justificativa` da decisão — o suficiente para distinguir bug do algoritmo de execução correta.
+2. **(Auditoria)** Em `_run/run-report.md` da feature, no log de **retry classification** daquela task. Esperaria encontrar `problemas_por_categoria`, os `overrides_ativos`, o `requires_qa_revalidation` calculado e a `justificativa` da decisão — o suficiente para distinguir bug do algoritmo de execução correta.
 3. **(State)** `overridden` diz que o Strategy Selector recomendou **outro** caminho e o usuário forçou este. É observacional (não muda o run), mas agregado ao longo de muitos runs revela se a heurística de recomendação está desalinhada com as escolhas reais do time.

@@ -193,9 +193,9 @@ Veja [agent-spec-adr-list](../skills/adr/adr-list.md) e [agent-spec-adr-show](..
 | Há `critical` | `rejected` |
 | QA retornou `REJEITADO` (sumário) | `skipped_qa_rejected` |
 
-> **Filosofia (dev sênior)**: bloqueia **risco arquitetural real** — violação de ADR clara, vulnerabilidade estrutural, acoplamento sistêmico (`critical` e `high`). Anota **débito de qualidade** — naming subótimo, duplicação leve, sugestão de legibilidade, ADR desatualizada (`medium` e `low`).
+> **Filosofia (dev sênior)**: bloqueia **risco arquitetural real** — violação de ADR clara, vulnerabilidade estrutural, acoplamento sistêmico (`critical` e `high`). Anota **débito de qualidade** — naming subótimo, duplicação leve, sugestão de legibilidade, ADR desatualizada (`low`).
 >
-> **`approved_with_observations` ≠ "ignorar"**: cada `medium`/`low` continua em `problems[]` com `suggested_fix`. O orquestrador propaga para [`qa-observations.md`](../observability/qa-observations.md) e a skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe o débito. **Não há re-loop por `medium`/`low`** — só `partial` ou `rejected` disparam loop.
+> **`approved_with_observations` ≠ "ignorar"**: cada `low` continua em `problems[]` com `suggested_fix`. O orquestrador propaga para [`_run/run-report.md`](../observability/qa-observations.md) e a skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) recolhe o débito. **Não há re-loop por `low`** — só `partial` ou `rejected` disparam loop.
 
 ---
 

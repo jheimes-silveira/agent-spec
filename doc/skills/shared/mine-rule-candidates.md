@@ -209,7 +209,7 @@ A skill sempre mostra:
 ## Skills relacionadas
 
 * [`agent-spec-curate-project-rules`](curate-project-rules.md) — decide se um candidato vira regra (teste de fricção + escopo).
-* [`agent-spec-debt-resolution`](debt-resolution.md) — recolhe débito acumulado de gates (médios/baixos); complementar à mineração de convenções implícitas.
+* [`agent-spec-debt-resolution`](debt-resolution.md) — recolhe débito acumulado de gates (baixos); complementar à mineração de convenções implícitas.
 
 ---
 

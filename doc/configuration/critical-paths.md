@@ -75,7 +75,7 @@ Veja [Auto-escalação](../advanced/auto-escalation.md).
 
 ## Inspecionando o que foi escalado
 
-Toda escalação é logada em `qa-observations.md` (path em `shared.qa_observations.path`):
+Toda escalação é logada em `_run/run-report.md` (path em `shared.run_report.path`):
 
 ```markdown
 ## 2026-04-28

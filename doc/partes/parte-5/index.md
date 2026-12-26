@@ -1,6 +1,6 @@
 ---
 title: "Parte V — A política débito-controlado"
-description: "Por que médio e baixo não reprovam, como o débito é anotado e como /agent-spec-debt-resolution fecha o ciclo."
+description: "Por que só o baixo não reprova, como o débito é anotado e como /agent-spec-debt-resolution fecha o ciclo."
 ---
 # Parte V — A política débito-controlado
 
@@ -14,7 +14,7 @@ A decisão mais distintiva — e menos óbvia — do framework: **nem todo probl
 
 A política
 
-Por que médio/baixo não reprovam. [Capítulo 15 →](capitulo-15.md)
+Por que só o baixo não reprova. [Capítulo 15 →](capitulo-15.md)
 
 Categorias e débito anotado
 

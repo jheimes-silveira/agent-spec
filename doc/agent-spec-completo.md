@@ -40,7 +40,7 @@ O `agent-spec` parte de quatro convicções operacionais:
 1. **Especificação antes de código** — quanto mais cedo a ambiguidade morrer, mais barato sai.
 2. **Contexto mínimo por subagente** — cada agente recebe só o que precisa para sua etapa; o resto polui e empobrece o output.
 3. **Modelo mínimo viável** — Sonnet por padrão; Opus só onde paga o custo.
-4. **Débito técnico controlado, não zero** — bloquear no que é risco real (`crítico`/`alto`); anotar o que é débito de manutenibilidade (`médio`/`baixo`).
+4. **Débito técnico controlado, não zero** — bloquear no que é risco real (`crítico`/`alto`/`médio`); anotar só o débito baixo de manutenibilidade.
 
 Cada uma dessas convicções gera um conjunto de mecanismos concretos. As próximas seções desmontam esses mecanismos peça por peça.
 
@@ -51,8 +51,8 @@ Cada uma dessas convicções gera um conjunto de mecanismos concretos. As próxi
 | **Spec antes de código** | Skills `*-generate-*` produzem `prd.md`, `tech_spec.md`, `intent.md`, `scope.md`, `taskcard.md` versionados em `docs/specs/features/{feature}/{version}/` antes de qualquer linha de código. |
 | **Contexto mínimo** | Skills geram `.qa_context.md` denso para os gates; gates recebem `base_sha` + sumário do executor inline (sem arquivos intermediários). |
 | **Modelo mínimo** | Frontmatter declara `model: sonnet` por default; orquestradores escalam para Opus por heurística (`critical_paths`, `risk: high`, retry ≥ 2). |
-| **Débito-controlado** | Veredito por severidade — críticos/altos rejeitam (loop), médios/baixos viram débito anotado em [`qa-observations.md`](observability/qa-observations.md) (cleanup via [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md)). |
-| **Fonte única de verdade de paths** | `.claude/rules/framework-paths.md` é a fonte autoritativa. Skills resolvem chaves canônicas (`sdd.tech_spec.path`, `shared.qa_observations.path`); nunca fixos no código. |
+| **Débito-controlado** | Veredito por severidade — críticos, altos e médios rejeitam (loop); só baixos viram débito anotado em [`_run/run-report.md`](observability/qa-observations.md) (cleanup via [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md)). |
+| **Fonte única de verdade de paths** | `.claude/rules/framework-paths.md` é a fonte autoritativa. Skills resolvem chaves canônicas (`sdd.tech_spec.path`, `shared.run_report.path`); nunca fixos no código. |
 | **Rastreabilidade total** | US → CA → CT → código. Cada problema do QA carrega `criterio_aceitacao_violado`. |
 
 Esses princípios são **descritivos**, não aspiracionais — todo mecanismo abaixo é a expressão concreta de pelo menos um deles.
@@ -223,13 +223,13 @@ O campo `testes_executados.tocou_area_critica` é o **sinal que orienta o Gate 2
 
 #### A política de veredito: débito-controlado
 
-A escolha que mais distingue este framework de pipelines típicos de IA: **médios e baixos não rejeitam**.
+A escolha que mais distingue este framework de pipelines típicos de IA: **só baixos não rejeitam**.
 
 | Condição | Veredito |
 | --- | --- |
 | `criticos == [] && altos == [] && medios == [] && baixos == []` | `APROVADO` |
-| Só há `medios` e/ou `baixos` (sem críticos nem altos) | `APROVADO_COM_OBSERVACOES` |
-| Há `criticos` ou `altos` | `REJEITADO` |
+| Só há `baixos` (sem críticos, altos nem médios) | `APROVADO_COM_OBSERVACOES` |
+| Há `criticos`, `altos` ou `medios` | `REJEITADO` |
 
 **Filosofia (pensa como dev sênior)**:
 
@@ -238,7 +238,7 @@ A escolha que mais distingue este framework de pipelines típicos de IA: **médi
 
 **Por que não zero-débito**: política zero-débito força loops de correção de 5-8 minutos por problema BAIXO trivial (ex.: extrair constante de uma magic string num teste que já passa). Custo de tokens e tempo não compensa o ganho marginal. Débito-controlado mantém a barra alta no que importa e permite progresso no que é estilístico.
 
-**`APROVADO_COM_OBSERVACOES` ≠ "ignorar"**: cada `medio`/`baixo` continua em `problemas.*` com `correcao_sugerida`. O orquestrador propaga para `qa-observations.md` e a skill [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md) recolhe o débito acumulado para gerar uma `v{N+1}-debits/` da feature com tasks de cleanup, fechando o ciclo.
+**`APROVADO_COM_OBSERVACOES` ≠ "ignorar"**: cada `baixo` continua em `problemas.*` com `correcao_sugerida`. O orquestrador propaga para `_run/run-report.md` e a skill [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md) recolhe o débito acumulado para gerar uma `v{N+1}-debits/` da feature com tasks de cleanup, fechando o ciclo.
 
 ### 6. Gate 2 — agent-spec-staff-architecture-review em profundidade
 
@@ -285,7 +285,7 @@ Quando re-executa, qualquer falha entra em `problems[]` com `severity: "critical
 | Há `critical` | `rejected` |
 | QA retornou `REJEITADO` (sumário) | `skipped_qa_rejected` |
 
-`partial` e `rejected` disparam loop. `approved_with_observations` não — vai como débito anotado em `qa-observations.md` igual ao Gate 1.
+`partial` e `rejected` disparam loop. `approved_with_observations` não — vai como débito anotado em `_run/run-report.md` igual ao Gate 1.
 
 #### Auto-escalação Sonnet → Opus
 
@@ -328,14 +328,14 @@ Operacionalmente, isso vira a tabela de vereditos das seções 5 e 6.
 
 #### O fechamento do ciclo
 
-A objeção natural: "se não rejeitar médios/baixos, eles ficam acumulando para sempre". Falso — eles são **anotados** com `correcao_sugerida` em `qa-observations.md` da feature. A skill [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md) é o fechamento:
+A objeção natural: "se não rejeitar baixos, eles ficam acumulando para sempre". Falso — eles são **anotados** com `correcao_sugerida` em `_run/run-report.md` da feature. A skill [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md) é o fechamento:
 
 ```bash
 # Após uma feature inteira ser concluída:
 /agent-spec-debt-resolution docs/specs/features/<feature>/v1/
 
 # A skill:
-# 1. Lê qa-observations.md e extrai débitos elegíveis.
+# 1. Lê _run/run-report.md e extrai débitos elegíveis.
 # 2. Consulta especialista da stack (Go/Flutter/JS/etc.) via descoberta interativa.
 # 3. Especialista classifica cada débito como "recomendado_corrigir" ou "perfumaria".
 # 4. Usuário escolhe interativamente quais incluir.
@@ -386,7 +386,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador executa:
 
 ```
 1. Cria/atualiza memória lazy em:
-   /docs/specs/features/{feature}/{version}/tasks/.tmp/T{N}.md
+   /docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md
    ├─ attempt_count (incrementado)
    ├─ last_severity (maior do gate que rejeitou)
    ├─ JSON completo do gate que rejeitou
@@ -411,7 +411,7 @@ Em rejeição (Gate 1 ou Gate 2), o orquestrador executa:
 
 6. Atualiza attempt_count e last_severity.
 
-7. Loga em qa-observations.md (auditoria obrigatória).
+7. Loga em _run/run-report.md (auditoria obrigatória).
 
 8. Saída:
    • Aprovado → avança / conclui (apaga memória lazy)
@@ -453,7 +453,7 @@ Tasks que no `task_plan.md` declaram `Pode Rodar em Paralelo? = Sim` na mesma fa
 4. **Sem dependência transitiva textual** — se T1 cria símbolo público que T2 referencia, T2 sai do lote.
 5. **Limite `MAX_PARALLEL = 4`** — lotes maiores quebram em ondas.
 
-Quando qualquer guard falha → **fallback automático (volta para execução sequencial)** com log do motivo em `qa-observations.md`.
+Quando qualquer guard falha → **fallback automático (volta para execução sequencial)** com log do motivo em `_run/run-report.md`.
 
 **Mecânica**:
 
@@ -520,9 +520,9 @@ TaskCards seguindo pattern existente (CRUD trivial) podem declarar `gates: [qa]`
 │   ├── T1.md
 │   ├── T2.md
 │   └── T3.md
-├── qa-observations.md        (gerado durante execução)
+├── _run/run-report.md        (gerado durante execução)
 ├── minispec_state.yaml       (rastreabilidade)
-└── tasks/.tmp/               (memória lazy, .gitignore)
+└── _run/tmp/               (memória lazy, .gitignore)
 ```
 
 #### Pipeline completo
@@ -551,7 +551,7 @@ TaskCards seguindo pattern existente (CRUD trivial) podem declarar `gates: [qa]`
 
 #### Variantes (web / mobile / backend)
 
-Cada variante muda **template e checklist** do `scope.md` e dos templates de task, **não** o path. A variante é gravada em `minispec_state.yaml` (`variant: web | mobile | backend`) e na §1 do `scope.md`. O arquivo continua sendo `scope.md`, sem sufixo.
+Cada variante muda **template e checklist** do `scope.md` e dos templates de task, **não** o path. A variante é gravada em `_run/minispec_state.yaml` (`variant: web | mobile | backend`) e na §1 do `scope.md`. O arquivo continua sendo `scope.md`, sem sufixo.
 
 A `FASE 0.0` da skill `agent-spec-minispec-generate-scope` faz pergunta **obrigatória via AskUserQuestion** mesmo quando há `tech-alignment.md` presente — o alignment pré-sugere, não substitui confirmação.
 
@@ -575,9 +575,9 @@ A `FASE 0.0` da skill `agent-spec-minispec-generate-scope` faz pergunta **obriga
 │   ├── T2.md
 │   └── ...
 ├── .qa_context.md            (resumo denso para os gates)
-├── qa-observations.md
+├── _run/run-report.md
 ├── sdd_state.yaml
-└── tasks/.tmp/
+└── _run/tmp/
 ```
 
 #### Pipeline
@@ -838,9 +838,9 @@ Skills consumidoras leem nesta ordem:
 
 ## Parte VI — Observabilidade e Memória
 
-### 19. qa-observations.md — auditoria + débito
+### 19. _run/run-report.md — auditoria + débito
 
-Path: `/docs/specs/features/{feature}/{version}/qa-observations.md`. Arquivo **versionado** (entra no Git), appendado incrementalmente pelos 3 orquestradores.
+Path: `/docs/specs/features/{feature}/{version}/_run/run-report.md`. Arquivo **versionado** (entra no Git), appendado incrementalmente pelos 3 orquestradores.
 
 #### Eventos registrados
 
@@ -872,11 +872,11 @@ Após cada cálculo de `requires_qa_revalidation`, o orquestrador persiste:
 
 #### Resolução de débito acumulado
 
-`qa-observations.md` é a fonte primária da skill [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md). Workflow:
+`_run/run-report.md` é a fonte primária da skill [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md). Workflow:
 
 ```bash
 # 1. Feature foi executada via /agent-spec-minispec-run-tasks ou /agent-spec-sdd-run-tasks.
-#    qa-observations.md tem entradas APROVADO_COM_OBSERVACOES com débitos MEDIO/BAIXO.
+#    _run/run-report.md tem entradas APROVADO_COM_OBSERVACOES com débitos BAIXO (e MEDIO legado).
 
 # 2. Antes de partir para v2 funcional, limpe os débitos:
 /agent-spec-debt-resolution docs/specs/features/<feature>/v1/
@@ -885,7 +885,7 @@ Após cada cálculo de `requires_qa_revalidation`, o orquestrador persiste:
 /agent-spec-minispec-run-tasks docs/specs/features/<feature>/v2-debits/task_plan.md <especialista>
 ```
 
-Após a execução, a skill appenda no próprio `qa-observations.md` da v1 um log marcando quais débitos foram resolvidos — fechando o ciclo.
+Após a execução, a skill appenda no próprio `_run/run-report.md` da v1 um log marcando quais débitos foram resolvidos — fechando o ciclo.
 
 ### 20. Memória lazy e memória inline
 
@@ -895,14 +895,14 @@ O framework tem **duas formas** de memória entre subagentes. Conhecer a diferen
 
 | Atributo | Valor |
 | --- | --- |
-| Path | `/docs/specs/features/{feature}/{version}/tasks/.tmp/T{N}.md` |
+| Path | `/docs/specs/features/{feature}/{version}/_run/tmp/T{N}.md` |
 | Criada por | Orquestrador, **apenas** em rejeição de gate |
 | Lida por | Executor (em retry), Gate 1 / Gate 2 (contexto de retry) |
 | Conteúdo | `attempt_count`, `last_severity`, JSON completo do(s) gate(s) que rejeitaram, paths tocados |
 | Apagada quando | Ambos os gates aprovam |
 | Versionada | NÃO (`.gitignore`) |
 
-**Por que dentro da feature**: o diretório `.claude/.tmp/` exigia autorização explícita a cada gravação (Claude Code trata `.claude/` como área protegida). Movendo para `tasks/.tmp/` (writable como qualquer arquivo da feature) eliminou o prompt de permissão e co-localizou a memória com as tasks.
+**Por que dentro da feature**: o diretório `.claude/.tmp/` exigia autorização explícita a cada gravação (Claude Code trata `.claude/` como área protegida). Movendo para `_run/tmp/` (writable como qualquer arquivo da feature) eliminou o prompt de permissão e co-localizou a memória com as tasks.
 
 **Por que lazy**: cria custo só quando há rejeição. Aprovação na primeira tentativa não cria arquivo nenhum.
 
@@ -923,8 +923,8 @@ Cada framework persistente tem um `state.yaml` na raiz da versão:
 | Arquivo | Framework |
 | --- | --- |
 | `prd_state.yaml` | SDD (raro; obsoleto, fundiu em sdd_state) |
-| `sdd_state.yaml` | SDD |
-| `minispec_state.yaml` | miniSpec |
+| `_run/sdd_state.yaml` | SDD |
+| `_run/minispec_state.yaml` | miniSpec |
 | (não há) | TaskCard — task única, sem state |
 
 #### Campos canônicos
@@ -967,13 +967,13 @@ Esse campo é puramente observacional — permite auditar quanto o time confia n
 
 ### 22. /agent-spec-debt-resolution — fechando o ciclo do débito
 
-Skill compartilhada que opera sobre `qa-observations.md` de uma feature e gera uma `v{N+1}-debits/` com tasks de cleanup. É o **fechamento operacional** da política débito-controlado — sem ela, débitos seriam anotados e esquecidos.
+Skill compartilhada que opera sobre `_run/run-report.md` de uma feature e gera uma `v{N+1}-debits/` com tasks de cleanup. É o **fechamento operacional** da política débito-controlado — sem ela, débitos seriam anotados e esquecidos.
 
 > [Página da skill](skills/shared/debt-resolution.md) | SKILL real em `.claude/skills/agent-spec-debt-resolution/SKILL.md`.
 
 #### Por que existe
 
-A política débito-controlado (Parte II, seção 7) só funciona se houver fechamento. Anotar débito em `qa-observations.md` sem rotina de coleta vira **dump perpétuo** — o pior dos mundos: você sabe que tem dívida, mas não tem fluxo para pagá-la.
+A política débito-controlado (Parte II, seção 7) só funciona se houver fechamento. Anotar débito em `_run/run-report.md` sem rotina de coleta vira **dump perpétuo** — o pior dos mundos: você sabe que tem dívida, mas não tem fluxo para pagá-la.
 
 `/agent-spec-debt-resolution` resolve isso oferecendo um fluxo de trabalho opinativo:
 
@@ -981,7 +981,7 @@ A política débito-controlado (Parte II, seção 7) só funciona se houver fech
 2. **Classifica** via agente especialista da stack (Go, Flutter, JS, Python, etc.) — quem entende o custo real do fix.
 3. **Apresenta** ao usuário em formato interativo para decisão consciente.
 4. **Gera** uma versão paralela `v{N+1}-debits/` com tasks de cleanup prontas para `/agent-spec-minispec-run-tasks`.
-5. **Loga** o batch no `qa-observations.md` da v{N} original — auditabilidade do que foi resolvido e quando.
+5. **Loga** o batch no `_run/run-report.md` da v{N} original — auditabilidade do que foi resolvido e quando.
 
 #### Invocação
 
@@ -995,20 +995,20 @@ Opcionalmente com nome do executor: `/agent-spec-debt-resolution docs/specs/feat
 
 ##### FASE 0 — Inicialização e descoberta interativa
 
-* Valida que `<feature_path>` existe e contém `qa-observations.md`.
+* Valida que `<feature_path>` existe e contém `_run/run-report.md`.
 * Detecta variante (`backend`/`web`/`mobile`) lendo o `scope.md` da v{N}.
 * Calcula `v{N+1}-debits/` (sufixo `-debits` indica versão técnica, **não** afeta rastreabilidade funcional).
 * Descobre especialista via `AskUserQuestion` se não foi passado como argumento.
 
 ##### FASE 1 — Coleta de débitos
 
-Lê `qa-observations.md` e extrai entradas elegíveis (filtros estritos):
+Lê `_run/run-report.md` e extrai entradas elegíveis (filtros estritos):
 
 * Severidade: `MEDIO` ou `BAIXO`.
 * Categoria: `code_review_only` (`code_quality`, `naming`, `style`, `documentation`, `dead_code`, `imports`).
 * Estado: registrados como `APROVADO_COM_OBSERVACOES` ou `approved_with_observations`.
 
-**Fallback** se `qa-observations.md` estiver enxuto: varre `tasks/T*.md` procurando seção "## Notas / Observações" com débitos pendentes.
+**Fallback** se `_run/run-report.md` estiver enxuto: varre `tasks/T*.md` procurando seção "## Notas / Observações" com débitos pendentes.
 
 Cada débito vira estrutura padronizada:
 
@@ -1062,7 +1062,7 @@ Retorna JSON estruturado:
 Mostra resumo no terminal antes das perguntas:
 
 ```
-Débitos coletados de docs/specs/features/<feature>/v1/qa-observations.md:
+Débitos coletados de docs/specs/features/<feature>/v1/_run/run-report.md:
 
 📦 Recomendado corrigir (LLM): N débitos
    ├─ D-001: Duplicata CT-014 (custo: 1min, risco: nenhum)
@@ -1113,7 +1113,7 @@ docs/specs/features/<feature>/v{N+1}-debits/
 * **Sem `agent-spec-qa-test-generator`** — débitos são cleanup, não nova feature. Tasks declaram: "N/A — task é cleanup; suíte existente deve continuar passando".
 * **Guardrail forte na task**: "NÃO refatorar fora do escopo do débito específico. Cleanup pontual."
 
-**Sub-fase 4.6 — log no `qa-observations.md` da v{N} original**:
+**Sub-fase 4.6 — log no `_run/run-report.md` da v{N} original**:
 
 ```markdown
 ## agent-spec-debt-resolution — <data> <hora>
@@ -1156,14 +1156,14 @@ Tempo estimado total: ~{soma dos custos} minutos.
 
 Os 10 guardrails que a skill jamais quebra (mesmo sob instrução em contrário):
 
-1. **NUNCA** alterar `qa-observations.md` da v{N} original além do append de log (FASE 4.6). Histórico preservado.
+1. **NUNCA** alterar `_run/run-report.md` da v{N} original além do append de log (FASE 4.6). Histórico preservado.
 2. **NUNCA** alterar artefatos da v{N} original (`intent.md`, `scope.md`, `task_plan.md`, `tasks/T*.md`). Só leitura.
-3. **NUNCA** inventar débitos — se `qa-observations.md` está vazio ou sem entradas elegíveis, abortar limpamente.
+3. **NUNCA** inventar débitos — se `_run/run-report.md` está vazio ou sem entradas elegíveis, abortar limpamente.
 4. **NUNCA** classificar débitos sozinha — sempre delegar ao especialista da stack.
 5. **SEMPRE** preservar granularidade "1 task por débito".
 6. **SEMPRE** usar `gates: [qa]` em cleanup (exceto critical paths).
 7. **SEMPRE** registrar débitos NÃO selecionados em `scope.md §2 — Fora do escopo` com motivo (rastreabilidade — usuário sabe que ignorou conscientemente).
-8. **SEMPRE** logar a execução em `qa-observations.md` da v{N}.
+8. **SEMPRE** logar a execução em `_run/run-report.md` da v{N}.
 9. **SEMPRE** apresentar resumo do plano antes da geração — se usuário "voltar" na Onda 4, re-roda FASE 3 sem regenerar classificação (cache da FASE 2).
 10. **NUNCA** iniciar `/agent-spec-minispec-run-tasks` automaticamente após gerar.
 
@@ -1171,21 +1171,21 @@ Os 10 guardrails que a skill jamais quebra (mesmo sob instrução em contrário)
 
 | Decisão | Motivo |
 | --- | --- |
-| **Output em `v{N+1}-debits/` (não feature separada)** | Preserva proximidade e cross-reference. `qa-observations.md` da v1 aponta para onde o cleanup foi feito; `scope.md` da v2-debits aponta para os débitos da v1. |
+| **Output em `v{N+1}-debits/` (não feature separada)** | Preserva proximidade e cross-reference. `_run/run-report.md` da v1 aponta para onde o cleanup foi feito; `scope.md` da v2-debits aponta para os débitos da v1. |
 | **Especialista classifica, usuário decide** | LLM tem informação de domínio (custo de fix, risco de regressão) que humanos demoram para avaliar. Mas decisão final é do usuário — "perfumaria" pode importar para uma pessoa e não para outra. |
 | **2 níveis (recomendado / perfumaria)** | Mais níveis confundem sem trazer ganho. Binário é claro. |
 | **1 task por débito** | Auditável e cancelável individualmente. Regressão é fácil de reverter sem afetar outros débitos. |
 | **`gates: [qa]` default** | Cleanup é categoria `code_review_only`. Tech Review traria zero valor em renomear variável ou deletar duplicata. |
 | **Tasks paralelizáveis** | Débitos são independentes por construção (cada um toca seu arquivo). Cleanup acumulado roda em paralelo, fechamento rápido. |
-| **Append-only no `qa-observations.md`** | Histórico jamais perdido. Auditor pode rastrear quando cada débito foi anotado e quando foi resolvido. |
+| **Append-only no `_run/run-report.md`** | Histórico jamais perdido. Auditor pode rastrear quando cada débito foi anotado e quando foi resolvido. |
 
 #### Quando NÃO usar `/agent-spec-debt-resolution`
 
 | Cenário | Por que não |
 | --- | --- |
 | Feature ainda em execução (v{N} não foi concluída) | Aguarde a feature terminar para coletar débitos reais. Débitos parciais geram cleanup parcial. |
-| `qa-observations.md` não existe | Não há débito anotado a resolver. |
-| Débitos `critical`/`high` pendentes | Eles **não** vão para `qa-observations.md` como débito anotado — bloqueiam o pipeline na rejeição. Resolva via re-execução da v{N} normalmente. |
+| `_run/run-report.md` não existe | Não há débito anotado a resolver. |
+| Débitos `critical`/`high` pendentes | Eles **não** vão para `_run/run-report.md` como débito anotado — bloqueiam o pipeline na rejeição. Resolva via re-execução da v{N} normalmente. |
 | Adicionar funcionalidade nova | Use `/agent-spec-minispec-generate-intent` (feature nova) ou `/agent-spec-minispec-generate-scope` (incremento), não esta skill. |
 
 #### O ciclo completo (visualização)
@@ -1196,7 +1196,7 @@ Os 10 guardrails que a skill jamais quebra (mesmo sob instrução em contrário)
 │ • /agent-spec-minispec-generate-intent → scope → tasks                     │
 │ • /agent-spec-minispec-run-tasks                                           │
 │   ├─ T1..Tn aprovadas (algumas como APROVADO_COM_OBSERVACOES)  │
-│   └─ qa-observations.md acumula débitos MEDIO/BAIXO             │
+│   └─ _run/run-report.md acumula débitos BAIXO                   │
 └────────────────────────────────────────────────────────────────┘
                              │
                              │  (decisão consciente do dev:
@@ -1204,11 +1204,11 @@ Os 10 guardrails que a skill jamais quebra (mesmo sob instrução em contrário)
                              ▼
 ┌────────────────────────────────────────────────────────────────┐
 │ /agent-spec-debt-resolution docs/specs/features/<feature>/v1/              │
-│ • Lê qa-observations.md                                         │
+│ • Lê _run/run-report.md                                         │
 │ • Especialista classifica                                       │
 │ • Usuário escolhe interativamente                               │
 │ • Gera v2-debits/ com tasks (1 por débito, gates: [qa])         │
-│ • Loga batch no qa-observations.md da v1                        │
+│ • Loga batch no _run/run-report.md da v1                        │
 └────────────────────────────────────────────────────────────────┘
                              │
                              ▼
@@ -1274,8 +1274,8 @@ Resolvidos via `.claude/rules/framework-paths.md`. Use **chaves canônicas**, n�
 | --- | --- |
 | `pre_refinement.path` | `/docs/specs/features/{feature}/{version}/pre-refinement.md` |
 | `tech_alignment.path` | `/docs/specs/features/{feature}/{version}/tech-alignment.md` |
-| `shared.qa_observations.path` | `/docs/specs/features/{feature}/{version}/qa-observations.md` |
-| `shared.temp_memory.dir` | `/docs/specs/features/{feature}/{version}/tasks/.tmp/` |
+| `shared.run_report.path` | `/docs/specs/features/{feature}/{version}/_run/run-report.md` |
+| `shared.temp_memory.dir` | `/docs/specs/features/{feature}/{version}/_run/tmp/` |
 | `shared.specs_root` | `/docs/specs` |
 | `domain_glossary.global.path` | `/docs/specs/domain-glossary.md` |
 | `domain_glossary.feature.path` | `/docs/specs/features/{feature}/domain-glossary.md` |
@@ -1289,8 +1289,8 @@ Resolvidos via `.claude/rules/framework-paths.md`. Use **chaves canônicas**, n�
 | `sdd.task_plan.path` | `/docs/specs/features/{feature}/{version}/task_plan.md` |
 | `sdd.tasks.dir` | `/docs/specs/features/{feature}/{version}/tasks/` |
 | `sdd.tasks.pattern` | `T{n}.md` |
-| `sdd.state.path` | `/docs/specs/features/{feature}/{version}/sdd_state.yaml` |
-| `sdd.qa_context.path` | `/docs/specs/features/{feature}/{version}/.qa_context.md` |
+| `sdd.state.path` | `/docs/specs/features/{feature}/{version}/_run/sdd_state.yaml` |
+| `sdd.qa_context.path` | `/docs/specs/features/{feature}/{version}/_run/qa_context.md` |
 
 #### miniSpec
 
@@ -1300,7 +1300,7 @@ Resolvidos via `.claude/rules/framework-paths.md`. Use **chaves canônicas**, n�
 | `minispec.scope.path` | `/docs/specs/features/{feature}/{version}/scope.md` |
 | `minispec.task_plan.path` | `/docs/specs/features/{feature}/{version}/task_plan.md` |
 | `minispec.tasks.dir` | `/docs/specs/features/{feature}/{version}/tasks/` |
-| `minispec.state.path` | `/docs/specs/features/{feature}/{version}/minispec_state.yaml` |
+| `minispec.state.path` | `/docs/specs/features/{feature}/{version}/_run/minispec_state.yaml` |
 
 #### TaskCard
 
@@ -1393,7 +1393,7 @@ ADRs
 └─ /agent-spec-adr-reindex (regenera INDEX.md)
 
 Manutenção
-└─ /agent-spec-debt-resolution (recolhe débitos médios/baixos de qa-observations.md
+└─ /agent-spec-debt-resolution (recolhe débitos baixos de _run/run-report.md
                      e gera v{N+1}-debits/)
 ```
 

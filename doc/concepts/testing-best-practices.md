@@ -73,7 +73,7 @@ Cada caso de teste gerado por agente DEVE atravessar:
 | 6 | **No Self-Set Mock Assertion** | Mock Budget Rule + nada de assertion em mock auto-setado |
 | 7 | **Negative Companion** | Caso positivo emparelhado com caso negativo |
 
-Detalhe verbatim em [.claude/skills/agent-spec-testing-best-practices/references/ai-escreve-testes.md](https://github.com/).
+Detalhe verbatim em [ai-escreve-testes.md](../../skills/agent-spec-testing-best-practices/references/ai-escreve-testes.md).
 
 ---
 
@@ -103,7 +103,7 @@ Detalhe verbatim em [.claude/skills/agent-spec-testing-best-practices/references
 | --- | --- | --- | --- |
 | **AP-29** | `tautological_assertion` | Brittleness / ALTO | T3 do run: `assert.True(strings.Contains(msg,"[ERROR]") || sendErr != nil)` — a 2ª cláusula era sempre verdadeira (o `require.Error` anterior já garantia), tornando a asserção infalível. **QA marcou MÉDIO (via AP-05), Tech Review marcou high** — divergência de rubrica. Agora é antipadrão próprio com severidade **ALTO/blocking alinhada entre os dois gates**: asserção que nunca pode falhar mascara regressão (Iron Law #1). Distinto de AP-05 (`vague_existence_assertion`): aqui é *infalível*, não só frouxo. |
 
-Todos os 29 estão em [.claude/skills/agent-spec-testing-best-practices/references/antipadroes.md](https://github.com/) com **gate question** (pergunta de detecção) e **fix** sugerido.
+Todos os 29 estão em [antipadroes.md](../../skills/agent-spec-testing-best-practices/references/antipadroes.md) com **gate question** (pergunta de detecção) e **fix** sugerido.
 
 ---
 
@@ -151,7 +151,7 @@ Ver [agent-spec-qa-test-generator (JSON de saída)](../agents/qa-test-generator.
    * Item em `problemas.{criticos|altos|medios|baixos}[]` (com `id`, `arquivo`, `linha`, `correcao_sugerida`).
    * O `problema_relacionado` em `testing_smells.*` aponta para o ID em `problemas.*` — assim o executor recebe contexto detalhado no loop de correção.
 
-Política débito-controlado: antipadrões críticos/altos (mock-driven confidence, retry-as-fix, snapshot-as-test, weakening test to pass, fixed sleep, etc.) **reprovam** a task. Antipadrões médios/baixos (brittle selector, vague existence assertion, magic strings, cleanup leve, duplicata semântica) passam como `APROVADO_COM_OBSERVACOES` com débito anotado em `qa-observations.md`.
+Política débito-controlado: antipadrões críticos/altos (mock-driven confidence, retry-as-fix, snapshot-as-test, weakening test to pass, fixed sleep, etc.) **reprovam** a task. Antipadrões baixos (brittle selector, vague existence assertion, magic strings, cleanup leve, duplicata semântica) passam como `APROVADO_COM_OBSERVACOES` com débito anotado em `_run/run-report.md`.
 
 Ver [agent-spec-qa-validator (Gate 1)](../agents/qa-validator.md).
 
@@ -174,7 +174,7 @@ Violação → `mock_budget_violado: true` no `testing_smells` + ALTO em `proble
 
 ## Disciplina de flakiness
 
-Taxonomia, quarentena com owner+deadline, métricas mínimas (`flaky_rate < 1-2%`, `mean_time_to_quarantine < 1h`). Detalhe em [.claude/skills/agent-spec-testing-best-practices/references/ci-flakiness.md](https://github.com/).
+Taxonomia, quarentena com owner+deadline, métricas mínimas (`flaky_rate < 1-2%`, `mean_time_to_quarantine < 1h`). Detalhe em [ci-flakiness.md](../../skills/agent-spec-testing-best-practices/references/ci-flakiness.md).
 
 Quando o `agent-spec-qa-validator` detecta indicadores de flakiness (presença de `sleep`, dependência de ordem, RNG não-determinístico, etc.), popula:
 

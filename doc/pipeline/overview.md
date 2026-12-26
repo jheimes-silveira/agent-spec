@@ -19,7 +19,7 @@ Os 3 orquestradores `*-run-tasks` (SDD, miniSpec, TaskCard) compartilham o **mes
 │                                                                       │
 │ FASE 0: Inicialização                                                │
 │   • Valida git (git rev-parse --is-inside-work-tree)                │
-│   • Cleanup memória stale (>24h em <feature>/<v>/tasks/.tmp/)       │
+│   • Cleanup memória stale (>24h em <feature>/<v>/_run/tmp/)       │
 │   • Resume pós-interrupção: se há task Em Progresso / memória lazy  │
 │     recente / diff não-staged → AskUserQuestion (retomar nos gates  │
 │     / reexecutar do zero / resolver manual)                         │
@@ -88,7 +88,7 @@ Os 3 orquestradores `*-run-tasks` (SDD, miniSpec, TaskCard) compartilham o **mes
 | --- | --- | --- | --- |
 | Input | `task_plan.md` + `[agent_name]` | `task_plan.md` + `[agent_name]` | TaskCard individual + `[agent_name]` |
 | Iteração | N tasks com grafo de dependências | N tasks com grafo de dependências | Uma task |
-| Estado | `sdd_state.yaml` | `minispec_state.yaml` | — (TaskCard avulsa) |
+| Estado | `_run/sdd_state.yaml` + `status.md` | `_run/minispec_state.yaml` + `status.md` | `status.md` (TaskCard avulsa) |
 | Memória temporária | `T{N}.md` (lazy, só em rejeição) | Idem | `TC-{NN}.md` (lazy, só em rejeição) |
 | `agent_name` | Opcional (descoberta interativa) | Opcional (descoberta interativa) | Opcional (descoberta interativa) |
 
@@ -97,10 +97,12 @@ Os 3 orquestradores `*-run-tasks` (SDD, miniSpec, TaskCard) compartilham o **mes
 * Gates (agent-spec-qa-validator + agent-spec-staff-architecture-review).
 * Loops e auto-escalação.
 * Memória lazy `T{N}.md` (só em rejeição) + `base_sha`/sumário do executor inline no prompt.
-* Política débito-controlado (críticos/altos rejeitam; médios/baixos viram débito anotado).
+* Política débito-controlado (críticos, altos e médios bloqueiam; só baixos viram débito anotado).
 * Fast-paths (`gates: none / [qa] / [qa, tech_review]`) — declarativos no frontmatter.
 * [Gates condicionais](../advanced/conditional-gates.md) (`requires_qa_revalidation`) — dinâmicos no loop de correção.
 * `git add` sem commit.
+* Reescrita de `status.md` a cada transição de task e de gate.
+* No encerramento da versão, atualização de `docs/doc-architecture-technical/` quando o recurso estiver habilitado.
 
 ---
 
@@ -127,7 +129,7 @@ Indicação clara de:
 Após 3 tentativas TOTAIS sem aprovação dos dois gates:
 
 1. Task marcada como `Bloqueada` em `task_plan.md`.
-2. Linha em `qa-observations.md` com:
+2. Linha em `_run/run-report.md` com:
    * `task_id`
    * JSONs dos gates da última tentativa
    * `attempt_count`
@@ -140,7 +142,7 @@ Após 3 tentativas TOTAIS sem aprovação dos dois gates:
 
 ## Ciclo completo (com cleanup de débitos)
 
-Após o pipeline rodar e a feature `v{N}` concluir, é comum sobrarem débitos `MEDIO`/`BAIXO` em categorias `code_review_only` anotados em `qa-observations.md` pela política débito-controlado. A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) fecha esse ciclo:
+Após o pipeline rodar e a feature `v{N}` concluir, é comum sobrarem débitos `BAIXO` (e `MEDIO` legado de features rodadas sob a política antiga) anotados em `_run/run-report.md` pela política débito-controlado. A skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md) fecha esse ciclo:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -156,7 +158,7 @@ Após o pipeline rodar e a feature `v{N}` concluir, é comum sobrarem débitos `
 │        ↓                                                         │
 │   /agent-spec-minispec-run-tasks (ou /agent-spec-sdd-run-tasks)  ← gates aqui          │
 │        ↓                                                         │
-│   [v{N} concluída; qa-observations.md tem débitos MEDIO/BAIXO]  │
+│   [v{N} concluída; _run/run-report.md tem débitos BAIXO]        │
 │        ↓                                                         │
 │   /agent-spec-debt-resolution docs/specs/features/<feature>/v{N}/   ← OPC. │
 │        ↓                                                         │
@@ -173,13 +175,13 @@ A skill `/agent-spec-debt-resolution` é **opcional**. Use quando:
 
 * Você acabou de rodar uma feature e quer limpar dívida antes de partir para v2 funcional.
 * O time decidiu rodar um "sprint de cleanup" sobre features estáveis.
-* O `qa-observations.md` acumulou ≥ 5 débitos `APROVADO_COM_OBSERVACOES`.
+* O `_run/run-report.md` acumulou ≥ 5 débitos `APROVADO_COM_OBSERVACOES`.
 
 Pule quando:
 
 * Feature ainda em execução.
 * Sem débitos anotados.
-* Débitos críticos/altos pendentes (esses **bloqueiam** o pipeline, não passam para `qa-observations.md`).
+* Débitos críticos/altos pendentes (esses **bloqueiam** o pipeline, não passam para `_run/run-report.md`).
 
 ---
 

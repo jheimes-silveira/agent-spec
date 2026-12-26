@@ -102,7 +102,7 @@ Para cada operação no escopo, descobre:
 * Side effects observáveis (eventos, jobs, cache invalidado).
 * Idempotência e cache (TTL? invalidação?).
 
-Usa o guia [`references/contract-discovery.md`](https://github.com/) da skill (padrões por linguagem/framework). Itens não confirmáveis → `[DÚVIDA]`.
+Usa o guia [`references/contract-discovery.md`](../../../skills/agent-spec-backend-contract-handoff/references/contract-discovery.md) da skill (padrões por linguagem/framework). Itens não confirmáveis → `[DÚVIDA]`.
 
 ### FASE 2 — Mapeamento de erros
 

@@ -1,6 +1,6 @@
 ---
 title: "Capítulo 16 — Categorias e o débito anotado"
-description: "revalidation_required vs code_review_only, e como qa-observations.md guarda a dívida sem perdê-la."
+description: "revalidation_required vs code_review_only, e como _run/run-report.md guarda a dívida sem perdê-la."
 ---
 # Capítulo 16 — Categorias e o débito anotado
 
@@ -43,9 +43,9 @@ em code_review_only?"}
   class G2 done
 ```
 
-## Onde o débito vive: qa-observations.md
+## Onde o débito vive: _run/run-report.md
 
-O arquivo `docs/specs/features/{feature}/{version}/qa-observations.md` é **versionado** (entra no Git) e appendado pelos orquestradores. Registra auto-escalações, critical paths, tasks BLOQUEADAS, **débito anotado** e o **log de retry classification**:
+O arquivo `docs/specs/features/{feature}/{version}/_run/run-report.md` é **versionado** (entra no Git) e appendado pelos orquestradores. Registra auto-escalações, critical paths, tasks BLOQUEADAS, **débito anotado** e o **log de retry classification**:
 
 ```markdown
 ### T{N} — retry classification
@@ -60,6 +60,6 @@ Esse log é **obrigatório**: sem ele, é impossível distinguir um bug do algor
 
 ## 📚 Aprofundamento na Referência
 
-* **[qa-observations.md](../../observability/qa-observations.md)** — todos os eventos registrados.
+* **[_run/run-report.md](../../observability/qa-observations.md)** — todos os eventos registrados.
 * **[Gates e Loops](../../concepts/gates-loops.md)** — a re-validação seletiva no loop.
 * **[Critical Paths](../../configuration/critical-paths.md)** — os overrides que forçam re-QA.

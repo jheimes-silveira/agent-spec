@@ -11,7 +11,7 @@ sidebar_position: 1
 
 ---
 
-## Os 3 agents inclusos no framework
+## Os 3 agents de gate inclusos no framework
 
 | Agent | Papel | Modelo default | Invocado por |
 | --- | --- | --- | --- |
@@ -19,7 +19,9 @@ sidebar_position: 1
 | [agent-spec-staff-architecture-review](staff-architecture-review-agent.md) | **Gate 2** — revisão arquitetural + ADRs + segurança profunda | Sonnet (escala Opus) | `*-run-tasks` (após Gate 1 aprovar) |
 | [agent-spec-qa-test-generator](qa-test-generator.md) | Geração de casos de teste de alto valor | Sonnet | Skills `*-generate-*` (durante criação de specs/tasks) |
 
-> **+ 1 executor** que **você registra** em `.claude/agents/` para a sua stack (Node, Python, Java, Flutter, …). O framework não inclui executor pronto — veja [Custom Executor](../customization/custom-executor.md).
+> **+ 1 executor** que **você registra** no diretório de agents do host para a sua stack (Node, Python, Java, Flutter, …). O framework não inclui executor de implementação pronto — veja [Custom Executor](../customization/custom-executor.md).
+>
+> O ciclo de testes usa outros dois papéis, materializados pelo wizard a partir de templates: [QA runner](qa-runner.md) e [fix runner](fix-runner.md).
 
 ---
 

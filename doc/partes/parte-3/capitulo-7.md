@@ -21,7 +21,7 @@ docs/specs/features/<feature>/<version>/
 ├── scope.md              (componentes, paths, padrões)
 ├── task_plan.md          (decomposição + ordem + paralelismo)
 ├── tasks/T1.md … Tn.md
-├── qa-observations.md    (gerado na execução)
+├── _run/run-report.md    (gerado na execução)
 └── minispec_state.yaml   (rastreabilidade)
 ```
 
@@ -44,7 +44,7 @@ flowchart TD
 
 ## Variantes: web, mobile, backend
 
-Cada variante muda **template e checklist** do `scope.md` e dos templates de task — **não** o path (o arquivo continua `scope.md`, sem sufixo). A variante é gravada em `minispec_state.yaml` (`variant: web | mobile | backend`) e na §1 do `scope.md`.
+Cada variante muda **template e checklist** do `scope.md` e dos templates de task — **não** o path (o arquivo continua `scope.md`, sem sufixo). A variante é gravada em `_run/minispec_state.yaml` (`variant: web | mobile | backend`) e na §1 do `scope.md`.
 
 ::: warning ⚠️ Armadilha comum
 A `FASE 0.0` da skill `agent-spec-minispec-generate-scope` **sempre** confirma a variante via `AskUserQuestion`, mesmo quando há `tech-alignment.md` presente. O alignment **pré-sugere**, não substitui a confirmação — assumir a plataforma errada propaga template e checklist incorretos até a hora de escrever os testes.

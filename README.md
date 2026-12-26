@@ -25,6 +25,22 @@
   <a href="doc/prefacio.md"><img src="https://img.shields.io/badge/Docs-Markdown%20no%20repo-1A1A1A?labelColor=D6006D" alt="Documentação em Markdown no repositório" /></a>
 </p>
 
+## Instalar
+
+> **Para instalar o AgentSpec, copie o texto abaixo e cole no chat da IA que você está usando.** A IA conduz o wizard.
+
+```text
+Instale o AgentSpec neste projeto.
+
+Origem: https://github.com/jheimes-silveira/agent-spec
+Use o wizard oficial de instalação.
+Faça as perguntas uma por vez e grave o framework na raiz deste projeto.
+```
+
+[O que cada pergunta do wizard significa e por que ela é feita](doc/getting-started/wizard-questions.md)
+
+Guia completo em [Instalação](doc/getting-started/installation.md).
+
 <p align="center">
   <img src="doc/img/fluxograma-visao-geral.gif" alt="Fluxograma animado do AgentSpec: comece pela conversa direta com a IA para aprender, explorar, debug ou decisão curta, sem artefato e sem gates; se a demanda crescer, a ideia estiver vaga ou você estiver indeciso sobre o caminho, invoque /agent-spec-pre-refinement com o que aprendeu e refine junto com a IA, com ancoragem no projeto, esqueleto de rumos validado por você, Tree of Thought e convergência separando fato, hipótese e dúvida; a IA mede a complexidade por amplitude, personas, novidade e decisão transversal nova, recomenda o caminho mais leve entre TaskCard, miniSpec ou SDD em ramificação OU, salva pre-refinement.md e mostra o comando exato sem iniciar sozinha, e você decide, com override respeitado e registrado; especificação com aprovação onde o caminho pede e testes delegados ao QA; execução por task com Gate 1 QA executando a suíte e Gate 2 Staff conferindo arquitetura e ADRs, reprovação em loop até 3 tentativas, só achados baixos virando débito anotado, bloqueio escalando para você e conclusão com git add sem commit" width="720" />
 </p>
@@ -34,7 +50,7 @@
 > **[Documentação oficial — https://agent-spec-doc.web.app](https://agent-spec-doc.web.app)**  
 > Guia completo no navegador: navegação, trilha de capacitação, diagramas e páginas interativas. No repositório, o mesmo conteúdo em Markdown está em [`doc/`](doc/README.md).
 
-O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA como o Claude Code. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **36 skills**, **3 agentes especializados**, **6 arquivos de regras** e **146 documentos** de documentação oficial — **[leia online](https://agent-spec-doc.web.app)** ou em [`doc/`](doc/README.md).
+O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **39 skills**, **3 agentes de gate**, templates de QA e correção, **6 arquivos de regras** e a documentação oficial — **[leia online](https://agent-spec-doc.web.app)** ou em [`doc/`](doc/README.md). Este repositório é o framework de Jheime Silveira para Spec-Driven Development com quality gates.
 
 > 🧭 **Tem dúvidas sobre o AgentSpec? Pergunte direto para a skill de guia.**
 >
@@ -81,23 +97,15 @@ Existe ainda a [conversa direta](doc/frameworks/conversa-direta.md), sem artefat
 4. **Gate 1, QA Validator:** valida critérios de aceite e casos de uso e é o único gate que executa a suíte de testes.
 5. **Gate 2, Staff Architecture Review:** valida arquitetura, qualidade, segurança e conformidade com as ADRs, as decisões arquiteturais registradas.
 6. **Loop de correção:** achados críticos, altos e médios bloqueiam e voltam ao executor, até 3 tentativas com escalada de modelo. Só os baixos viram débito anotado em `_run/run-report.md`, para cleanup futuro com `/agent-spec-debt-resolution`.
+7. **Acompanhamento:** o plano gera `docs/specs/features/{feature}/{version}/status.md`. O ciclo `/agent-spec-qa-cycle` fecha o plano de testes e grava `docs/plan-tests/features/{feature}/{version}/status.md`. Com a documentação de arquitetura habilitada, o fim do ciclo atualiza `docs/doc-architecture-technical/`.
 
 Detalhes em [Pipeline — Visão Geral](doc/pipeline/overview.md), [Gates e Loops](doc/concepts/gates-loops.md) e [Os Quatro Caminhos](doc/concepts/four-paths.md).
 
 ## Instalação e primeiro uso
 
-Pré-requisitos: Claude Code instalado e autenticado, `git` no projeto e um executor da sua stack registrado em `.claude/agents/`.
+A instalação começa no topo desta página: copie o texto do wizard e cole no chat da IA.
 
-```bash
-# 1. Clone o framework
-git clone https://github.com/jheimes-silveira/agent-spec.git
-
-# 2. Na raiz do seu projeto, copie skills, agentes e regras para .claude/
-mkdir -p .claude
-cp -r /caminho/para/agent-spec/agents .claude/
-cp -r /caminho/para/agent-spec/rules  .claude/
-cp -r /caminho/para/agent-spec/skills .claude/
-```
+O wizard varre o ambiente, aceita vários hosts, configura a especialização de QA e pergunta se a documentação de arquitetura fica habilitada. Novas versões são oferecidas por tag.
 
 Depois registre o executor da sua stack seguindo o [guia de executor customizado](doc/customization/custom-executor.md) e dispare a primeira demanda:
 
@@ -107,7 +115,7 @@ Depois registre o executor da sua stack seguindo o [guia de executor customizado
 
 > 🧭 **Travou em alguma etapa da instalação ou do primeiro uso?** Pergunte direto para a skill de guia com **`/agent-spec-guide`**, por exemplo: "como configuro o executor de stack da minha linguagem?" ou "qual skill executo depois do pré-refinamento?".
 
-Guia completo em [Instalação](doc/getting-started/installation.md), [Quick Start](doc/getting-started/quick-start.md) e [Primeira Feature Completa](doc/getting-started/first-feature.md).
+Guia completo em [Instalação](doc/getting-started/installation.md), [Perguntas do wizard](doc/getting-started/wizard-questions.md), [Quick Start](doc/getting-started/quick-start.md) e [Primeira Feature Completa](doc/getting-started/first-feature.md).
 
 ## Quality gates e princípios
 
@@ -126,8 +134,9 @@ Aprofunde em [Gates e Loops](doc/concepts/gates-loops.md), [Contexto Mínimo](do
 agent-spec/
 ├── agents/   # 3 agentes: QA Validator, Staff Architecture Review e QA Test Generator
 ├── rules/    # 6 arquivos de regras: paths canônicos, critical paths e governança
-├── skills/   # 36 skills executáveis (/agent-spec-*)
-└── doc/      # 146 documentos da documentação oficial
+├── skills/   # 39 skills executáveis (/agent-spec-*)
+├── tools/    # wizard de instalação, status.md e geração Archify
+└── doc/      # documentação oficial em Markdown
     ├── getting-started/  # instalação, quick start e primeira feature
     ├── frameworks/       # TaskCard, miniSpec, SDD, conversa direta e fluxogramas
     ├── discovery/        # pré-refinamento e Strategy Selector
@@ -153,7 +162,7 @@ Inclui o mapa completo do framework, trilha de capacitação, diagramas e págin
 ## Mapa da documentação
 
 **Começar agora**
-**[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
+[Instalar pelo chat da IA](#instalar) · **[Site — agent-spec-doc.web.app](https://agent-spec-doc.web.app)** · [Prefácio](doc/prefacio.md) · [Capítulo 0](doc/capitulo-0.md) · [Instalação](doc/getting-started/installation.md) · [Perguntas do wizard](doc/getting-started/wizard-questions.md) · [Quick Start](doc/getting-started/quick-start.md) · [Primeira Feature](doc/getting-started/first-feature.md) · [FAQ](doc/faq.md) · [Glossário](doc/glossary.md)
 
 **Escolher o caminho**
 [Frameworks — Visão Geral](doc/frameworks/overview.md) · [Conversa Direta](doc/frameworks/conversa-direta.md) · [TaskCard](doc/frameworks/taskcard.md) · [miniSpec](doc/frameworks/minispec.md) · [SDD](doc/frameworks/sdd.md) · [Strategy Selector](doc/discovery/strategy-selector.md) · [Pré-Refinamento](doc/discovery/pre-refinement.md)
@@ -170,7 +179,7 @@ Inclui o mapa completo do framework, trilha de capacitação, diagramas e págin
 Não. O peso do processo acompanha a demanda: conversa direta para explorar, TaskCard para 1 task, miniSpec para 1 a 3 histórias e SDD para feature complexa. O `/agent-spec-pre-refinement` recomenda o caminho.
 
 **O AgentSpec funciona com a minha stack?**
-Sim, ele é agnóstico de linguagem. Você registra um executor especialista da sua stack em `.claude/agents/` e os gates validam qualquer frente, backend, frontend ou mobile. Veja [Executor Customizado](doc/customization/custom-executor.md).
+Sim, ele é agnóstico de linguagem. Você registra um executor especialista da sua stack no diretório de agents do host e os gates validam qualquer frente, backend, frontend ou mobile. Veja [Executor Customizado](doc/customization/custom-executor.md).
 
 **Onde as specs ficam salvas?**
 Nos paths canônicos definidos nas rules, por exemplo `docs/specs/features/{feature}/{version}/` para os artefatos e `docs/prds/features/{feature}/{version}/prd.md` para o PRD do SDD. Para mudar, edite a rule do caminho, sem tocar nas skills.
@@ -185,4 +194,4 @@ Pergunte direto para a skill de guia: chame **`/agent-spec-guide`** no seu agent
 
 Criado por [Jheime Silveira](https://github.com/jheimes-silveira), com foco em engenharia de software confiável com IA.
 
-Licença ainda não declarada neste repositório.
+Licença: [MIT](LICENSE).

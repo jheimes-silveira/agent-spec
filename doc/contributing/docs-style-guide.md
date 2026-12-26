@@ -271,7 +271,7 @@ Padrão de tradução adotado:
 4. Adicione `partes/parte-N/exercicios.md` (extraia do PDF / gabarito).
 5. Atualize `sidebar.ts` substituindo o item "⏳ Em migração" pela lista expandida.
 6. Atualize a tabela de inventário acima.
-7. Rode `npm run build` antes de commitar.
+7. Confira os links internos relativos em `doc/` antes de commitar.
 :::
 
 ## Critério de aceitação para um capítulo migrado
@@ -283,16 +283,16 @@ Um capítulo está "pronto" quando satisfaz **todos**:
 3. **Pelo menos um callout** se houver decisão de design ou armadilha.
 4. **Pelo menos um diagrama Mermaid ou componente Vue** se houver fluxo, escala ou enumeração.
 5. **Seção 📚 Aprofundamento na Referência** linkando 1–3 docs técnicos.
-6. **Links internos verificados** com `npm run build` (build falha em link quebrado).
+6. **Links internos verificados** em `doc/` (link relativo quebrado impede o capítulo de ser considerado pronto).
 7. **Exercícios da Parte** com gabarito no Apêndice F.
 
 ## Fluxo de auditoria contínua
 
-Use a skill `/agent-spec-docs-sync` para detectar divergências entre código (`.claude/skills/`, `.claude/agents/`, `.claude/rules/`) e a documentação atual. Ela reporta:
+Use a skill `/agent-spec-docs-sync` para detectar divergências entre o código do host (`skills/`, `agents/`, `rules/` no clone; diretórios equivalentes no hospedeiro) e a documentação em `doc/`. Ela reporta:
 
 * Skills/agents/rules **sem doc** correspondente.
 * Docs que referenciam **flags/campos inexistentes** no código.
 * Capítulos do PDF **ainda não migrados**.
 * Links internos **quebrados**.
 
-Rode-a antes de cada release ou após qualquer mudança em `.claude/`.
+Rode-a antes de cada release ou após qualquer mudança em skills, agents ou rules.

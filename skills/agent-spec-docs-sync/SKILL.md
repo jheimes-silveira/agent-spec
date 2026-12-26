@@ -1,13 +1,14 @@
 ---
 name: agent-spec-docs-sync
 description: >-
-  Faz um pente fino na documentação do site (docs/site/docs) comparando com o
-  estado real do código em .claude/skills/, .claude/agents/ e .claude/rules/.
+  Faz um pente fino na documentação do repositório (doc/) comparando com o
+  estado real do código em skills/, agents/ e rules/ (ou no diretório de
+  skills/agents/rules do host em que estiver rodando).
   Reporta divergências (skill/agent/rule sem doc, doc com flag inexistente,
   capítulos da espinha narrativa pendentes de migração, links internos quebrados, ausência
   de callouts ou diagramas em capítulos da espinha narrativa) e propõe atualizações com
   diff revisável — nunca aplica sozinha. Use sempre que terminar uma alteração
-  em .claude/skills, .claude/agents ou .claude/rules; antes de cada release;
+  em skills/agents/rules do host; antes de cada release;
   ou periodicamente para evitar acúmulo de débito documental. Acione também
   quando o usuário disser "auditar docs", "pente fino na documentação",
   "checar se a doc reflete o código", "/agent-spec-docs-sync", "sincronizar docs" ou
@@ -29,20 +30,20 @@ A skill **NUNCA aplica sozinha**. Toda alteração passa por confirmação expl�
 
 | Fonte de verdade | Tipo | O que documenta |
 |---|---|---|
-| `.claude/skills/<slug>/SKILL.md` | Skill | Capacidade/comando disponível ao Claude |
-| `.claude/agents/<slug>.md` | Agent | Subagente especializado (gates, executores, geradores) |
-| `.claude/rules/*.md` | Rule | Regras carregadas no system-prompt |
-| `docs/site/docs/agent-spec-completo.md` | Espelho | **Fonte canônica da espinha narrativa** para esta auditoria (versão consolidada para fatiamento). O PDF original (`book_agent_spec/dist/agent-spec.pdf`) não é versionado neste repo — não dependa dele |
+| Diretório de skills do host (`skills/` no clone do framework; `.claude/skills/`, `.agents/skills/` ou equivalente no hospedeiro) | Skill | Capacidade/comando disponível ao agente |
+| Diretório de agents do host | Agent | Subagente especializado (gates, executores, geradores) |
+| Diretório de rules do host | Rule | Regras carregadas no system-prompt |
+| `doc/agent-spec-completo.md` | Espelho | **Fonte canônica da espinha narrativa** para esta auditoria. O site publicado em https://agent-spec-doc.web.app é outro artefato; não finja que `docs/site` existe neste clone |
 
 **Saída da auditoria mapeia para:**
 
 | Camada da documentação | Esperado | Caminho |
 |---|---|---|
-| 📖 Espinha narrativa | Capítulos fatiados do PDF | `docs/site/docs/{prefacio,capitulo-0,partes/parte-N/*,apendices/*}.md` |
-| 🔧 Referência — Skills | 1 página por skill | `docs/site/docs/skills/<grupo>/<slug>.md` |
-| 🔧 Referência — Agents | 1 página por agent | `docs/site/docs/agents/<slug>.md` |
-| 🔧 Referência — Configuração | Reflexo das rules | `docs/site/docs/configuration/*.md` + `docs/site/docs/concepts/framework-paths.md` |
-| 🔧 Referência — Pipeline/Advanced/Customization/Observability | Detalhamento técnico | `docs/site/docs/{pipeline,advanced,customization,observability}/*.md` |
+| 📖 Espinha narrativa | Capítulos fatiados do PDF | `doc/{prefacio,capitulo-0,partes/parte-N/*,apendices/*}.md` |
+| 🔧 Referência — Skills | 1 página por skill | `doc/skills/<grupo>/<slug>.md` |
+| 🔧 Referência — Agents | 1 página por agent | `doc/agents/<slug>.md` |
+| 🔧 Referência — Configuração | Reflexo das rules | `doc/configuration/*.md` + `doc/concepts/framework-paths.md` |
+| 🔧 Referência — Pipeline/Advanced/Customization/Observability | Detalhamento técnico | `doc/{pipeline,advanced,customization,observability}/*.md` |
 
 ---
 
@@ -57,7 +58,7 @@ Pergunte ao usuário **o escopo da auditoria** via `AskUserQuestion`:
 | **Completa** (recomendada antes de release) | Audita todas as 5 dimensões abaixo |
 | **Só código → docs** | Detecta skills/agents/rules novos ou modificados sem reflexo nas docs |
 | **Só espinha narrativa** | Detecta capítulos do PDF ainda não migrados ou desatualizados |
-| **Só links** | Apenas valida links internos (`npm run build` falha em quebrados) |
+| **Só links** | Apenas valida links internos relativos em `doc/` |
 
 A partir daqui, execute apenas as dimensões selecionadas.
 
@@ -67,16 +68,17 @@ Levante o inventário factual de cada fonte. **Não interprete** ainda.
 
 ```bash
 # Skills locais (excluir symlinks de outros repos)
-find .claude/skills -maxdepth 2 -name SKILL.md -not -path '*/node_modules/*' | sort
+# Use o diretório de skills/agents/rules do host. No clone do framework: skills/, agents/, rules/.
+find skills -maxdepth 2 -name SKILL.md -not -path '*/node_modules/*' | sort
 
 # Agents
-find .claude/agents -maxdepth 1 -name '*.md' | sort
+find agents -maxdepth 1 -name '*.md' | sort
 
 # Rules
-ls -1 .claude/rules/*.md
+ls -1 rules/*.md
 
 # Páginas de doc
-find docs/site/docs -name '*.md' -not -path '*/.vitepress/*' | sort
+find doc -name '*.md' | sort
 
 # Conteúdo do PDF (extraído como texto para casamento)
 # Use o PDF como referência conceitual; não o re-extraia se já houver versão recente.
@@ -88,7 +90,7 @@ Persista um inventário tabular em memória para a Fase 2 (não em disco).
 
 #### Dimensão 1 — Skills/Agents/Rules sem doc
 
-Para cada `SKILL.md`/agent/rule, verifique existência da página correspondente em `docs/site/docs/skills/<grupo>/<slug_doc>.md` (ou equivalente).
+Para cada `SKILL.md`/agent/rule, verifique existência da página correspondente em `doc/skills/<grupo>/<slug_doc>.md` (ou equivalente).
 
 **Mapeamento slug da pasta → slug da doc**: as pastas das skills usam o prefixo de distribuição `agent-spec-` (ex.: `agent-spec-sdd-generate-prd`); as páginas do site **não** usam o prefixo (ex.: `skills/sdd/sdd-generate-prd.md`). Derive `slug_doc = slug_pasta` **sem** o prefixo `agent-spec-`.
 
@@ -99,15 +101,15 @@ Para cada `SKILL.md`/agent/rule, verifique existência da página correspondente
 - `agent-spec-adr-*` → `skills/adr/`
 - Demais (`agent-spec-<resto>`) → `skills/shared/`
 
-**Agents**: mesma regra de strip do prefixo (`agent-spec-qa-validator.md` → `docs/site/docs/agents/qa-validator.md`), com uma exceção mapeada: `agent-spec-staff-architecture-review.md` → `agents/staff-architecture-review-agent.md`.
+**Agents**: mesma regra de strip do prefixo (`agent-spec-qa-validator.md` → `doc/agents/qa-validator.md`), com uma exceção mapeada: `agent-spec-staff-architecture-review.md` → `agents/staff-architecture-review-agent.md`.
 
 Produza item:
 
 ```yaml
 - tipo: skill_sem_doc
   severidade: alta
-  artefato: .claude/skills/agent-spec-foo-bar/SKILL.md
-  esperado: docs/site/docs/skills/<grupo>/foo-bar.md
+  artefato: skills/agent-spec-foo-bar/SKILL.md
+  esperado: doc/skills/<grupo>/foo-bar.md
   acao_sugerida: criar página da skill seguindo o gabarito da Referência
 ```
 
@@ -123,14 +125,14 @@ Cuidado: use **heurísticas simples** (presença/ausência de tokens), não embe
 
 #### Dimensão 3 — Capítulos da espinha narrativa pendentes
 
-**Derive o inventário do espelho** `docs/site/docs/agent-spec-completo.md` (fonte canônica): extraia os headings de capítulo/apêndice (`grep "^# \|^## "` no espelho) e compare com o estado em `docs/site/docs/` usando a convenção de paths:
+**Derive o inventário do espelho** `doc/agent-spec-completo.md` (fonte canônica): extraia os headings de capítulo/apêndice (`grep "^# \|^## "` no espelho) e compare com o estado em `doc/` usando a convenção de paths:
 
 | Elemento do espelho | Path esperado no site |
 |---|---|
-| Prefácio | `docs/site/docs/prefacio.md` |
-| Capítulo 0 | `docs/site/docs/capitulo-0.md` |
-| Capítulo N (dentro da Parte M) | `docs/site/docs/partes/parte-M/capitulo-N.md` (+ exercícios quando o espelho os tiver) |
-| Apêndice X | `docs/site/docs/apendices/X-*.md` |
+| Prefácio | `doc/prefacio.md` |
+| Capítulo 0 | `doc/capitulo-0.md` |
+| Capítulo N (dentro da Parte M) | `doc/partes/parte-M/capitulo-N.md` (+ exercícios quando o espelho os tiver) |
+| Apêndice X | `doc/apendices/X-*.md` |
 
 > **NÃO hardcode o inventário** (contagens de capítulos/apêndices fossilizam — o espelho é quem dita o que existe). Se um capítulo existe no site mas não no espelho, reporte como `espelho_desatualizado` (severidade media) em vez de pendência do site.
 
@@ -138,25 +140,21 @@ Para cada capítulo do espelho **ausente** no site, gere item `capitulo_pendente
 
 #### Dimensão 4 — Conformidade de gabarito (só capítulos da espinha narrativa)
 
-Para cada arquivo em `docs/site/docs/{prefacio,capitulo-0,partes/**,apendices/**}.md`, valide os 7 critérios do guia de estilo:
+Para cada arquivo em `doc/{prefacio,capitulo-0,partes/**,apendices/**}.md`, valide os 7 critérios do guia de estilo:
 
 1. Frontmatter com `title` (aspas se `:`) + `description`.
 2. Pergunta-guia + analogia âncora (só no `index.md` da Parte).
 3. ≥ 1 callout se há decisão de design ou armadilha.
 4. ≥ 1 diagrama Mermaid ou componente Vue se há fluxo/escala/enumeração.
 5. Seção `## 📚 Aprofundamento na Referência` com 1–3 links.
-6. Links internos válidos (verificável via `npm run build`).
+6. Links internos válidos em `doc/`.
 7. Exercícios da Parte com gabarito no Apêndice F.
 
 Cada critério falho gera item de severidade `baixa` (cosmético) ou `media` (perda de padrão).
 
 #### Dimensão 5 — Links internos quebrados
 
-Rode `npm run build` em `docs/site/`. Falha aponta link quebrado. Cada link inválido vira item severidade `alta`.
-
-```bash
-cd docs/site && npm run build 2>&1 | grep -E "(broken|missing|404|cannot find)" || echo "build ok"
-```
+Valide links internos relativos em `doc/**/*.md`. O site publicado (https://agent-spec-doc.web.app) é outro pipeline; não dependa de `docs/site` nem de `npm run build` neste clone. Cada link inválido vira item severidade `alta`.
 
 ### FASE 3 — Apresentação do relatório
 
@@ -198,8 +196,8 @@ Em seguida, **`AskUserQuestion` em 4 ondas** (mesmo padrão de `/agent-spec-debt
 Para cada item aprovado:
 
 1. **Gere o conteúdo** seguindo o gabarito apropriado:
-   - Skill nova → use `docs/site/docs/skills/<grupo>/<existing>.md` como template.
-   - Capítulo da espinha narrativa → use o gabarito do guia de estilo (`docs/site/docs/contributing/docs-style-guide.md`).
+   - Skill nova → use `doc/skills/<grupo>/<existing>.md` como template.
+   - Capítulo da espinha narrativa → use o gabarito do guia de estilo (`doc/contributing/docs-style-guide.md`).
 2. **Mostre o diff** (`git diff --no-index` contra `/dev/null` para arquivo novo, ou contra a versão atual).
 3. **Aguarde confirmação** antes de gravar.
 4. **Use `Write` ou `Edit`** para aplicar.
@@ -207,16 +205,16 @@ Para cada item aprovado:
 ::: danger 🚫 Guardrails invioláveis
 - **NUNCA** sobrescrever conteúdo conceitual existente sem confirmar.
 - **NUNCA** apagar página da Referência (URL pode estar bookmarked).
-- **NUNCA** rodar `npm run build` em modo silencioso — sempre mostrar o resultado.
+- **NUNCA** fingir que `docs/site` existe neste clone.
 - **SEMPRE** seguir as 7 regras do guia de estilo ao criar capítulo da espinha narrativa.
 - **SEMPRE** preservar URLs existentes; movimentação só com redirect ou link cruzado.
-- **SEMPRE** validar com `npm run build` ao final.
+- **SEMPRE** validar links internos de `doc/` ao final.
 :::
 
 ### FASE 5 — Validação e fechamento
 
 ```bash
-cd docs/site && npm run build
+# Conferir links relativos em doc/ e o checklist documental do CONTRIBUTING.md
 ```
 
 Se build passar, mostre resumo final:
@@ -230,8 +228,8 @@ Páginas atualizadas: B
 Build: OK (Z páginas geradas)
 
 Pendências de planejamento (INFO):
-- Migrar Parte III (5 capítulos) → docs/site/docs/partes/parte-3/
-- Migrar Parte IV (5 capítulos) → docs/site/docs/partes/parte-4/
+- Migrar Parte III (5 capítulos) → doc/partes/parte-3/
+- Migrar Parte IV (5 capítulos) → doc/partes/parte-4/
 - ...
 
 Próximo passo sugerido:
@@ -247,9 +245,8 @@ Se build falhar, **reverta as últimas mudanças** e reporte o erro ao usuário.
 | Cenário | Por quê |
 |---|---|
 | Documentação ainda em rascunho local (sem commit) | A skill audita o working tree — use após estabilizar |
-| `.claude/` em sincronização ativa (várias mudanças em curso) | Espere terminar para evitar relatório inconsistente |
-| Você quer migrar UMA Parte específica da espinha narrativa | Use diretamente o gabarito em `/contributing/docs-style-guide` — a skill é para auditoria, não para escrita criativa |
-| `docs/site/node_modules` ausente | Rode `npm install` antes — a skill depende de `npm run build` |
+| Skills/agents/rules em sincronização ativa (várias mudanças em curso) | Espere terminar para evitar relatório inconsistente |
+| Você quer migrar UMA Parte específica da espinha narrativa | Use diretamente o gabarito em `doc/contributing/docs-style-guide.md` — a skill é para auditoria, não para escrita criativa |
 
 ---
 
@@ -265,6 +262,6 @@ A skill produz:
 
 ## 📚 Referências internas
 
-- Guia de estilo: `docs/site/docs/contributing/docs-style-guide.md`
+- Guia de estilo: `doc/contributing/docs-style-guide.md`
 - Diretrizes em CLAUDE.md: seção "Diretrizes de documentação"
 - Inventário de migração: tabela "Inventário de migração" no guia de estilo

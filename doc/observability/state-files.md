@@ -5,7 +5,7 @@ sidebar_position: 1
 ---
 # Arquivos de Estado
 
-`sdd_state.yaml` e `minispec_state.yaml` rastreiam o progresso do pipeline de cada feature.
+`_run/sdd_state.yaml` e `_run/minispec_state.yaml` rastreiam o progresso do pipeline de cada feature.
 
 ---
 
@@ -15,14 +15,16 @@ Resolvidos via [framework-paths.md](../configuration/framework-paths.md):
 
 | Framework | Chave | Path resolvido |
 | --- | --- | --- |
-| SDD | `sdd.state.path` | `/docs/specs/features/{feature}/{version}/sdd_state.yaml` |
-| miniSpec | `minispec.state.path` | `/docs/specs/features/{feature}/{version}/minispec_state.yaml` |
+| SDD | `sdd.state.path` | `/docs/specs/features/{feature}/{version}/_run/sdd_state.yaml` |
+| miniSpec | `minispec.state.path` | `/docs/specs/features/{feature}/{version}/_run/minispec_state.yaml` |
 
-> TaskCard **não** tem state file — cada TaskCard é independente.
+> TaskCard **não** tem state file YAML — cada TaskCard é independente.
+
+O índice humano da spec é `shared.status.path` → `/docs/specs/features/{feature}/{version}/status.md`. O índice humano do ciclo de testes é `shared.test_status.path` → `/docs/plan-tests/features/{feature}/{version}/status.md`. Eles não substituem o YAML de máquina. Veja [status.md](status.md).
 
 ---
 
-## Estrutura — `sdd_state.yaml`
+## Estrutura — `_run/sdd_state.yaml`
 
 ```yaml
 feature: "backend-figurinhas-copa"
@@ -60,7 +62,7 @@ source_recommendation:
 
 ---
 
-## Estrutura — `minispec_state.yaml`
+## Estrutura — `_run/minispec_state.yaml`
 
 Estrutura análoga:
 
@@ -103,11 +105,11 @@ Permite medir taxa de aderência ao discovery ao longo do tempo.
 
 | Skill | Quando atualiza |
 | --- | --- |
-| [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) | Cria `sdd_state.yaml` com `prd: completed` |
+| [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) | Cria `_run/sdd_state.yaml` com `prd: completed` |
 | [agent-spec-sdd-generate-tech-spec](../skills/sdd/sdd-generate-tech-spec.md) | `tech_spec: completed` |
 | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) | `task_plan: completed`, `execution: pending` |
 | [agent-spec-sdd-run-tasks](../skills/sdd/sdd-run-tasks.md) | `execution: in_progress` (início) → `completed` (fim) |
-| [agent-spec-minispec-generate-intent](../skills/minispec/minispec-generate-intent.md) | Cria `minispec_state.yaml` |
+| [agent-spec-minispec-generate-intent](../skills/minispec/minispec-generate-intent.md) | Cria `_run/minispec_state.yaml` |
 | [agent-spec-minispec-generate-scope](../skills/minispec/minispec-generate-scope.md) | `scope: completed` |
 | [agent-spec-minispec-generate-tasks](../skills/minispec/minispec-generate-tasks.md) | `tasks: completed` |
 | [agent-spec-minispec-run-tasks](../skills/minispec/minispec-run-tasks.md) | `execution: in_progress` → `completed` |
@@ -118,7 +120,7 @@ Permite medir taxa de aderência ao discovery ao longo do tempo.
 
 * **Orquestradores** verificam que pré-requisitos estão completos antes de prosseguir.
 * **Comando de status** (se existir) imprime resumo legível.
-* **Você** ao retomar uma feature: `cat sdd_state.yaml` mostra onde parou.
+* **Você** ao retomar uma feature: leia o `status.md` de `docs/specs/` para o andamento da spec, o `status.md` de `docs/plan-tests/` para o ciclo de testes, e `_run/sdd_state.yaml` (ou `_run/minispec_state.yaml`) para o estado de máquina.
 
 ---
 
@@ -135,6 +137,6 @@ Ex.: se `current_step: tech_spec` e `steps.prd.status: completed`, basta rodar [
 
 ## Próximos passos
 
-* [qa-observations.md](qa-observations.md) — log de auto-escalações e bloqueios.
-* [Memória Temporária Debug](temp-memory-debug.md) — `docs/specs/features/{feature}/{version}/tasks/.tmp/`.
+* [_run/run-report.md](_run/run-report.md) — log de auto-escalações e bloqueios.
+* [Memória Temporária Debug](temp-memory-debug.md) — `docs/specs/features/{feature}/{version}/_run/tmp/`.
 * [Discovery — Overview](../discovery/overview.md) — onde `source` é definido.
