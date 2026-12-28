@@ -11,6 +11,7 @@ Todas as mudanças relevantes deste repositório são registradas aqui.
 - Com o recurso ativo, o ciclo de QA herda a conta do ambiente pelo id. Com desativado, o pré-flight atual permanece.
 - Path do cofre: rule `shared.environments.path` (padrão `docs/environments/`). Os JSON do cofre ficam fora do git.
 - Catálogo passa a 40 skills.
+- Documentação do Gate 2 alinhada: médios bloqueiam; só baixos viram débito anotado. O path do PRD volta a `docs/prds/`. O reindex de ADR resolve a rule no clone e nos hosts.
 
 ## v0.2.2 — 2026-12-26
 
