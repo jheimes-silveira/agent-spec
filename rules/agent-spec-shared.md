@@ -15,6 +15,7 @@ paths:
   - ".claude/skills/agent-spec-install/**"
   - ".claude/skills/agent-spec-qa-cycle/**"
   - ".claude/skills/agent-spec-architecture-docs/**"
+  - ".claude/skills/agent-spec-environments/**"
   - ".claude/skills/agent-spec-guide/**"
   - ".claude/skills/agent-spec-docs-sync/**"
   - ".claude/skills/agent-spec-migrate-specs/**"

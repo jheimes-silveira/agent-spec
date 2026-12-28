@@ -18,6 +18,9 @@ Paths (resolva pelas rules, nunca hardcode):
 - `shared.test_bugs.dir`
 - `shared.test_evidence.dir`
 - `shared.architecture_docs.path`
+- `shared.environments.path`
+
+Leia `skills/_shared/environments-inherit.md`. Com `environments.enabled` ativo, herde a conta do ambiente pelo id local (`user.<ambiente>.<papel>`). Com desativado, mantenha o pré-flight atual (arquivo gitignored ou pergunta na hora).
 
 ## Relação com o Gate 1
 
@@ -47,7 +50,8 @@ Nova execução, inclusive depois de um ciclo já concluído, só começa com a 
    - Só registrar o bug na doc
    - Já acionar o agente dev para executar a correção
 5. Grave ambientes e modo em `shared.test_status.path` e no plano da rodada. Na inicialização, liste todas as etapas do ciclo no Índice de acompanhamento e cada parte do recorte (`T-01`…`T-N`, e bugs no modo corrigir) no Índice de Desenvolvimento, conforme `skills/_shared/status-write.md`. Item de frente não escolhida fica fora do denominador desta execução.
-6. Despache o QA especializado (`especializacao.qaAgent`) com ambientes e modo.
+6. Se `environments.enabled` for true, resolva a conta do ambiente pelo id no cofre (`skills/_shared/environments-inherit.md`). Se o id faltar, dispare o cadastro de `/agent-spec-environments` e siga. Cite só o id no `status.md`.
+7. Despache o QA especializado (`especializacao.qaAgent`) com ambientes e modo.
 
 ## Retomada
 

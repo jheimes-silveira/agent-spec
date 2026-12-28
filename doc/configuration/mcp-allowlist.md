@@ -105,6 +105,12 @@ cat .claude/settings.local.json | jq '.mcpServers | keys'
 
 ---
 
+## Cofre environments e arquivo MCP do host
+
+Com `environments` ativo, a chave de MCP extra mora no cofre (`shared.environments.path`, grupo `mcp`). O host continua lendo o arquivo MCP da ferramenta. A skill aponta esse arquivo para o cofre e mantém os dois alinhados.
+
+A allowlist `.mcp.json` permanece só com os servidores do framework (Serena + Context7). MCP extra com chave entra no arquivo local do host, nunca como despejo de segredo na allowlist.
+
 ## Próximos passos
 
 * [Rules de paths — Fonte Autoritativa](framework-paths.md) — outros itens de configuração.

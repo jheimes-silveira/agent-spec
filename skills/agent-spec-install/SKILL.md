@@ -1,6 +1,6 @@
 ---
 name: agent-spec-install
-description: Instala ou atualiza o AgentSpec no projeto hospedeiro com wizard em pt-BR. Varre o ambiente, aceita vários hosts, configura especialização de QA, pergunta a documentação de arquitetura e compara a tag instalada com as tags disponíveis. User-invocable via /agent-spec-install.
+description: Instala ou atualiza o AgentSpec no projeto hospedeiro com wizard em pt-BR. Varre o ambiente, aceita vários hosts, configura especialização de QA, pergunta a documentação de arquitetura, pergunta o gerenciamento de dados sensíveis com environments e compara a tag instalada com as tags disponíveis. User-invocable via /agent-spec-install.
 user-invocable: true
 argument-hint: "[--hosts cursor,opencode] [--yes]"
 ---
@@ -25,8 +25,9 @@ O wizard, uma pergunta por vez, em pt-BR:
 6. Recomendação de modelos.
 7. Especialização 1.5: frentes e tecnologias em multi-select; um ou mais fixers.
 8. Documentação de arquitetura 1.6: habilitada ou desabilitada.
-9. Se já houver instalação: compara tags, oferece atualizar, preserva configuração e pergunta só o dado faltante.
-10. Checklist final e próximo passo `/agent-spec-pre-refinement`.
+9. Dados sensíveis 1.7: environments ativo ou desativado.
+10. Se já houver instalação: compara tags, oferece atualizar, preserva configuração e pergunta só o dado faltante.
+11. Checklist final e próximo passo `/agent-spec-pre-refinement`.
 
 Não instala IDE. Não cria executor de implementação sozinho. Não gera HTML da Archify na instalação. Não atualiza a lib sem o usuário escolher a tag.
 

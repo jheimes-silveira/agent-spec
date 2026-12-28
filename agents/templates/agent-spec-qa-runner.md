@@ -15,7 +15,7 @@ color: green
 
 **ESCRITA PERMITIDA:** `docs/plan-tests/**`, inclusive `docs/plan-tests/features/{feature}/{version}/status.md`.
 
-**CREDENCIAIS:** arquivo local gitignored. Nunca grave senha neste agente.
+**CREDENCIAIS:** se `environments.enabled` estiver ativo em `.agent-spec/install.json`, herde a conta pelo id local no cofre (`shared.environments.path`) e cite só o id. Senão, use arquivo local gitignored. Nunca grave senha neste agente, no `status.md`, no bug nem na evidência.
 
 **AGENTES DE CORREÇÃO:** {{AGENTES_FIX}}
 **FIX PADRÃO:** {{AGENTE_FIX_PADRAO}}

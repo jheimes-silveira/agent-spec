@@ -29,6 +29,10 @@ venv/
 **/.qa-e2e-test-users.local.json
 **/*credentials*.local.*
 
+# Cofre local de dados sensíveis do AgentSpec
+docs/environments/*.json
+docs/environments/**/*.json
+
 # Logs
 *.log
 npm-debug.log*

@@ -75,6 +75,9 @@ Usados pelos orquestradores `*-run-tasks` e por [agent-spec-qa-validator](../age
 | `shared.test_bugs.dir` | `/docs/plan-tests/features/{feature}/{version}/bugs/` | QA runner grava `BUG-*.md` |
 | `shared.test_evidence.dir` | `/docs/plan-tests/features/{feature}/{version}/evidence/` | QA runner grava evidências |
 | `shared.architecture_docs.path` | `/docs/doc-architecture-technical/` | [agent-spec-architecture-docs](../skills/shared/architecture-docs.md) |
+| `shared.environments.path` | `/docs/environments/` | [agent-spec-environments](../skills/shared/environments.md) |
+| `shared.environments.index` | `/docs/environments/index.json` | índice sem segredo |
+| `shared.environments.file_pattern` | `/docs/environments/{group}.json` | N arquivos, um grupo por arquivo |
 | `shared.run_report.path` | `/docs/specs/features/{feature}/{version}/_run/run-report.md` | Orquestradores (`*-run-tasks`) registram auto-escalações e tasks bloqueadas |
 | `shared.test_cases.path` | `/docs/specs/features/{feature}/{version}/_run/test-cases.json` | Persistência **lossless** do JSON do [agent-spec-qa-test-generator](../agents/qa-test-generator.md), escrita pelos orquestradores de geração (tech-spec, task-plan, minispec-generate-tasks, taskcard-generate). Forward-only: após o destrinchamento na task, a task markdown é canônica — gates **nunca** leem este arquivo. Consumido pela redistribuição do SDD, debt-resolution e re-render explícito |
 | `shared.temp_memory.dir` | `/docs/specs/features/{feature}/{version}/_run/tmp/` | Memória temporária volátil (não versionada) |

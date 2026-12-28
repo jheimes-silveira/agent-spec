@@ -18,9 +18,11 @@ paths:
   - ".claude/skills/agent-spec-mine-rule-candidates/**"
   - ".claude/skills/agent-spec-qa-cycle/**"
   - ".claude/skills/agent-spec-architecture-docs/**"
+  - ".claude/skills/agent-spec-environments/**"
   - ".claude/skills/agent-spec-install/**"
   - "docs/plan-tests/**"
   - "docs/doc-architecture-technical/**"
+  - "docs/environments/**"
 ---
 
 # agent-spec — Regras Comuns dos Workflows
@@ -66,6 +68,16 @@ Autonomia e retomada do ciclo:
 
 ### Documentação técnica de arquitetura
 - **shared.architecture_docs.path**: `/docs/doc-architecture-technical/`
+
+### Cofre de dados sensíveis (environments)
+- **shared.environments.path**: `/docs/environments/`
+- **shared.environments.index**: `/docs/environments/index.json`
+- **shared.environments.file_pattern**: `/docs/environments/{group}.json`
+- **shared.environments.users**: `/docs/environments/users.json`
+- **shared.environments.mcp**: `/docs/environments/mcp.json`
+- **shared.environments.api_keys**: `/docs/environments/api-keys.json`
+
+A pasta do cofre aceita N arquivos no `file_pattern`. Os três paths nomeados são só os grupos iniciais sugeridos. Grupo novo resolve `{group}` no mesmo diretório da rule. A skill, o wizard e o helper leem esta rule a cada execução. Não há segundo arquivo de configuração para esse path. Para gravar as credenciais em outro lugar, altere `shared.environments.path` e os paths derivados.
 
 ### Manifesto de instalação
 - **shared.install_manifest.path**: `/.agent-spec/install.json`

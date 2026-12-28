@@ -143,6 +143,7 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 * [`/agent-spec-install`](skills/shared/install.md)
 * [`/agent-spec-qa-cycle`](skills/shared/qa-cycle.md)
 * [`/agent-spec-architecture-docs`](skills/shared/architecture-docs.md)
+* [`/agent-spec-environments`](skills/shared/environments.md)
 
 ---
 
@@ -207,6 +208,7 @@ O **AgentSpec** é um framework de engenharia de software para desenvolvimento o
 * [Relatório do run](observability/qa-observations.md)
 * [status.md — índices humanos da spec e do ciclo de testes](observability/status.md)
 * [Documentação técnica de arquitetura](observability/architecture-docs.md)
+* [Cofre de dados sensíveis (environments)](observability/environments.md)
 * [Guia de Estilo da Documentação](contributing/docs-style-guide.md)
 
 ---

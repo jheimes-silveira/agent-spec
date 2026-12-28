@@ -33,7 +33,8 @@ O wizard:
 5. recomenda modelos;
 6. conduz a especialização de QA e dos desenvolvedores de correção;
 7. pergunta se a documentação de arquitetura fica habilitada ou desabilitada;
-8. se já houver instalação, compara a tag instalada com as tags disponíveis.
+8. pergunta se o gerenciamento de dados sensíveis com environments fica ativo ou desativado;
+9. se já houver instalação, compara a tag instalada com as tags disponíveis.
 
 Atalho não interativo:
 

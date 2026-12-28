@@ -130,4 +130,4 @@ Veja [Frameworks — Overview](../frameworks/overview.md) para comparativo.
 * [Primeira feature completa (exemplo real)](first-feature.md)
 * [Os 4 caminhos](../concepts/four-paths.md)
 * [Gates e Loops](../concepts/gates-loops.md) — pipeline de validação.
-* [Skills — Visão Geral](../skills/overview.md) — todas as 39 skills disponíveis.
+* [Skills — Visão Geral](../skills/overview.md) — todas as 40 skills disponíveis.

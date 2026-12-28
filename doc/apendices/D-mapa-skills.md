@@ -42,7 +42,8 @@ ADRs                                   Manutenção
 └─ /agent-spec-adr-reindex (regenera INDEX.md)    ├─ /agent-spec-readme-generator
                                                   ├─ /agent-spec-docs-sync
                                                   ├─ /agent-spec-install
-                                                  └─ /agent-spec-architecture-docs
+                                                  ├─ /agent-spec-architecture-docs
+                                                  └─ /agent-spec-environments
 ```
 
 ## 📚 Aprofundamento na Referência

@@ -5,7 +5,7 @@ title: "agent-spec-install"
 # agent-spec-install
 
 `Maintenance`
-> **Resumo**: Instala ou atualiza o AgentSpec no projeto hospedeiro com wizard em pt-BR. Varre o ambiente, aceita vários hosts, configura a especialização de QA, pergunta a documentação de arquitetura e compara a tag instalada com as tags disponíveis.
+> **Resumo**: Instala ou atualiza o AgentSpec no projeto hospedeiro com wizard em pt-BR. Varre o ambiente, aceita vários hosts, configura a especialização de QA, pergunta a documentação de arquitetura, pergunta o gerenciamento de dados sensíveis com environments e compara a tag instalada com as tags disponíveis.
 
 ---
 
@@ -41,8 +41,9 @@ node tools/install/agent-spec-install.mjs --hosts cursor,opencode --yes --target
 6. Recomendação de modelos.
 7. Especialização: frentes, tecnologias, ferramentas, fixers, integração e pré-flight.
 8. Documentação de arquitetura habilitada ou desabilitada.
-9. Se já houver instalação: compara tags, preserva configuração e pergunta só o que faltar.
-10. Checklist final e próximo passo `/agent-spec-pre-refinement`.
+9. Dados sensíveis com environments ativo ou desativado.
+10. Se já houver instalação: compara tags, preserva configuração e pergunta só o que faltar.
+11. Checklist final e próximo passo `/agent-spec-pre-refinement`.
 
 Manifesto: `.agent-spec/install.json`.
 

@@ -50,7 +50,7 @@ Guia completo em [Instalação](doc/getting-started/installation.md).
 > **[Documentação oficial — https://agent-spec-doc.web.app](https://agent-spec-doc.web.app)**  
 > Guia completo no navegador: navegação, trilha de capacitação, diagramas e páginas interativas. No repositório, o mesmo conteúdo em Markdown está em [`doc/`](doc/README.md).
 
-O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **39 skills**, **3 agentes de gate**, templates de QA e correção, **6 arquivos de regras** e a documentação oficial — **[leia online](https://agent-spec-doc.web.app)** ou em [`doc/`](doc/README.md). Este repositório é o framework de Jheime Silveira para Spec-Driven Development com quality gates.
+O **AgentSpec** é um framework de **Spec-Driven Development (SDD)**, desenvolvimento orientado a especificações, para trabalhar com agentes de IA. Em vez de pedir código direto e gastar horas corrigindo o resultado, você especifica a demanda antes, no peso certo para o tamanho dela, e cada task implementada passa por dois filtros automáticos de qualidade, os **quality gates**. São **40 skills**, **3 agentes de gate**, templates de QA e correção, **6 arquivos de regras** e a documentação oficial — **[leia online](https://agent-spec-doc.web.app)** ou em [`doc/`](doc/README.md). Este repositório é o framework de Jheime Silveira para Spec-Driven Development com quality gates.
 
 > 🧭 **Tem dúvidas sobre o AgentSpec? Pergunte direto para a skill de guia.**
 >
@@ -134,8 +134,8 @@ Aprofunde em [Gates e Loops](doc/concepts/gates-loops.md), [Contexto Mínimo](do
 agent-spec/
 ├── agents/   # 3 agentes: QA Validator, Staff Architecture Review e QA Test Generator
 ├── rules/    # 6 arquivos de regras: paths canônicos, critical paths e governança
-├── skills/   # 39 skills executáveis (/agent-spec-*)
-├── tools/    # wizard de instalação, status.md e geração Archify
+├── skills/   # 40 skills executáveis (/agent-spec-*)
+├── tools/    # wizard de instalação, status.md, geração Archify e cofre environments
 └── doc/      # documentação oficial em Markdown
     ├── getting-started/  # instalação, quick start e primeira feature
     ├── frameworks/       # TaskCard, miniSpec, SDD, conversa direta e fluxogramas

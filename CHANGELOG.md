@@ -4,6 +4,14 @@ Todas as mudanças relevantes deste repositório são registradas aqui.
 
 ## Unreleased
 
+## v0.2.3 — 2026-12-28
+
+- Nova skill `agent-spec-environments`: cofre local de dados sensíveis, ids estáveis, listagem mascarada e sincronização MCP.
+- O wizard pergunta se o gerenciamento de dados sensíveis com `environments` fica ativo ou desativado. Padrão da instalação nova: desativado. `--environments ativo|desativado`.
+- Com o recurso ativo, o ciclo de QA herda a conta do ambiente pelo id. Com desativado, o pré-flight atual permanece.
+- Path do cofre: rule `shared.environments.path` (padrão `docs/environments/`). Os JSON do cofre ficam fora do git.
+- Catálogo passa a 40 skills.
+
 ## v0.2.2 — 2026-12-26
 
 - O ciclo avança com `sim` e `continuar`: `sim` aprova a etapa sem implementar; `continuar` inicia a próxima etapa e, depois do plano aprovado, executa T1…TN. Com um único executor da stack, o run não pergunta o agente.

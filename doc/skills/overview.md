@@ -11,7 +11,7 @@ sidebar_position: 1
 
 ---
 
-## 39 skills agrupadas por framework
+## 40 skills agrupadas por framework
 
 ### SDD (4)
 
@@ -51,7 +51,7 @@ sidebar_position: 1
 | [agent-spec-adr-review](adr/adr-review.md) | Auditoria de consistência (read-only) | Maintenance |
 | [agent-spec-adr-reindex](adr/adr-reindex.md) | Regenerar INDEX.md (dona do script canônico) | Maintenance |
 
-### Compartilhadas (21)
+### Compartilhadas (22)
 
 | Skill | Propósito | Tipo |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ sidebar_position: 1
 | [agent-spec-install](shared/install.md) | Wizard de instalação, especialização e atualização por tags | Maintenance |
 | [agent-spec-qa-cycle](shared/qa-cycle.md) | Teste real após TaskCard, miniSpec ou SDD em 100%; correção e reteste até 100% | Orchestrator |
 | [agent-spec-architecture-docs](shared/architecture-docs.md) | Toggle e geração da documentação de arquitetura com Archify | Maintenance |
+| [agent-spec-environments](shared/environments.md) | Cofre local de dados sensíveis, ids, herança e sync MCP | Maintenance |
 
 ---
 

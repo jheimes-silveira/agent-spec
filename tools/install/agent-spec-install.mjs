@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Wizard de instalação e atualização do AgentSpec.
- * Uso: node tools/install/agent-spec-install.mjs [--hosts cursor,opencode] [--yes] [--target PATH] [--architecture habilitada|desabilitada]
+ * Uso: node tools/install/agent-spec-install.mjs [--hosts cursor,opencode] [--yes] [--target PATH] [--architecture habilitada|desabilitada] [--environments ativo|desativado]
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -25,12 +25,13 @@ const HOSTS = [
 ];
 
 function parseArgs(argv) {
-  const out = { hosts: null, yes: false, target: null, architecture: null };
+  const out = { hosts: null, yes: false, target: null, architecture: null, environments: null };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === "--yes") out.yes = true;
     else if (argv[i] === "--hosts") out.hosts = String(argv[++i] || "").split(",").map((s) => s.trim()).filter(Boolean);
     else if (argv[i] === "--target") out.target = argv[++i];
     else if (argv[i] === "--architecture") out.architecture = String(argv[++i] || "").trim().toLowerCase();
+    else if (argv[i] === "--environments") out.environments = String(argv[++i] || "").trim().toLowerCase();
   }
   return out;
 }
@@ -435,7 +436,8 @@ function copyFrameworkTools(projectRoot) {
   const dest = path.join(projectRoot, ".agent-spec/tools");
   copyDir(path.join(SOURCE_ROOT, "tools/status"), path.join(dest, "status"));
   copyDir(path.join(SOURCE_ROOT, "tools/architecture-docs"), path.join(dest, "architecture-docs"));
-  return [".agent-spec/tools/status", ".agent-spec/tools/architecture-docs"];
+  copyDir(path.join(SOURCE_ROOT, "tools/environments"), path.join(dest, "environments"));
+  return [".agent-spec/tools/status", ".agent-spec/tools/architecture-docs", ".agent-spec/tools/environments"];
 }
 
 function findLocalArchifySkill() {
@@ -539,6 +541,38 @@ function wantsEnabled(value) {
   if (!v) return false;
   if (/^(desabilitad|nao|não|n|off|0|false|keep|manter)/.test(v)) return false;
   return /^(habilitad|sim|s|yes|y|on|1|true)/.test(v);
+}
+
+function wantsActive(value) {
+  const v = String(value || "").trim().toLowerCase();
+  if (!v) return false;
+  if (/^(desativad|desabilitad|nao|não|n|off|0|false|keep|manter)/.test(v)) return false;
+  return /^(ativ|habilitad|sim|s|yes|y|on|1|true)/.test(v);
+}
+
+function resolveEnvironmentsRel(projectRoot) {
+  const candidates = [
+    path.join(projectRoot, ".agents/rules/agent-spec-workflow-rules.md"),
+    path.join(projectRoot, ".claude/rules/agent-spec-workflow-rules.md"),
+    path.join(SOURCE_ROOT, "rules/agent-spec-workflow-rules.md"),
+  ];
+  for (const file of candidates) {
+    if (!exists(file)) continue;
+    const text = fs.readFileSync(file, "utf8");
+    const match = text.match(/\*\*shared\.environments\.path\*\*:\s*`([^`]+)`/);
+    if (match) return match[1].trim().replaceAll("\\", "/").replace(/^\/+/, "").replace(/\/+$/, "");
+  }
+  return "docs/environments";
+}
+
+function applyEnvironments(projectRoot, enabled) {
+  const helper = path.join(projectRoot, ".agent-spec/tools/environments/environments.mjs");
+  const fallback = path.join(SOURCE_ROOT, "tools/environments/environments.mjs");
+  const script = exists(helper) ? helper : fallback;
+  if (!exists(script)) return;
+  spawnSync(process.execPath, [script, "--root", projectRoot, enabled ? "on" : "off"], {
+    encoding: "utf8",
+  });
 }
 
 function hasSpecialization(manifest) {
@@ -762,6 +796,23 @@ async function main() {
     }
   }
 
+  let environmentsEnabled = previous?.environments?.enabled === true;
+  const missingEnvironments = !previous?.environments || typeof previous.environments.enabled !== "boolean";
+  if (args.environments) {
+    environmentsEnabled = wantsActive(args.environments);
+  } else if (!missingEnvironments && (args.yes || updateMode === "keep" || updateMode === "update")) {
+    environmentsEnabled = previous.environments.enabled;
+    if (!args.yes && updateMode !== "keep") {
+      const current = environmentsEnabled ? "ativo" : "desativado";
+      const env = await ask(`Dados sensíveis com environments [${current}]: `, current);
+      environmentsEnabled = wantsActive(env);
+    }
+  } else {
+    console.log("\nCom ativo, o AgentSpec guarda credenciais no Cofre de dados sensíveis (environments), no path da rule (padrão: docs/environments/). O cofre pode ter N arquivos, um por grupo, e as skills herdam pelo id local. Com desativado, o framework não gerencia esse cofre. Dá para ligar ou desligar depois, a qualquer momento.");
+    const env = await ask("Gerenciar dados sensíveis com environments ativo ou desativado? [desativado]: ", "desativado");
+    environmentsEnabled = wantsActive(env);
+  }
+
   const revision = spawnSync("git", ["rev-parse", "HEAD"], { cwd: FRAMEWORK_ROOT, encoding: "utf8" }).stdout.trim();
   const manifest = {
     framework: {
@@ -778,6 +829,11 @@ async function main() {
       outputPath: "docs/doc-architecture-technical/",
       archifyVersion: architectureEnabled ? "3.4.0" : null,
     },
+    environments: {
+      enabled: environmentsEnabled,
+      vaultPath: `${resolveEnvironmentsRel(projectRoot)}/`,
+      inheritCredentials: environmentsEnabled,
+    },
   };
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
@@ -790,10 +846,12 @@ async function main() {
     `QA: ${spec.qaAgent}`,
     `Fixers: ${spec.fixers.map((f) => f.name).join(", ")}`,
     `Documentação de arquitetura: ${architectureEnabled ? "habilitada" : "desabilitada"}`,
+    `Dados sensíveis (environments): ${environmentsEnabled ? "ativo" : "desativado"}`,
     "Ciclo: `sim` aprova a etapa. `continuar` inicia a próxima. Depois do plano aprovado, `continuar` executa T1…TN.",
     "Próximo passo: `/agent-spec-pre-refinement`",
   ].join("\n");
   for (const file of alwaysOnFiles) appendAlwaysOn(path.join(projectRoot, file), alwaysOnBlock);
+  applyEnvironments(projectRoot, environmentsEnabled);
 
   console.log("\nConferência");
   if (previous) console.log(`- versão anterior: ${previous.framework?.tag || "desconhecida"}`);
@@ -803,6 +861,7 @@ async function main() {
   console.log(`- QA: ${spec.qaAgent}`);
   console.log(`- fixers: ${spec.fixers.map((f) => f.name).join(", ")}`);
   console.log(`- arquitetura: ${architectureEnabled ? "habilitada" : "desabilitada"}`);
+  console.log(`- environments: ${environmentsEnabled ? "ativo" : "desativado"}`);
   if (hosts.includes("cursor")) {
     const mirrored = mirrorCustomExecutorsToCursor(projectRoot);
     if (mirrored.length) console.log(`- executor espelhado em .cursor/agents: ${mirrored.map((file) => path.basename(file)).join(", ")}`);

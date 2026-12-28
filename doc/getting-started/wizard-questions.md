@@ -115,11 +115,19 @@ Só aparece se você habilitou a documentação de arquitetura e o Node.js não 
 
 **Por quê:** a Archify usa Node.js. Sem Node, a primeira geração falha até o Node existir. Você pode manter o recurso habilitado e instalar o Node depois, ou desligar o recurso agora.
 
+## Dados sensíveis (environments)
+
+### 14. Ativo ou desativado
+
+**Pergunta:** `Gerenciar dados sensíveis com environments ativo ou desativado? [desativado]`
+
+**Por quê:** com ativo, o AgentSpec guarda credenciais no Cofre de dados sensíveis (environments), no path da rule (padrão: `docs/environments/`). O cofre pode ter N arquivos, um por grupo, e as skills herdam pelo id local. Com desativado, o framework não gerencia esse cofre. Dá para ligar ou desligar depois, a qualquer momento. O wizard não pede senha, token nem chave nesta hora.
+
 ## Reexecução (já existe instalação)
 
 O wizard lê `.agent-spec/install.json`, mostra a tag instalada e a tag disponível, e refaz a varredura.
 
-### 14. Atualizar, manter ou cancelar
+### 15. Atualizar, manter ou cancelar
 
 Só aparece quando existe tag publicada mais nova que a instalada.
 
@@ -127,7 +135,7 @@ Só aparece quando existe tag publicada mais nova que a instalada.
 
 **Por quê:** o wizard compara a tag instalada com as tags disponíveis e espera a sua escolha. Atualizar troca a lib e preserva hosts, especialização e a pasta de arquitetura. Manter segue na versão atual. Cancelar encerra sem alterar o projeto.
 
-### 15. Tag específica
+### 16. Tag específica
 
 Só aparece se você escolheu tag específica na pergunta anterior.
 
@@ -135,7 +143,7 @@ Só aparece se você escolheu tag específica na pergunta anterior.
 
 **Por quê:** permite instalar uma versão publicada que ainda não é a mais nova, quando o projeto precisa de um degrau intermediário.
 
-### 16. Hosts na reexecução
+### 17. Hosts na reexecução
 
 Na reconfiguração ou na atualização, o wizard pergunta de novo:
 
@@ -143,7 +151,7 @@ Na reconfiguração ou na atualização, o wizard pergunta de novo:
 
 **Por quê:** você pode acrescentar um host novo ou manter os já configurados. Se escolheu só manter a versão atual e os hosts já estão no manifesto, o wizard preserva essa lista.
 
-### 17. Documentação de arquitetura na reexecução
+### 18. Documentação de arquitetura na reexecução
 
 Quando a instalação já tem o flag e você atualiza a lib, o wizard pergunta:
 
@@ -151,8 +159,17 @@ Quando a instalação já tem o flag e você atualiza a lib, o wizard pergunta:
 
 **Por quê:** a escolha da instalação pode mudar. A reexecução mostra o estado atual. Ligar o recurso instala a skill Archify e prepara a pasta. Desligar interrompe as próximas atualizações e deixa a pasta já gerada no projeto.
 
+### 19. Dados sensíveis na reexecução
+
+Quando a instalação já tem o flag e você atualiza a lib, o wizard pergunta:
+
+**Pergunta:** `Dados sensíveis com environments [ativo ou desativado atual]`
+
+**Por quê:** a escolha da instalação pode mudar. Ligar prepara o cofre, o `.gitignore` e a herança. Desligar interrompe a gestão e deixa o cofre já gravado no disco. Na atualização por tag, se o manifesto antigo não tiver o bloco `environments`, esta pergunta entra como dado faltante.
+
 ## O que o wizard não pergunta
 
 - Tipo de diagrama, tema ou path da arquitetura: o path é `docs/doc-architecture-technical/`.
+- Path do cofre, contas ou chaves: o path padrão é `docs/environments/`; a preferência se altera na rule `shared.environments.path`. O cadastro fica para `/agent-spec-environments`.
 - Criação do executor da stack de implementação: se faltar, o checklist aponta o [guia de executor customizado](../customization/custom-executor.md).
 - Disparo de `/agent-spec-pre-refinement`: esse é o próximo passo depois da instalação, feito por você.

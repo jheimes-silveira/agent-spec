@@ -94,6 +94,7 @@ Use como índice. Ao responder, explique o PORQUÊ e o QUE a skill faz (abra o S
 | Ver o andamento do ciclo de testes | ler `docs/plan-tests/features/{feature}/{version}/status.md` |
 | Executar o plano de testes até 100% | só depois de TaskCard, miniSpec ou SDD chegar a 100%; o run oferece o teste real e, se aceito, `/agent-spec-qa-cycle` |
 | Ligar/desligar documentação de arquitetura | `/agent-spec-architecture-docs on\|off` |
+| Cadastrar credencial, ligar o cofre ou sincronizar MCP | `/agent-spec-environments` |
 | Instalar ou atualizar o framework | `/agent-spec-install` ou `node tools/install/agent-spec-install.mjs` |
 
 ## Design / UI

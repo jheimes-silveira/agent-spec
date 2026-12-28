@@ -18,6 +18,8 @@ Aceito o teste, `/agent-spec-qa-cycle` conduz o plano de testes da feature/vers�
 
 Retomada automática não pergunta de novo: relê `docs/plan-tests/features/{feature}/{version}/status.md` e o plano. Nova execução, depois de um ciclo concluído, pergunta de novo. Item de frente não escolhida fica fora do denominador daquela rodada.
 
+Com `environments` ativo, o ciclo herda a conta do ambiente pelo id local e cita só o id no `status.md`. Com desativado, o pré-flight continua no arquivo gitignored ou na pergunta da hora.
+
 No modo só registrar, falha grava `BUG-*.md` e o QA segue, sem chamar o fixer. No modo corrigir, o QA aciona o fixer da área, espera `corrigido-aguardando-reteste` e retesta. A única pergunta no meio do ciclo é a trava de 3 falhas no mesmo obstáculo.
 
 ## Papéis

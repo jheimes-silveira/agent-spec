@@ -27,7 +27,8 @@ O `agent-spec-qa-validator` continua sendo o Gate 1 das tasks. Este ciclo fecha 
 3. Uma frente especializada: usa essa frente. Duas ou três: pergunta quais ambientes testar agora.
 4. Pergunta o modo do bug: só registrar na doc, ou acionar o agente dev.
 5. Grava ambientes e modo em `docs/plan-tests/features/{feature}/{version}/status.md` e no plano. Na inicialização, o arquivo lista todas as etapas da rodada e o percentual de cada parte.
-6. Despacha o QA. Sem "posso continuar?" até 100% ou trava de 3 falhas no mesmo obstáculo.
+6. Com `environments.enabled` ativo, herda a conta do ambiente pelo id local no cofre. Com desativado, segue o pré-flight atual.
+7. Despacha o QA. Sem "posso continuar?" até 100% ou trava de 3 falhas no mesmo obstáculo.
 
 Retomada automática não pergunta de novo.
 

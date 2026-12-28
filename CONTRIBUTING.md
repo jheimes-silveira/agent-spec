@@ -19,8 +19,8 @@ O AgentSpec é o framework de Spec-Driven Development de Jheime Silveira: quatro
 ## Checklist documental (obrigatório antes de tag)
 
 1. `/agent-spec-docs-sync` (ou equivalente) contra `doc/` e as pastas reais de `skills/`, `agents/` e `rules/`.
-2. Zero ocorrência vigente de `médios/baixos` como política atual, de `30 skills` / `36 skills` desatualizados e de `execução ainda é sequencial`. O catálogo vigente tem 39 skills.
-3. Toda pasta em `skills/` tem entrada em `doc/skills/overview.md` (hoje: 39 skills).
+2. Zero ocorrência vigente de `médios/baixos` como política atual, de `30 skills` / `36 skills` / `39 skills` desatualizados e de `execução ainda é sequencial`. O catálogo vigente tem 40 skills.
+3. Toda pasta em `skills/` tem entrada em `doc/skills/overview.md` (hoje: 40 skills).
 4. FAQ, pipeline e skills descrevem o mesmo paralelismo.
 
 A política canônica: críticos, altos e médios bloqueiam; só baixos viram débito anotado em `_run/run-report.md`.
