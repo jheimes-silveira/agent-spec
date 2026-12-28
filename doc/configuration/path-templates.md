@@ -27,7 +27,7 @@ Referência completa das chaves de path declaradas nas rules `.claude/rules/agen
 
 | Chave | Path resolvido | Skill responsável |
 | --- | --- | --- |
-| `sdd.prd.path` | `/docs/specs/features/{feature}/{version}/prd.md` | [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) |
+| `sdd.prd.path` | `/docs/prds/features/{feature}/{version}/prd.md` | [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) |
 | `sdd.tech_spec.path` | `/docs/specs/features/{feature}/{version}/tech_spec.md` | [agent-spec-sdd-generate-tech-spec](../skills/sdd/sdd-generate-tech-spec.md) |
 | `sdd.task_plan.path` | `/docs/specs/features/{feature}/{version}/task_plan.md` | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) |
 | `sdd.tasks.dir` | `/docs/specs/features/{feature}/{version}/tasks/` | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) |

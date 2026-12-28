@@ -280,12 +280,12 @@ Quando re-executa, qualquer falha entra em `problems[]` com `severity: "critical
 | Condição | Status |
 | --- | --- |
 | `problems: []` | `approved` |
-| Há `medium` e/ou `low` (sem `critical` nem `high`) | `approved_with_observations` |
-| Há `high` (sem `critical`) | `partial` |
+| Há só `low` (sem `critical`, `high` nem `medium`) | `approved_with_observations` |
+| Há `high` e/ou `medium` (sem `critical`) | `partial` |
 | Há `critical` | `rejected` |
 | QA retornou `REJEITADO` (sumário) | `skipped_qa_rejected` |
 
-`partial` e `rejected` disparam loop. `approved_with_observations` não — vai como débito anotado em `_run/run-report.md` igual ao Gate 1.
+`partial` e `rejected` disparam loop (inclui achados `medium` no Gate 2). `approved_with_observations` não — só `low`, débito anotado em `_run/run-report.md` igual ao Gate 1.
 
 #### Auto-escalação Sonnet → Opus
 

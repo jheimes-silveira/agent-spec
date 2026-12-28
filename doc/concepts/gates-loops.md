@@ -231,12 +231,12 @@ O Gate 2 **NÃO recebe o JSON completo do QA**. Recebe apenas:
 | Condição | Status |
 | --- | --- |
 | `problems: []` (nenhum problema de qualquer severidade) | `approved` |
-| Há `medium` e/ou `low` (sem `critical` nem `high`) | `approved_with_observations` |
-| Há `high` (sem `critical`) | `partial` |
+| Há só `low` (sem `critical`, `high` nem `medium`) | `approved_with_observations` |
+| Há `high` e/ou `medium` (sem `critical`) | `partial` |
 | Há `critical` | `rejected` |
 | QA retornou `REJEITADO` (sumário) | `skipped_qa_rejected` |
 
-> **Filosofia**: bloqueia o que é **risco arquitetural real** — violação de ADR clara, vulnerabilidade estrutural, acoplamento sistêmico (`critical` e `high`). Anota o que é **débito de qualidade** — naming subótimo, duplicação leve, sugestão de legibilidade, ADR desatualizada (`low`). Cada `low` continua em `problems[]` com `suggested_fix` — vai para [`_run/run-report.md`](../observability/qa-observations.md) e é recolhido pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md).
+> **Filosofia débito-controlado** (alinha ao [agent-spec-staff-architecture-review](../agents/staff-architecture-review-agent.md)): bloqueia o que é **risco arquitetural real ou débito que merece correção** — violação de ADR clara, vulnerabilidade estrutural, acoplamento sistêmico (`critical` e `high`), além de inconsistência de convenção, tratamento de erro estrutural inadequado, duplicação estrutural notável e ADR desatualizada quando classificados como **`medium`** (`partial`, loop de correção). Anota apenas o **débito trivial de qualidade** — naming subótimo localizado, sugestão de legibilidade (`low`). Cada `low` continua em `problems[]` com `suggested_fix` — vai para [`_run/run-report.md`](../observability/qa-observations.md) e é recolhido pela skill [`/agent-spec-debt-resolution`](../skills/shared/debt-resolution.md).
 
 ---
 

@@ -30,7 +30,7 @@ Nenhuma das rules tem `paths` no frontmatter. Pela [documentação oficial](http
 
 Resultado prático: ao iniciar o Claude Code num projeto que tem o framework instalado, **toda skill já enxerga**:
 
-* Os templates de path (ex.: `sdd.prd.path → /docs/specs/features/{feature}/{version}/prd.md`).
+* Os templates de path (ex.: `sdd.prd.path → /docs/prds/features/{feature}/{version}/prd.md`).
 * A heurística de critical paths (categorias `auth`, `security`, `crypto`, `db_migrations`, `secrets/config`, `api_contracts`, `payments`).
 * A classificação de problemas do Tech Review (categorias que forçam re-QA vs. categorias `code_review_only`).
 * As convenções (`{feature}` em kebab-case, `{version}` como `v1/v2`, `{variant}` como `web/mobile/backend`).
@@ -99,9 +99,9 @@ Exemplo concreto — `agent-spec-sdd-generate-prd` salvando o PRD para a feature
 
 ```
 Chave canônica:    sdd.prd.path
-Template:          /docs/specs/features/{feature}/{version}/prd.md
+Template:          /docs/prds/features/{feature}/{version}/prd.md
 Substituição:      {feature} = cardapio-digital, {version} = v1
-Path resolvido:    /docs/specs/features/cardapio-digital/v1/prd.md
+Path resolvido:    /docs/prds/features/cardapio-digital/v1/prd.md
 ```
 
 > **Regra inviolável**: nenhuma skill pode usar path fixo no código. Se o template muda na rule, a skill se adapta automaticamente sem alteração de código.

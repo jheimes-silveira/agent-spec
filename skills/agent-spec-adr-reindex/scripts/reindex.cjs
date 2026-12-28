@@ -34,11 +34,45 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
-const RULE_PATH = path.join(
-  PROJECT_ROOT,
-  '.claude/rules/agent-spec-adr-workflow-rules.md'
-);
+const RULE_FILENAME = 'agent-spec-adr-workflow-rules.md';
+
+/**
+ * Sobe a árvore a partir de `startDir` até achar a raiz do projeto hospedeiro
+ * ou do clone do framework (manifesto, rules/ na fonte, ou rules por host).
+ */
+function findProjectRoot(startDir) {
+  let dir = path.resolve(startDir);
+  const stop = path.parse(dir).root;
+  while (dir !== stop) {
+    if (fs.existsSync(path.join(dir, '.agent-spec', 'install.json'))) return dir;
+    if (fs.existsSync(path.join(dir, '.agents', 'rules', RULE_FILENAME))) return dir;
+    if (fs.existsSync(path.join(dir, '.claude', 'rules', RULE_FILENAME))) return dir;
+    if (
+      fs.existsSync(path.join(dir, 'rules', RULE_FILENAME)) &&
+      fs.existsSync(
+        path.join(dir, 'skills', 'agent-spec-adr-reindex', 'SKILL.md'),
+      )
+    ) {
+      return dir;
+    }
+    dir = path.dirname(dir);
+  }
+  return path.resolve(startDir, '..', '..', '..');
+}
+
+function resolveRulePath(projectRoot) {
+  const candidates = [
+    path.join(projectRoot, 'rules', RULE_FILENAME),
+    path.join(projectRoot, '.agents', 'rules', RULE_FILENAME),
+    path.join(projectRoot, '.claude', 'rules', RULE_FILENAME),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  return candidates[candidates.length - 1];
+}
+
+const PROJECT_ROOT = findProjectRoot(__dirname);
 
 const MARK_START = '<!-- ADR-INDEX-START -->';
 const MARK_END = '<!-- ADR-INDEX-END -->';
@@ -61,10 +95,11 @@ function ruleBulletValue(content, key) {
 }
 
 function readAdrConfig() {
-  if (!fs.existsSync(RULE_PATH)) {
-    throw new Error(`Rule nao encontrada: ${RULE_PATH}`);
+  const rulePath = resolveRulePath(PROJECT_ROOT);
+  if (!fs.existsSync(rulePath)) {
+    throw new Error(`Rule nao encontrada: ${rulePath}`);
   }
-  const raw = fs.readFileSync(RULE_PATH, 'utf-8');
+  const raw = fs.readFileSync(rulePath, 'utf-8');
   const dir = ruleBulletValue(raw, 'adr\\.dir');
   const indexFile = ruleBulletValue(raw, 'adr\\.index_file');
   if (!dir || !indexFile) {
