@@ -152,6 +152,7 @@ Não há template rígido — a skill escreve o documento **livre** (prosa ou bu
 5. **Fase 2** — lidera com a solução recomendada por ponto, mostra alternativas e converge.
 6. **Consolida e registra** as decisões (documento livre); marca candidatas a ADR.
 7. **Salva** como `tech-alignment.md` no path resolvido.
+8. Depois da aprovação, se a feature tiver interface web ou mobile e o `design.md` ainda não existir, **sugere** como opcional [`/agent-spec-generate-design`](generate-design.md) antes da Tech Spec/Scope (`skills/_shared/design-offer.md`).
 
 ---
 

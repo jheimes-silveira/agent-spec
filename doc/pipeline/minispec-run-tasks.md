@@ -15,7 +15,7 @@ Foco operacional do orquestrador miniSpec. Para o contrato da skill, veja [skill
 /agent-spec-minispec-run-tasks <task_plan.md> [agent_name]
 ```
 
-Depois do `sim` que aprova o plano, `continuar` inicia este run e executa T1…TN. Contrato: `skills/_shared/sim-continuar.md`.
+Depois do `sim` que aprova o plano, este run começa no mesmo turno e executa T1…TN sem nova aprovação. Contrato: `skills/_shared/sim-continuar.md`.
 
 ---
 

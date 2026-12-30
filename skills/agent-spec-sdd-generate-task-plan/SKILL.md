@@ -316,8 +316,7 @@ Task Plan aprovado para execução? (sim/não)
 ```
 
 **IMPORTANTE:**
-- **NÃO** inicie a execução das tasks no mesmo turno do "sim".
-- Após o "sim", execute a **FASE 8 (Estado do Pipeline)**, peça `continuar` e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. Se o usuário enviar `continuar`, inicie `/agent-spec-sdd-run-tasks` e execute T1…TN (`skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`).
+- Após o "sim", execute a **FASE 8 (Estado do Pipeline)** e, no mesmo turno, inicie `/agent-spec-sdd-run-tasks` e execute T1…TN até o fim. O "sim" aprova o plano e autoriza a execução. **Não** peça `continuar` nem nova aprovação. **Não** implemente código nesta skill, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. A implementação só ocorre em `/agent-spec-sdd-run-tasks` (`skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`).
 
 ---
 
@@ -371,8 +370,8 @@ steps:
 
 1. **NUNCA** invente informações ou deduza escopo — na DÚVIDA, **PERGUNTE**.
 2. **NUNCA** misture O QUE de produto com COMO técnico — somente o COMO.
-3. **NUNCA** inicie a execução no mesmo turno do "sim"; o `continuar` seguinte inicia `/agent-spec-sdd-run-tasks` (`skills/_shared/sim-continuar.md`).
-4. Depois do "sim", peça `continuar` em vez de encerrar sem próximo passo.
+3. **Depois do "sim" do plano, inicie a execução no mesmo turno** — `/agent-spec-sdd-run-tasks` executa T1…TN sem pedir `continuar` nem nova aprovação. Esta skill **não** implementa código (`skills/_shared/sim-continuar.md`).
+4. Depois do "sim", inicie o run em vez de encerrar sem executar as tasks.
 5. **NUNCA** coloque o corpo detalhado de uma task dentro do `task_plan.md`.
 6. **NUNCA** preencha a Seção 6 manualmente — sempre delegue ao `agent-spec-qa-test-generator` (ou redistribua via heurística da Estratégia de Testes).
 7. **NUNCA** use Haiku no executor de uma task.

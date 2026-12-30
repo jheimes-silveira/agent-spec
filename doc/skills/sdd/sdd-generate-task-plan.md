@@ -235,7 +235,8 @@ Veja [Model Selection](../../advanced/model-selection.md) e [Fast-path Gates](..
 ✅ task_plan.md + 8 tasks/T*.md salvos.
 ✅ .qa_context.md proativo gerado (~1.5k tokens).
 ✅ sdd_state.yaml atualizado.
-Próximo passo: /agent-spec-sdd-run-tasks <task_plan.md> <agent_name>
+Task Plan aprovado para execução? (sim/não)
+O `sim` aprova o plano e não implementa nesta skill. No mesmo turno, `/agent-spec-sdd-run-tasks` executa T1…TN sem nova aprovação.
 ```
 
 ---

@@ -32,10 +32,11 @@ Quando qualquer uma dessas premissas quebra — feature com 4+ US, múltiplas pe
 
 1. **PRD formal** que alinha produto, design, engenharia, QA, compliance **antes** de qualquer código.
 2. **Tech Alignment** (opcional, via [agent-spec-generate-tech-alignment](../skills/shared/generate-tech-alignment.md)) — documento curto de decisões técnicas de alto nível.
-3. **Tech Spec denso** com diagramas, contratos de API, schemas, fluxos técnicos **e Estratégia de Testes** mapeada a cada CA.
-4. **Task Plan** com fases, dependências explícitas, paralelização marcada, rastreabilidade US → Task.
-5. **Rastreabilidade de casos de teste** — cada CT aparece em no máximo 1 task (dedup).
-6. **Detecção automática de candidatos a ADR** durante geração do Tech Spec.
+3. **Design** (opcional, só web/mobile com interface, via [agent-spec-generate-design](../skills/shared/generate-design.md)) — o fluxo sugere esta etapa depois do PRD aprovado e antes da Tech Spec; gera o `design.md`.
+4. **Tech Spec denso** com diagramas, contratos de API, schemas, fluxos técnicos **e Estratégia de Testes** mapeada a cada CA.
+5. **Task Plan** com fases, dependências explícitas, paralelização marcada, rastreabilidade US → Task.
+6. **Rastreabilidade de casos de teste** — cada CT aparece em no máximo 1 task (dedup).
+7. **Detecção automática de candidatos a ADR** durante geração do Tech Spec.
 
 > **Filosofia**: o SDD é o caminho **mais caro e mais seguro**. Use quando o risco de errar produto/arquitetura supera o custo de gerar a spec. O [Strategy Selector](../discovery/strategy-selector.md) evita que features pequenas caiam aqui por engano.
 
@@ -96,6 +97,9 @@ agent-spec-sdd-generate-prd
 [agent-spec-generate-tech-alignment — opcional]
    │
    ▼ (tech-alignment.md salvo ou pulado)
+[agent-spec-generate-design — opcional, sugerido se web/mobile com interface]
+   │
+   ▼ (design.md salvo ou pulado)
 agent-spec-sdd-generate-tech-spec
    ├── FASE 0: detecta variante (Web | Mobile | Backend)
    ├── delega a Estratégia de Testes ao agent-spec-qa-test-generator
@@ -112,6 +116,7 @@ agent-spec-sdd-run-tasks (executor + Gate 1 QA + Gate 2 Tech Review)
 | --- | --- | --- |
 | [agent-spec-sdd-generate-prd](../skills/sdd/sdd-generate-prd.md) | PRD (O QUE / POR QUÊ) — Product Manager | Generator |
 | [agent-spec-generate-tech-alignment](../skills/shared/generate-tech-alignment.md) | Tech Alignment (opcional, compartilhado SDD/miniSpec) | Expert |
+| [agent-spec-generate-design](../skills/shared/generate-design.md) | Design da feature (opcional, sugerido após o PRD se houver interface web/mobile) | Generator |
 | [agent-spec-sdd-generate-tech-spec](../skills/sdd/sdd-generate-tech-spec.md) | Tech Spec — Staff Engineer; delega a Estratégia de Testes | Generator |
 | [agent-spec-sdd-generate-task-plan](../skills/sdd/sdd-generate-task-plan.md) | Task Plan + tasks; gera qa_context proativo; redistribuição heurística | Generator |
 | [agent-spec-sdd-run-tasks](../skills/sdd/sdd-run-tasks.md) | Execução com gates QA + Tech Review | Orchestrator |

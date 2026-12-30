@@ -15,7 +15,7 @@
         "Cada tela do PRD aparece no Mapa Visual com layout descrito e os 4 estados (loading/sucesso/erro/vazio) concretos",
         "Componentes reutilizados citam origem; componentes novos têm justificativa de inexistência",
         "A skill salva design.md no path resolvido via design.feature.path ANTES de apresentar o resumo",
-        "A skill NÃO inicia automaticamente a TECH_SPEC nem sugere o próximo comando do framework"
+        "A skill NÃO inicia automaticamente a TECH_SPEC no mesmo turno do sim; depois do sim pede continuar"
       ]
     },
     {

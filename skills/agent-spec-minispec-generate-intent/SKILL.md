@@ -1,6 +1,6 @@
 ---
 name: agent-spec-minispec-generate-intent
-description: Gera INTENT do framework miniSpec a partir de uma descrição de feature. Conduz o usuário através de processo interativo (uma pergunta por vez) para construir o documento, salvar em disco e registrar o estado do pipeline. User-invocable via /agent-spec-minispec-generate-intent.
+description: Gera INTENT do framework miniSpec a partir de uma descrição de feature. Conduz o usuário através de processo interativo (uma pergunta por vez) para construir o documento, salvar em disco, registrar o estado do pipeline e, se a feature tiver interface web ou mobile, sugerir o design.md opcional antes do scope. User-invocable via /agent-spec-minispec-generate-intent.
 user-invocable: true
 disable-model-invocation: true
 argument-hint: <descrição da feature em texto livre> [path opcional para pre-refinement.md]
@@ -25,6 +25,8 @@ Descrição da Feature
         | (INTENT aprovada)
    TECH ALIGNMENT (decisões técnicas — opcional)
         | (Tech Alignment aprovado/pulado)
+   DESIGN (design.md — opcional, só web/mobile com interface)
+        | (Design aprovado/pulado)
    SCOPE (COMO)
         | (SCOPE aprovado)
    TASKS (execução)
@@ -207,8 +209,20 @@ Essa Intent representa corretamente o que você quer resolver? (sim/não)
 
 - **NÃO** exiba a INTENT completa no terminal — o usuário lerá o arquivo diretamente.
 - **NÃO** inicie `/agent-spec-minispec-generate-scope` no mesmo turno do "sim".
-- Após o "sim", peça `continuar`. Se o usuário enviar `continuar`, inicie `/agent-spec-minispec-generate-scope` (`skills/_shared/sim-continuar.md`).
-- Após confirmação do usuário, execute o **Estado do Pipeline** (FASE 6) e encerre o turno.
+- Após o "sim", execute a **Oferta de Design** (FASE 5.1) quando a feature tiver interface web ou mobile e o **Estado do Pipeline** (FASE 6). Peça `continuar` e encerre, salvo se o usuário aceitou o design. O `continuar` seguinte inicia o scope, salvo se o usuário aceitou o design (`skills/_shared/sim-continuar.md`).
+
+---
+
+## FASE 5.1 — Oferta de Design (opcional, pós-aprovação da INTENT)
+
+Aplique `skills/_shared/design-offer.md` depois do "sim" da INTENT e **antes** de pedir `continuar` para o SCOPE.
+
+- Ofereça só se identificar interface **web ou mobile**.
+- Backend ou feature sem interface: não pergunte.
+- **sim** → oriente `/agent-spec-generate-design` com o path do `intent.md`. Não inicie o SCOPE.
+- **não** → marque `steps.design.status: skipped` (se o state existir), peça `continuar` e encerre.
+
+A oferta é opcional e não bloqueia o SCOPE. Se o usuário quiser tech alignment, isso continua manual (`/agent-spec-generate-tech-alignment`); se o alignment for aprovado antes do design, a oferta de design ocorre ao final do alignment.
 
 ---
 
@@ -256,7 +270,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 3. **NUNCA invente informações** — se faltar dado, **PERGUNTE**.
 4. **NUNCA inclua detalhes técnicos** — zero código, arquitetura, banco, COMO, nomes de tecnologias/ferramentas/bibliotecas. Se mencionado pelo usuário, registre de forma abstrata.
 5. **SEMPRE salvar arquivo físico ANTES de apresentar** — arquivo deve existir no disco antes de pedir aprovação.
-6. **NUNCA inicie a próxima etapa no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia o scope (`skills/_shared/sim-continuar.md`).
+6. **NUNCA inicie a próxima etapa no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia o scope, salvo se o usuário aceitou o design (`skills/_shared/sim-continuar.md`).
 7. **Template COMPLETO** — todas as seções preenchidas (ou marcadas N/A com justificativa).
 8. **Escopo fechado** — INTENT auto-suficiente e sem ambiguidades.
 9. **AskUserQuestion** — use esta ferramenta para esclarecer dúvidas com o usuário.

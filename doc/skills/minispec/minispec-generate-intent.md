@@ -35,7 +35,7 @@ sidebar_position: 1
 
 | Artefato | Path resolvido | Consumido por |
 | --- | --- | --- |
-| `intent.md` | `minispec.intent.path` → `/docs/specs/features/{feature}/{version}/intent.md` | [agent-spec-minispec-generate-scope](minispec-generate-scope.md), [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md) |
+| `intent.md` | `minispec.intent.path` → `/docs/specs/features/{feature}/{version}/intent.md` | [agent-spec-minispec-generate-scope](minispec-generate-scope.md), [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md), [agent-spec-generate-design](../shared/generate-design.md) |
 | `_run/minispec_state.yaml` | `minispec.state.path` | [agent-spec-minispec-run-tasks](minispec-run-tasks.md) |
 
 ---
@@ -57,7 +57,7 @@ Lê `pre-refinement.md` (se existir) e checa recomendação de framework. Se div
 
 ### FASE 2 — Salvamento e confirmação
 
-Resolve `minispec.intent.path`, salva a INTENT e pede confirmação ("Essa Intent representa o que você quer? sim/não"). Após o "sim", cria/atualiza `_run/minispec_state.yaml` (steps: `intent=completed`, `tech_alignment`/`scope`/`task_plan`/`execution=pending`).
+Resolve `minispec.intent.path`, salva a INTENT e pede confirmação ("Essa Intent representa o que você quer? sim/não"). Após o "sim", cria/atualiza `_run/minispec_state.yaml` (steps: `intent=completed`, `tech_alignment`/`design`/`scope`/`task_plan`/`execution=pending`). Se a feature tiver interface web ou mobile, o fluxo **sugere** [`/agent-spec-generate-design`](../shared/generate-design.md) como etapa opcional **antes** do Scope. Recusar não bloqueia o Scope. Contrato: `skills/_shared/design-offer.md`.
 
 ---
 
@@ -96,6 +96,7 @@ Pergunta 1/N: Qual é a dor que essa feature alivia?
 ✅ intent.md salvo em /docs/specs/features/catalogo-filtros/v1/intent.md
 ✅ minispec_state.yaml criado.
 Próximo passo: /agent-spec-generate-tech-alignment <intent.md> (opcional)
+                /agent-spec-generate-design <intent.md> (opcional — só web/mobile com interface)
                 ou /agent-spec-minispec-generate-scope <intent.md>
 ```
 
@@ -105,6 +106,7 @@ Próximo passo: /agent-spec-generate-tech-alignment <intent.md> (opcional)
 
 * [agent-spec-pre-refinement](../shared/pre-refinement.md) — entrada universal antes do INTENT.
 * [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md) — opcional, decisões técnicas curtas.
+* [agent-spec-generate-design](../shared/generate-design.md) — opcional, sugerido após a Intent aprovada quando há interface web ou mobile.
 * [agent-spec-minispec-generate-scope](minispec-generate-scope.md) — próxima etapa.
 * [agent-spec-sdd-generate-prd](../sdd/sdd-generate-prd.md) — equivalente formal para feature grande.
 

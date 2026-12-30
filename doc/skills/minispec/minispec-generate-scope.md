@@ -103,7 +103,7 @@ Quando `docs/adr/` não existe: marca `Sem ADRs ativas no projeto`.
 1. Variante `backend` (FASE 0.0) → **pula o passo** — backend não tem design.
 2. Resolve os dois paths da seção "Design — Dois Níveis" de `agent-spec-workflow-rules.md`: `design_system.global.path` (`/docs/specs/design-system.md`) e `design.feature.path` (`/docs/specs/features/{feature}/{version}/design.md`).
 3. **Se o `design.md` da feature existir**, ele é a fonte de verdade do COMO VISUAL: a skill preenche o campo **"Design de referência"** no §3.1 do SCOPE com o path, e a coluna Descrição da tabela de Páginas/Telas **referencia** a seção correspondente do design (ex.: "ver design.md §4.1") em vez de redescrever layout/estados — duplicar cria duas fontes que divergem. Conflito entre design.md e codebase → levanta via `AskUserQuestion` antes de prosseguir.
-4. **Se não existir** → fluxo normal; ausência **não é erro** (é o default de features sem fluxo de design). "Design de referência" fica `—`.
+4. **Se não existir** → fluxo normal; ausência **não é erro** (é o default de features sem fluxo de design). "Design de referência" fica `—`. A oferta opcional já deve ter ocorrido após a Intent aprovada. Se o usuário recusou, não reofereça.
 
 Quem cria o `design.md` é a skill [agent-spec-generate-design](../shared/generate-design.md) — esta skill apenas lê e referencia.
 

@@ -277,8 +277,8 @@ Essas soluções técnicas representam as decisões corretas? (sim / ajustar)
 **IMPORTANTE:**
 - **NÃO** exiba o tech-alignment completo no terminal.
 - **NÃO** inicie automaticamente a próxima etapa (TECH_SPEC para SDD, SCOPE para miniSpec).
-- **NÃO** sugira o próximo comando do framework — apenas o `/agent-spec-adr-create` quando houver candidata a ADR.
-- Após confirmação, encerre.
+- Após o "sim", aplique a **Oferta de Design** (`skills/_shared/design-offer.md`) se a feature tiver interface web ou mobile e o `design.md` ainda não existir. Fora isso, **NÃO** sugira o próximo comando do framework — apenas o `/agent-spec-adr-create` quando houver candidata a ADR.
+- Se o usuário aceitar o design, oriente `/agent-spec-generate-design` e encerre. Se recusar ou a oferta não couber, peça `continuar` e encerre (`skills/_shared/sim-continuar.md`).
 
 ---
 
@@ -303,7 +303,7 @@ Essas soluções técnicas representam as decisões corretas? (sim / ajustar)
 17. **Pergunta é exceção** — único checkpoint obrigatório é o da Fase 3.1 (propositivo, já com direção recomendada). Demais perguntas só para dúvida técnica sobre o que existe ou confirmação. Sem questionário de negócio.
 18. **SEM template** — o documento é livre, com o conteúdo mínimo da Fase 4. NÃO recrie um template rígido.
 19. **SEMPRE salvar arquivo físico ANTES de apresentar**.
-20. **NUNCA inicie automaticamente a próxima etapa** (TECH_SPEC/SCOPE).
+20. **NUNCA inicie automaticamente a próxima etapa** (TECH_SPEC/SCOPE). Após o "sim", ofereça o design opcional quando couber (`skills/_shared/design-offer.md`).
 
 ---
 

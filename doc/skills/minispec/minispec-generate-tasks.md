@@ -184,7 +184,7 @@ Detalhes em [qa_context pré-extraído](../../advanced/qa-context.md) e [QA Cons
 Aprova essas tasks para execução? (sim/não)
 ```
 
-O `sim` aprova o plano e não implementa. `continuar` inicia `/agent-spec-minispec-run-tasks` e executa T1…TN.
+O `sim` aprova o plano e não implementa nesta skill. No mesmo turno, `/agent-spec-minispec-run-tasks` executa T1…TN sem nova aprovação.
 
 ---
 

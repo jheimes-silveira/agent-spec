@@ -98,7 +98,7 @@ sidebar_position: 1
 ```
 discovery (agent-spec-pre-refinement) → agent-spec-sdd-generate-prd
                           → [agent-spec-generate-tech-alignment opcional]
-                          → [agent-spec-generate-design opcional — só web/mobile]
+                          → [agent-spec-generate-design opcional — sugerido se web/mobile com interface]
                           → agent-spec-sdd-generate-tech-spec  (delega a Estratégia de Testes a agent-spec-qa-test-generator)
                           → agent-spec-sdd-generate-task-plan  (delega §6 e qa_context)
                           → agent-spec-sdd-run-tasks           (gates QA + Tech Review)
@@ -110,7 +110,7 @@ discovery (agent-spec-pre-refinement) → agent-spec-sdd-generate-prd
 ```
 discovery (agent-spec-pre-refinement) → agent-spec-minispec-generate-intent
                           → [agent-spec-generate-tech-alignment opcional]
-                          → [agent-spec-generate-design opcional — só web/mobile]
+                          → [agent-spec-generate-design opcional — sugerido se web/mobile com interface]
                           → agent-spec-minispec-generate-scope
                           → agent-spec-minispec-generate-tasks (delega §5 consolidado por camada)
                           → agent-spec-minispec-run-tasks      (gates QA + Tech Review)

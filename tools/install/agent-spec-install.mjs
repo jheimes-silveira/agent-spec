@@ -847,7 +847,7 @@ async function main() {
     `Fixers: ${spec.fixers.map((f) => f.name).join(", ")}`,
     `Documentação de arquitetura: ${architectureEnabled ? "habilitada" : "desabilitada"}`,
     `Dados sensíveis (environments): ${environmentsEnabled ? "ativo" : "desativado"}`,
-    "Ciclo: `sim` aprova a etapa. `continuar` inicia a próxima. Depois do plano aprovado, `continuar` executa T1…TN.",
+    "Ciclo: `sim` aprova a etapa. `continuar` inicia a próxima etapa de spec. Depois do plano ou da TaskCard aprovados, o run executa T1…TN sem nova aprovação.",
     "Próximo passo: `/agent-spec-pre-refinement`",
   ].join("\n");
   for (const file of alwaysOnFiles) appendAlwaysOn(path.join(projectRoot, file), alwaysOnBlock);

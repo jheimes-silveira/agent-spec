@@ -1,6 +1,6 @@
 # Fechamento de execução
 
-Este contrato vale para `/agent-spec-minispec-run-tasks`, `/agent-spec-sdd-run-tasks` e `/agent-spec-taskcard-run`. Também vale para as skills de geração: o "sim" que aprova o plano **não** inicia implementação.
+Este contrato vale para `/agent-spec-minispec-run-tasks`, `/agent-spec-sdd-run-tasks` e `/agent-spec-taskcard-run`. Também vale para as skills de geração: o "sim" que aprova o plano **não** implementa código na skill de geração.
 
 ## O que fecha uma task
 
@@ -63,9 +63,9 @@ A oferta do teste real (`qa-cycle-offer.md`) só ocorre depois desse fechamento 
 
 Depois do "sim" que aprova `task_plan.md` / TaskCard:
 
-- Atualize o estado do pipeline e encerre o turno.
-- **Não** implemente código.
+- Atualize o estado do pipeline.
+- **Não** implemente código na skill de geração.
 - **Não** marque tasks como `Concluído`.
 - **Não** grave desenvolvimento em 100%.
-- Peça `continuar`. O `continuar` seguinte inicia `*-run-tasks` / `taskcard-run` (`skills/_shared/sim-continuar.md`).
+- **Não** peça `continuar` nem nova aprovação. No mesmo turno, inicie `*-run-tasks` / `taskcard-run` e execute o fluxo completo (`skills/_shared/sim-continuar.md`). No TaskCard, se ainda houver card a gerar na sequência, espere o `sim` da última card.
 - A execução começa somente em `*-run-tasks` / `taskcard-run`.

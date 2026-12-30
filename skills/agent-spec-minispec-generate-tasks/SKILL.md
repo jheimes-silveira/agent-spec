@@ -82,7 +82,7 @@ As TASKS transformam o SCOPE aprovado em **unidades atômicas de trabalho** exec
 - **NÃO** adicionar funcionalidades não mencionadas
 - **NUNCA** deduzir escopo ou inventar informações — na DÚVIDA, **PERGUNTE** ao usuário
 - **SEMPRE** salvar os arquivos físicos antes de pedir aprovação
-- **NUNCA** iniciar a próxima etapa no mesmo turno do "sim"; o `continuar` seguinte inicia o run (`skills/_shared/sim-continuar.md`)
+- Depois do "sim" do plano, inicie o run no mesmo turno e execute T1…TN sem pedir `continuar` nem nova aprovação (`skills/_shared/sim-continuar.md`)
 - Use a ferramenta `AskUserQuestion` para esclarecer dúvidas
 
 ---
@@ -553,8 +553,7 @@ Aprova essas tasks para execução? (sim/não)
 
 **IMPORTANTE:**
 
-- **NÃO** inicie `/agent-spec-minispec-run-tasks` no mesmo turno do "sim".
-- **Se "sim"** → execute a FASE 7 (Estado do Pipeline), peça `continuar` e encerre. O "sim" aprova o plano. **Não** implemente código, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. Se o usuário enviar `continuar`, inicie `/agent-spec-minispec-run-tasks` e execute T1…TN (`skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`).
+- **Se "sim"** → execute a FASE 7 (Estado do Pipeline) e, no mesmo turno, inicie `/agent-spec-minispec-run-tasks` e execute T1…TN até o fim. O "sim" aprova o plano e autoriza a execução. **Não** peça `continuar` nem nova aprovação. **Não** implemente código nesta skill, **não** marque tasks `Concluído` e **não** grave desenvolvimento em 100%. A implementação só ocorre em `/agent-spec-minispec-run-tasks` (`skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`).
 - **Se "não"** → **NÃO atualize o estado** (o state não pode registrar `completed` para um task plan reprovado). Colete os ajustes, revise tasks/task_plan e repita esta FASE 6.
 
 ---
@@ -612,7 +611,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 11. **Regras de decomposição 1-10** — aplique antes de finalizar cada task (FASE 4), incluindo a Regra 10 (coerência de dependências/símbolos e derivação do flag de paralelismo).
 12. **Separação de documentos** — `task_plan.md` é APENAS referência/índice; corpo detalhado vive EXCLUSIVAMENTE em `tasks/TN.md`.
 13. **Listagem completa de arquivos** — liste **TODOS** os arquivos envolvidos em cada task com ação (criar/modificar/referência) para economizar tokens e scans.
-14. **NUNCA inicie a execução no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia `/agent-spec-minispec-run-tasks` (`skills/_shared/sim-continuar.md`).
+14. **Depois do "sim" do plano, inicie a execução no mesmo turno** — `/agent-spec-minispec-run-tasks` executa T1…TN sem pedir `continuar` nem nova aprovação. Esta skill **não** implementa código (`skills/_shared/sim-continuar.md`).
 15. **NUNCA** use Haiku no executor de uma task — Sonnet (default) ou Opus (áreas críticas).
 16. **NUNCA** peça aprovação individual de cada task — avance automaticamente após salvar.
 17. **NÃO** peça aprovação isolada da seção de Testes — apresente as tasks completas para validação.

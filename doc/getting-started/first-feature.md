@@ -15,7 +15,7 @@ Exemplo real: **"sistema de filtros e ordenação no catálogo de figurinhas"**.
 /agent-spec-pre-refinement "sistema de filtros e ordenação no catálogo de figurinhas"
 ```
 
-O ciclo avança com `sim` (aprova a etapa) e `continuar` (inicia a próxima). Depois do plano aprovado, `continuar` executa T1…TN.
+O ciclo avança com `sim` (aprova a etapa) e `continuar` (inicia a próxima etapa de spec). Depois do plano aprovado, o run executa T1…TN sem nova aprovação.
 
 A skill [agent-spec-pre-refinement](../skills/shared/pre-refinement.md) classifica:
 
@@ -70,6 +70,18 @@ E cria `_run/minispec_state.yaml` com `source: recommended`.
 ```
 
 A skill [agent-spec-generate-tech-alignment](../skills/shared/generate-tech-alignment.md) gera um documento curto (15-30 linhas) com decisões técnicas de alto nível.
+
+---
+
+## Passo 3.1 — Design da página (opcional)
+
+Depois da Intent aprovada e **antes** do Scope, se a feature tiver interface web ou mobile, o fluxo sugere registrar o design:
+
+```bash
+/agent-spec-generate-design docs/specs/features/catalogo-filtros/v1/intent.md
+```
+
+A skill [agent-spec-generate-design](../skills/shared/generate-design.md) gera o `design.md` (`design.feature.path`). A etapa é opcional: recusar segue para o Scope. Backend não recebe a oferta.
 
 ---
 
@@ -227,6 +239,7 @@ Para features com 4+ User Stories, multi-persona ou ADRs novas, use [SDD](../fra
 
 ```
 /agent-spec-pre-refinement → /agent-spec-sdd-generate-prd → /agent-spec-generate-tech-alignment (opcional)
+                → /agent-spec-generate-design (opcional, sugerido se web/mobile com interface)
                 → /agent-spec-sdd-generate-tech-spec → /agent-spec-sdd-generate-task-plan → /agent-spec-sdd-run-tasks
 ```
 

@@ -84,6 +84,9 @@ agent-spec-minispec-generate-intent
 [agent-spec-generate-tech-alignment — opcional]
    │
    ▼ (tech-alignment salvo ou pulado)
+[agent-spec-generate-design — opcional, sugerido se web/mobile com interface]
+   │
+   ▼ (design.md salvo ou pulado)
 agent-spec-minispec-generate-scope
    │
    ▼ (scope.md aprovado)
@@ -97,11 +100,14 @@ agent-spec-minispec-run-tasks (executor + Gate 1 QA + Gate 2 Tech Review)
 | --- | --- | --- |
 | [agent-spec-minispec-generate-intent](../skills/minispec/minispec-generate-intent.md) | Intent (O QUE / POR QUÊ) | Generator |
 | [agent-spec-generate-tech-alignment](../skills/shared/generate-tech-alignment.md) | Tech Alignment direto (compartilhado SDD/miniSpec) | Expert |
+| [agent-spec-generate-design](../skills/shared/generate-design.md) | Design da feature (opcional, sugerido após a Intent se houver interface web/mobile) | Generator |
 | [agent-spec-minispec-generate-scope](../skills/minispec/minispec-generate-scope.md) | Scope (COMO) | Generator |
 | [agent-spec-minispec-generate-tasks](../skills/minispec/minispec-generate-tasks.md) | Task Plan + tasks individuais | Generator |
 | [agent-spec-minispec-run-tasks](../skills/minispec/minispec-run-tasks.md) | Execução com gates | Orchestrator |
 
 > **Tech Alignment é opcional**: gera um documento curto com decisões técnicas que o usuário já tem na cabeça (REST vs GraphQL, stack, padrões). Pule esta etapa se a feature for trivial e nenhuma decisão precisa ser registrada.
+
+> **Design é opcional**: depois da Intent aprovada e antes do Scope, o fluxo sugere `/agent-spec-generate-design` quando identifica interface web ou mobile. Gera o `design.md`. Recusar não bloqueia o Scope.
 
 ---
 

@@ -16,11 +16,15 @@ Estilo: Objetivo. Sequencial. Sem redundância. Técnico.
 
 ## Parâmetros
 
-Esta skill também inicia quando o usuário envia `continuar` depois da TaskCard aprovada (`skills/_shared/sim-continuar.md`). Nesse caso, resolva `taskcard_path` pelo `status.md` da feature corrente.
+Esta skill também inicia no mesmo turno do `sim` que aprova a TaskCard, ou quando o usuário envia `continuar` com execução pendente (`skills/_shared/sim-continuar.md`). Nesse caso, resolva `taskcard_path` pelo `status.md` da feature corrente.
+
+## Execução contínua (sem pedir aprovação)
+
+Uma vez iniciada, execute **todo** o fluxo da card até o fim **sem pedir aprovação** ao usuário: executor, Gate 1, Gate 2 e retries. Se a versão tiver outras TaskCards pendentes e prontas, execute-as em ordem no mesmo run. Não encerre o turno depois de uma card enquanto houver card pronta. Não pergunte "posso continuar?" nem "aprova a próxima card?". Pare só nos bloqueios previstos: resume pós-interrupção, escolha de executor quando há mais de um, conflito de ADR ou requisito ambíguo do executor, 3 tentativas falhas, repositório git ausente. Contrato: `skills/_shared/sim-continuar.md`.
 
 `$ARGUMENTS` deve conter:
 
-1. **taskcard_path** (obrigatório, salvo no gatilho `continuar`) — Caminho da TaskCard (ex.: `docs/specs/features/cardapio-digital/v1/tasks/task-01-criar-endpoint.md`).
+1. **taskcard_path** (obrigatório, salvo no gatilho do `sim` da TaskCard ou de `continuar`) — Caminho da TaskCard (ex.: `docs/specs/features/cardapio-digital/v1/tasks/task-01-criar-endpoint.md`).
 2. **agent_name** (opcional) — Nome do subagente executor da stack do projeto. Se omitido, resolva pelo contrato abaixo.
 
 **Formato:** `<taskcard_path> [agent_name]`
@@ -785,6 +789,10 @@ Se o QA OU Tech Review reprovar a implementação:
    ```
    Não há mais execution-summary em disco para limpar. Sem essa deleção, a memória órfã (< 24h) dispararia um falso prompt de resume (5.0.1.i) no próximo run desta card.
 
+### Passo 5.6 — Próxima TaskCard da versão (sem pedir aprovação)
+
+Se a versão tiver outras TaskCards com Status `A Fazer` (ou vazio) cujas dependências estejam `Concluído`, avance para a próxima em ordem de ID/dependência **sem perguntar**. Repita os Passos 1–6 para cada card. Só encerre o run quando não restar card pronta, ou quando uma card bloquear após 3 tentativas.
+
 ### Passo 6.1 — Escalar ao usuário (após 3 tentativas)
 
 Se após 3 tentativas totais o QA ou Tech Review ainda reprovar:
@@ -834,6 +842,7 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 ### DEVE
 
 1. **SEMPRE delegar** ao executor via `Agent` (subagente `agent_name` resolvido ou default da descoberta interativa) — coordenador NUNCA implementa diretamente.
+1.1. **Execute a card (e as demais cards pendentes da versão) até o fim sem pedir aprovação** — não pergunte "posso continuar?" nem encerre o turno enquanto houver card pronta (`skills/_shared/sim-continuar.md`).
 2. **SEMPRE validar com QA** após executor (exceto `gates: none`) — nenhuma TaskCard avança sem aprovação do QA.
 3. **SEMPRE validar com Tech Review** após QA (exceto `gates: none` ou `[qa]`) — nenhuma TaskCard concluída sem aprovação do Tech Review.
 4. **Resolver `model`/`risk`/`gates`** do frontmatter da TaskCard antes de invocar executor.

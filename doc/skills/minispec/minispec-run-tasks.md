@@ -15,7 +15,7 @@ Detalhes operacionais em [Pipeline — agent-spec-minispec-run-tasks](../../pipe
 ## Quando usar
 
 * Após `task_plan.md` + `tasks/T{n}.md` aprovados (gerados em [agent-spec-minispec-generate-tasks](minispec-generate-tasks.md)).
-* Quando o usuário envia `continuar` depois do `sim` que aprovou o plano.
+* No mesmo turno do `sim` que aprovou o plano, ou quando o usuário envia `continuar` com execução pendente. O run executa T1…TN sem nova aprovação.
 
 ## Quando NÃO usar
 

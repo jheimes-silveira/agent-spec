@@ -44,7 +44,7 @@ A skill **`/agent-spec-pre-refinement`** é o discovery de PRODUTO (Tree of Thou
 1. `/agent-spec-pre-refinement` — *(opcional)* brainstorm de produto, recomenda o framework.
 2. `/agent-spec-sdd-generate-prd` — gera o **PRD** (o QUÊ/PORQUÊ). Salvo em `sdd.prd.path`.
 3. `/agent-spec-generate-tech-alignment` — *(opcional)* arquiteto propõe soluções técnicas + alternativas; registra decisões em `tech-alignment.md`.
-4. `/agent-spec-generate-design` — *(opcional, só web/mobile)* gera o `design.md` da feature.
+4. `/agent-spec-generate-design` — *(opcional, só web/mobile com interface)* o fluxo **sugere** esta etapa depois do PRD aprovado e antes da Tech Spec; gera o `design.md` da feature.
 5. `/agent-spec-sdd-generate-tech-spec` — gera a **Tech Spec** (o COMO), variante Web|Mobile|Backend. Delega a Estratégia de Testes ao `agent-spec-qa-test-generator`.
 6. `/agent-spec-challenge-spec` — *(opcional)* stress-test interativo da Tech Spec contra domínio/código/ADRs.
 7. `/agent-spec-sdd-generate-task-plan` — decompõe em tasks atômicas; delega a Seção 6 (Testes) ao `agent-spec-qa-test-generator`.
@@ -54,7 +54,7 @@ A skill **`/agent-spec-pre-refinement`** é o discovery de PRODUTO (Tree of Thou
 ## Pipeline miniSpec
 1. `/agent-spec-pre-refinement` — *(opcional)*.
 2. `/agent-spec-minispec-generate-intent` — gera o **Intent** (o QUÊ).
-3. `/agent-spec-generate-tech-alignment` / `/agent-spec-generate-design` — *(opcionais)*.
+3. `/agent-spec-generate-tech-alignment` / `/agent-spec-generate-design` — *(opcionais)*. O fluxo **sugere** o design depois da Intent aprovada e antes do Scope, quando identificar interface web ou mobile.
 4. `/agent-spec-minispec-generate-scope` — gera o **Scope** (o COMO).
 5. `/agent-spec-challenge-spec` — *(opcional)* stress-test do Scope.
 6. `/agent-spec-minispec-generate-tasks` — decompõe em tasks; delega Seção 5 (Testes) ao `agent-spec-qa-test-generator`.
@@ -100,7 +100,7 @@ Use como índice. Ao responder, explique o PORQUÊ e o QUE a skill faz (abra o S
 ## Design / UI
 | Necessidade | Skill |
 |---|---|
-| Especificar o design/UI de UMA feature (design.md) | `/agent-spec-generate-design` |
+| Especificar o design/UI de UMA feature (design.md) | `/agent-spec-generate-design` — sugerido como opcional após PRD/Intent aprovado e antes de Tech Spec/Scope, se houver interface web ou mobile |
 | Consolidar/estruturar o design system GLOBAL do produto | `/agent-spec-design-system-bootstrap` |
 
 ## ADR (decisões arquiteturais)

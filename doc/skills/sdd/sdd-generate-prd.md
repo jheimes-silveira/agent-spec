@@ -36,7 +36,7 @@ sidebar_position: 1
 
 | Artefato | Path resolvido | Consumido por |
 | --- | --- | --- |
-| `prd.md` | `sdd.prd.path` → `/docs/prds/features/{feature}/{version}/prd.md` | [agent-spec-sdd-generate-tech-spec](sdd-generate-tech-spec.md), [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md) |
+| `prd.md` | `sdd.prd.path` → `/docs/prds/features/{feature}/{version}/prd.md` | [agent-spec-sdd-generate-tech-spec](sdd-generate-tech-spec.md), [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md), [agent-spec-generate-design](../shared/generate-design.md) |
 | `_run/sdd_state.yaml` | `sdd.state.path` → `/docs/specs/features/{feature}/{version}/_run/sdd_state.yaml` | [agent-spec-sdd-run-tasks](sdd-run-tasks.md) (estado do pipeline) |
 
 ---
@@ -122,10 +122,14 @@ Se o arquivo já existir (revisão do PRD), atualiza apenas o bloco `prd` e rese
 
 Após aprovação do PRD, a skill pergunta se há **pontos de alinhamento técnico** que mereçam registro curto antes do tech_spec (decisões de stack/biblioteca/integração já tomadas pelo time, restrições de runtime, ADRs aplicáveis pré-existentes).
 
-* **Se sim** → orienta o usuário a invocar [`/agent-spec-generate-tech-alignment`](../shared/generate-tech-alignment.md) passando `prd.md` + descrição técnica curta. Skill atual **não cria** o tech-alignment — apenas sinaliza.
-* **Se não** → o próximo passo direto é `/agent-spec-sdd-generate-tech-spec`.
+* **Se sim** → orienta o usuário a invocar [`/agent-spec-generate-tech-alignment`](../shared/generate-tech-alignment.md) passando `prd.md` + descrição técnica curta. Skill atual **não cria** o tech-alignment — apenas sinaliza. A oferta de design fica para depois do alignment aprovado.
+* **Se não** → segue para a oferta opcional de design (FASE 6.1) quando a feature tiver interface web ou mobile; senão o próximo passo é `/agent-spec-sdd-generate-tech-spec`.
 
 > Tech-alignment é **opcional**. Skills `agent-spec-sdd-generate-tech-spec` e `agent-spec-minispec-generate-scope` lidam com sua ausência sem problema. Quando presente, é apenas mais um input para a geração da spec.
+
+### FASE 6.1 — Oferta de Design (opcional, só web/mobile com interface)
+
+Depois do PRD aprovado e **antes** da Tech Spec, se a feature tiver interface web ou mobile, o fluxo **sugere** [`/agent-spec-generate-design`](../shared/generate-design.md) como etapa opcional. Isso produz o `design.md` (`design.feature.path`). Recusar não bloqueia a Tech Spec. Backend não recebe a oferta. Contrato: `skills/_shared/design-offer.md`.
 
 ---
 
@@ -181,6 +185,7 @@ Pergunta 2/N: Quais personas estão envolvidas?
 ✅ PRD salvo em /docs/prds/features/pagamentos/v1/prd.md
 ✅ sdd_state.yaml criado.
 Próximo passo: /agent-spec-generate-tech-alignment <prd.md> (opcional)
+                /agent-spec-generate-design <prd.md> (opcional — só web/mobile com interface)
                 ou /agent-spec-sdd-generate-tech-spec <prd.md>
 ```
 
@@ -190,6 +195,7 @@ Próximo passo: /agent-spec-generate-tech-alignment <prd.md> (opcional)
 
 * [agent-spec-pre-refinement](../shared/pre-refinement.md) — entrada universal antes do PRD.
 * [agent-spec-generate-tech-alignment](../shared/generate-tech-alignment.md) — opcional, captura decisões técnicas curtas após o PRD.
+* [agent-spec-generate-design](../shared/generate-design.md) — opcional, sugerido após o PRD aprovado quando há interface web ou mobile.
 * [agent-spec-sdd-generate-tech-spec](sdd-generate-tech-spec.md) — próxima etapa.
 * [agent-spec-minispec-generate-intent](../minispec/minispec-generate-intent.md) — equivalente leve para feature pequena.
 

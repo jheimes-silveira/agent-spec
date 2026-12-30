@@ -1,6 +1,6 @@
 ---
 name: agent-spec-sdd-generate-prd
-description: Gera PRD (Product Requirement Document) completo do framework SDD a partir de uma ideia. Conduz o usuário através de processo interativo (uma pergunta por vez) para construir o documento, salvar em disco e opcionalmente iniciar o tech_alignment. User-invocable via /agent-spec-sdd-generate-prd.
+description: Gera PRD (Product Requirement Document) completo do framework SDD a partir de uma ideia. Conduz o usuário através de processo interativo (uma pergunta por vez) para construir o documento, salvar em disco, opcionalmente iniciar o tech_alignment e, se a feature tiver interface web ou mobile, sugerir o design.md opcional antes da tech spec. User-invocable via /agent-spec-sdd-generate-prd.
 user-invocable: true
 disable-model-invocation: true
 argument-hint: <descrição da feature em texto livre> [path opcional para pre-refinement.md]
@@ -219,7 +219,7 @@ Esse PRD representa corretamente o que você quer? (sim/não)
 **IMPORTANTE:**
 - **NÃO** exiba o PRD completo — apenas o resumo.
 - **NÃO** inicie `/agent-spec-sdd-generate-tech-spec` no mesmo turno do "sim".
-- Após o "sim", execute o fluxo de **Tech Alignment** (FASE 6) e o **Estado do Pipeline** (FASE 7), peça `continuar` e encerre. O `continuar` seguinte inicia o tech spec, salvo se o usuário pediu tech alignment (`skills/_shared/sim-continuar.md`).
+- Após o "sim", execute o fluxo de **Tech Alignment** (FASE 6), a **Oferta de Design** (FASE 6.1) quando couber, e o **Estado do Pipeline** (FASE 7). Peça `continuar` e encerre, salvo se o usuário aceitou o design. O `continuar` seguinte inicia o tech spec, salvo se o usuário pediu tech alignment ou design (`skills/_shared/sim-continuar.md`).
 
 ---
 
@@ -231,7 +231,7 @@ Após o usuário aprovar o PRD (responder "sim"), pergunte:
 
 ### Se "sim"
 
-Oriente o usuário a invocar a skill **`agent-spec-generate-tech-alignment`** passando o caminho do `prd.md` recém-criado. A skill conduz uma discussão de arquitetura (Tree of Thought) propondo alternativas viáveis e registrando as decisões:
+Não ofereça o design neste turno. A oferta ocorre depois que o tech alignment for aprovado (`skills/_shared/design-offer.md`). Oriente o usuário a invocar a skill **`agent-spec-generate-tech-alignment`** passando o caminho do `prd.md` recém-criado. A skill conduz uma discussão de arquitetura (Tree of Thought) propondo alternativas viáveis e registrando as decisões:
 
 ```
 Use a skill `agent-spec-generate-tech-alignment` para discutir e decidir a arquitetura desta feature.
@@ -248,7 +248,20 @@ compartilhada com o miniSpec) e salva o `tech-alignment.md` com as decisões no 
 
 ### Se "não"
 
-Peça `continuar` e encerre o turno. O TECH_SPEC será gerado sem alinhamento técnico prévio quando o usuário enviar `continuar` (`skills/_shared/sim-continuar.md`).
+Siga para a **Oferta de Design** (FASE 6.1). O TECH_SPEC será gerado sem alinhamento técnico prévio quando o usuário enviar `continuar`, salvo se ele aceitar o design (`skills/_shared/sim-continuar.md`).
+
+---
+
+## FASE 6.1 — Oferta de Design (opcional, pós-aprovação do PRD)
+
+Aplique `skills/_shared/design-offer.md` **depois** da pergunta de Tech Alignment, e somente se o usuário **não** pediu o alignment neste turno.
+
+- Ofereça só se identificar interface **web ou mobile**.
+- Backend ou feature sem interface: não pergunte.
+- **sim** → oriente `/agent-spec-generate-design` com o path do `prd.md`. Não inicie o TECH_SPEC.
+- **não** → marque `steps.design.status: skipped` (se o state existir), peça `continuar` e encerre.
+
+A oferta é opcional e não bloqueia o TECH_SPEC.
 
 ---
 
@@ -296,7 +309,7 @@ Estas regras são **absolutas** e não podem ser violadas:
 3. **NUNCA invente informações** — se faltar dado, **PERGUNTE**.
 4. **NUNCA inclua detalhes técnicos** — zero endpoints, arquitetura, banco, COMO, nomes de tecnologias/ferramentas/bibliotecas (Firebase, FCM, APNs, React, PostgreSQL, Redis). Se mencionado pelo usuário, registre de forma abstrata e marque `[DELEGAR_TECH_SPEC]` sem citar o nome.
 5. **SEMPRE salvar arquivo físico ANTES de apresentar** — arquivo deve existir no disco antes de pedir aprovação.
-6. **NUNCA inicie a próxima etapa (TECH_SPEC) no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia o tech spec, salvo se o usuário pediu tech alignment (`skills/_shared/sim-continuar.md`).
+6. **NUNCA inicie a próxima etapa (TECH_SPEC) no mesmo turno do "sim"** — peça `continuar`. O `continuar` seguinte inicia o tech spec, salvo se o usuário pediu tech alignment ou aceitou o design (`skills/_shared/sim-continuar.md`).
 7. **Template COMPLETO** — todas as 13 seções preenchidas (ou marcadas N/A com justificativa).
 8. **AskUserQuestion** — use esta ferramenta para esclarecer dúvidas com o usuário.
 9. **Escopo fechado** — PRD auto-suficiente e sem ambiguidades.

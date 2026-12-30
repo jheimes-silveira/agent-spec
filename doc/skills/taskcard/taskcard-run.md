@@ -15,7 +15,8 @@ Detalhes operacionais em [Pipeline — agent-spec-taskcard-run](../../pipeline/t
 ## Quando usar
 
 * Após `task-{nn}-{slug}.md` gerado em [agent-spec-taskcard-generate](taskcard-generate.md).
-* Para executar uma única task pontual com gates ativos.
+* No mesmo turno do `sim` que aprovou a card, ou quando o usuário envia `continuar` com execução pendente.
+* Para executar a card com gates ativos, sem pedir aprovação. Se a versão tiver outras cards pendentes, o run segue para a próxima.
 
 ## Quando NÃO usar
 

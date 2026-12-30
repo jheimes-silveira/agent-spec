@@ -12,6 +12,7 @@
 ### DEVE
 
 1. **SEMPRE delegar** ao subagente `agent_name` — coordenador NUNCA implementa diretamente. Código já existente no working tree **não** dispensa o executor nem os gates (`skills/_shared/execution-close-guard.md`).
+1.1. **Execute T1…TN até o fim sem pedir aprovação** — não pergunte "posso continuar?" nem encerre o turno depois de uma task enquanto houver task pronta (`skills/_shared/sim-continuar.md`).
 2. **Executar sequencialmente por default** — paralelo APENAS via lote derivado com TODOS os guards da rule "Execução Paralela de Tasks" provados (DAG independente, símbolos e paths disjuntos, sem alta contenção, MAX_PARALLEL=4).
 3. **SEMPRE validar com QA** após cada task (exceto `gates: none`) — nenhuma task avança sem aprovação do QA.
 4. **SEMPRE validar com Tech Review** após QA (exceto `gates: none` ou `[qa]`) — nenhuma task concluída sem aprovação do Tech Review.

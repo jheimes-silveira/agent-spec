@@ -15,7 +15,8 @@ Detalhes operacionais (logs, exemplos de retry) em [Pipeline — agent-spec-sdd-
 ## Quando usar
 
 * Após `task_plan.md` + `tasks/T{n}.md` aprovados.
-* Para executar todas as tasks de uma feature SDD em sequência com gates ativos.
+* No mesmo turno do `sim` que aprovou o plano, ou quando o usuário envia `continuar` com execução pendente.
+* Para executar todas as tasks de uma feature SDD em sequência com gates ativos, sem pedir aprovação entre tasks.
 
 ## Quando NÃO usar
 

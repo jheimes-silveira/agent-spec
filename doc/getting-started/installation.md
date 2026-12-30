@@ -62,7 +62,7 @@ Skills e rules compartilhadas não divergem entre hosts no mesmo projeto.
 ## Depois de instalar
 
 1. Registre o executor da stack seguindo [Custom Executor](../customization/custom-executor.md), se o wizard avisar que falta.
-2. Dispare `/agent-spec-pre-refinement`. Depois, avance com `sim` e `continuar`.
+2. Dispare `/agent-spec-pre-refinement`. Depois, avance a spec com `sim` e `continuar`. Depois do plano aprovado, o run executa as tasks sem nova aprovação.
 3. Desde a inicialização, acompanhe `docs/specs/features/{feature}/{version}/status.md`. Quando a implementação chegar a 100%, o run pergunta se deseja um teste real na plataforma escolhida. No ciclo de testes, acompanhe `docs/plan-tests/features/{feature}/{version}/status.md`.
 
 No Cursor, recarregue a janela depois da instalação para o `Task` registrar os subagentes de `.cursor/agents/`. Sem esses arquivos, o run não consegue invocar o executor nem os gates.

@@ -185,9 +185,9 @@ Esse design está aprovado? (sim / ajustar)
 ```
 
 **IMPORTANTE:**
-- **NÃO** inicie automaticamente a próxima etapa (TECH_SPEC para SDD, SCOPE para miniSpec).
-- **NÃO** sugira o próximo comando do framework — apenas `/agent-spec-adr-create` quando houver candidata a ADR.
-- Após confirmação, encerre.
+- **NÃO** inicie automaticamente a próxima etapa (TECH_SPEC para SDD, SCOPE para miniSpec) no mesmo turno do "sim".
+- Após o "sim", peça `continuar` e encerre. O `continuar` seguinte inicia a tech spec (SDD) ou o scope (miniSpec) (`skills/_shared/sim-continuar.md`).
+- Pode sugerir `/agent-spec-adr-create` quando houver candidata a ADR.
 
 ---
 
@@ -206,7 +206,7 @@ Esse design está aprovado? (sim / ajustar)
 11. **NÃO crie ADR diretamente** — recomende `/agent-spec-adr-create` para decisões transversais de design (tag `ui`).
 12. **PROPONHA** — lidere com recomendação ancorada; não crave a primeira ideia nem devolva questionário vazio. UMA pergunta por vez.
 13. **SEMPRE salvar arquivo físico ANTES de apresentar** o resumo.
-14. **NUNCA inicie automaticamente a próxima etapa** nem sugira o próximo comando do framework.
+14. **NUNCA inicie automaticamente a próxima etapa** no mesmo turno do "sim" — peça `continuar`. O `continuar` seguinte inicia a tech spec ou o scope (`skills/_shared/sim-continuar.md`).
 15. **Acentuação pt-BR** em todo o conteúdo gerado.
 
 ---

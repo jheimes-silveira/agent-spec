@@ -93,7 +93,7 @@ Existe ainda a [conversa direta](doc/frameworks/conversa-direta.md), sem artefat
 
 1. **Discovery:** `/agent-spec-pre-refinement` clareia a ideia e recomenda o caminho pelo Strategy Selector.
 2. **Especificação:** o caminho escolhido gera seus artefatos com aprovação humana entre as etapas, da TaskCard única ao PRD e Tech Spec do SDD.
-3. **Execução:** o orquestrador delega cada task ao **executor da stack**, o agente especialista da sua linguagem que você registra no projeto. O orquestrador coordena, não implementa.
+3. **Execução:** depois do plano ou da TaskCard aprovados, o orquestrador percorre T1…TN (ou as cards da versão) sem nova aprovação e delega cada task ao **executor da stack**, o agente especialista da sua linguagem que você registra no projeto. O orquestrador coordena, não implementa.
 4. **Gate 1, QA Validator:** valida critérios de aceite e casos de uso e é o único gate que executa a suíte de testes.
 5. **Gate 2, Staff Architecture Review:** valida arquitetura, qualidade, segurança e conformidade com as ADRs, as decisões arquiteturais registradas.
 6. **Loop de correção:** achados críticos, altos e médios bloqueiam e voltam ao executor, até 3 tentativas com escalada de modelo. Só os baixos viram débito anotado em `_run/run-report.md`, para cleanup futuro com `/agent-spec-debt-resolution`.

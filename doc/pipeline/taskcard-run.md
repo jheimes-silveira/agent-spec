@@ -17,7 +17,7 @@ Foco operacional do orquestrador TaskCard. Para o contrato da skill, veja [skill
 /agent-spec-taskcard-run <taskcard_path> [agent_name]
 ```
 
-Depois do `sim` que aprova a card, `continuar` inicia esta execução. Contrato: `skills/_shared/sim-continuar.md`.
+Depois do `sim` que aprova a card, esta execução começa no mesmo turno e percorre a card (e as demais cards pendentes da versão) sem nova aprovação. Contrato: `skills/_shared/sim-continuar.md`.
 
 | Argumento | Obrigatório | Exemplo |
 | --- | --- | --- |

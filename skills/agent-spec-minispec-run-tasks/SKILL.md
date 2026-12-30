@@ -16,11 +16,15 @@ Estilo: Objetivo. Sequencial. Sem redundância. Técnico.
 
 ## Parâmetros
 
-Esta skill também inicia quando o usuário envia `continuar` depois do plano aprovado (`skills/_shared/sim-continuar.md`). Nesse caso, resolva `task_plan_path` pelo `status.md` / `_run/minispec_state.yaml` da feature corrente.
+Esta skill também inicia no mesmo turno do `sim` que aprova o plano, ou quando o usuário envia `continuar` com execução pendente (`skills/_shared/sim-continuar.md`). Nesse caso, resolva `task_plan_path` pelo `status.md` / `_run/minispec_state.yaml` da feature corrente.
+
+## Execução contínua (sem pedir aprovação)
+
+Uma vez iniciada, execute **todo** o fluxo até o fim **sem pedir aprovação** ao usuário: T1…TN, executor, Gate 1, Gate 2 e retries. Não encerre o turno depois de uma task. Não pergunte "posso continuar?" nem "aprova a próxima task?". Avance automaticamente para a próxima task pronta. Pare só nos bloqueios previstos: resume pós-interrupção, escolha de executor quando há mais de um, conflito de ADR ou requisito ambíguo do executor, 3 tentativas falhas, repositório git ausente. Contrato: `skills/_shared/sim-continuar.md`.
 
 `$ARGUMENTS` deve conter:
 
-1. **task_plan_path** (obrigatório, salvo no gatilho `continuar`) — Caminho do `task_plan.md` (ex: `/docs/specs/features/cardapio-digital/v1/task_plan.md`).
+1. **task_plan_path** (obrigatório, salvo no gatilho do `sim` do plano ou de `continuar`) — Caminho do `task_plan.md` (ex: `/docs/specs/features/cardapio-digital/v1/task_plan.md`).
 2. **agent_name** (opcional) — Nome do subagente executor da stack do projeto. Se omitido, resolva pelo contrato abaixo.
 
 **Formato:** `<task_plan_path> [agent_name]`
@@ -371,6 +375,7 @@ Antes de marcar `Concluído`, appende em `shared.workflow_report.path`: `[T{N}] 
 4. **Cleanup de memória**: delete `T{N}.md` (memória lazy de retry) se foi criada (`cleanup_on_approval: true`).
 
 5. **Regenere o snapshot `_run/run-report.md`** (ver "Regeneração do snapshot" abaixo) — toda vez que uma task atinge estado terminal (concluída OU bloqueada), reescreva o relatório humano por inteiro a partir do estado acumulado. Isso mantém o arquivo sempre limpo e resiliente a queda no meio do run.
+6. **Avance imediatamente** para a próxima task pronta. Não peça aprovação e não encerre o turno enquanto houver task `A Fazer` com dependências `Concluído`.
 
 ### Regeneração do snapshot `_run/run-report.md`
 

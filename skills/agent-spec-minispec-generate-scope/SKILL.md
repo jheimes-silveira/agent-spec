@@ -118,7 +118,7 @@ O SCOPE transforma a INTENT em **definições técnicas concretas**. Responde **
    - Preencha o campo **"Design de referência"** na seção **3.3 Páginas / Componentes** (web) / **3.3 Telas / Componentes** (mobile) do SCOPE com o path.
    - Na tabela de Páginas/Telas (§3.3), a coluna Descrição referencia o design.md (ex.: "ver design.md §4.1") em vez de redescrever layout/estados.
    - Se houver conflito entre o design.md e o codebase, **levante antes de prosseguir** (`AskUserQuestion`).
-4. **Se NÃO EXISTIR** → siga o fluxo normal — ausência **não é erro** (é o default de features sem fluxo de design). Preencha "Design de referência" com `—`.
+4. **Se NÃO EXISTIR** → siga o fluxo normal — ausência **não é erro** (é o default de features sem fluxo de design). Preencha "Design de referência" com `—`. A oferta opcional já deve ter ocorrido após a INTENT aprovada (`skills/_shared/design-offer.md`). Se `steps.design` estiver `skipped`, **não** reofereça. Se a oferta nunca ocorreu e a feature tem interface relevante, você PODE mencionar uma única vez que `/agent-spec-generate-design` existe — sem insistir e sem bloquear.
 
 ### 0.2 Regras e contexto pré-carregados
 
