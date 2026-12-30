@@ -5,7 +5,7 @@ sidebar_position: 5
 ---
 # Ciclo de QA, correção e reteste
 
-O ciclo especializado só pode ser sugerido dentro de TaskCard, miniSpec ou SDD. A oferta aparece quando todo o ciclo de desenvolvimento chegou a 100%: o run informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`.
+O ciclo especializado só pode ser sugerido dentro de TaskCard, miniSpec ou SDD. A oferta aparece quando todo o ciclo de desenvolvimento chegou a 100%: o run informa `Você completou 100% do ciclo de desenvolvimento.` e pergunta `Gostaria de um teste real na plataforma escolhida?`. Frases canônicas e guarda: `skills/_shared/qa-cycle-offer.md`.
 
 Se a implementação ainda não estiver em 100%, o framework não sugere o teste real. `/agent-spec-qa-cycle` recusa uma nova execução nesse estado e também recusa se `assert-execution-close.mjs --require-complete` falhar. Retomada de ciclo `em-execucao` continua sozinha.
 

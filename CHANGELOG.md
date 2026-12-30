@@ -8,6 +8,8 @@ Todas as mudanças relevantes deste repositório são registradas aqui.
 
 - Depois do `sim` que aprova o plano ou a TaskCard, miniSpec, SDD e TaskCard iniciam a execução no mesmo turno e percorrem T1…TN (ou as cards pendentes da versão) sem pedir `continuar` nem nova aprovação. O run só para nos bloqueios previstos (resume, executor ambíguo, 3 tentativas, git ausente).
 - Depois do PRD ou da Intent aprovados, e antes da Tech Spec ou do Scope, o fluxo sugere como opcional `/agent-spec-generate-design` quando identifica feature web ou mobile com interface. Contrato em `skills/_shared/design-offer.md`. A oferta gera o `design.md` (`design.feature.path`) e não bloqueia a etapa técnica se o usuário recusar.
+- Documentação em `doc/` alinhada a esse runtime: `agent-spec-completo`, partes, overviews e contratos `_shared` (`sim-continuar-contract`, `design-offer-contract`).
+- Apêndice D lista as 40 skills, o ciclo spec e as skills de manutenção na árvore; referências a `status-write`, `environments-inherit` e `qa-cycle-offer` em observabilidade/QA/environments.
 
 ## v0.2.3 — 2026-12-28
 

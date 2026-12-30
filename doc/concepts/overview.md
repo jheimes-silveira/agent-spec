@@ -122,7 +122,11 @@ Críticos, altos e médios sempre rejeitam (loop de correção até 3 tentativas
 
 ### 5. Single source of truth de paths no `framework-paths.md`
 
-Os paths canônicos do framework vivem em `.claude/rules/framework-paths.md`, uma rule global carregada automaticamente no system-prompt. O `CLAUDE.md` da raiz traz configurações específicas do projeto e importa a rule. Veja [O papel do framework-paths.md](framework-paths.md).
+Os paths canônicos do framework vivem em `rules/agent-spec-workflow-rules.md` e nas rules de framework do host (`.agents/rules/`, `.claude/rules/` ou equivalente). Skills resolvem chaves como `sdd.prd.path` e `shared.status.path` — nunca hardcodam pastas. Veja [O papel do framework-paths.md](framework-paths.md).
+
+### 6. Ciclo de spec e gatilho do run
+
+Discovery e geração avançam com **`sim`** (aprova a etapa) e **`continuar`** (inicia a próxima etapa de spec). Depois do **`sim` do plano** ou da **última TaskCard**, o orquestrador `*-run-tasks` executa T1…TN no **mesmo turno**, sem nova aprovação. Entre PRD/Intent e tech spec/scope, features com interface web ou mobile recebem **oferta opcional** de `/agent-spec-generate-design`. Contratos: `skills/_shared/sim-continuar.md`, `skills/_shared/design-offer.md`, [Primeira feature](../getting-started/first-feature.md).
 
 ---
 

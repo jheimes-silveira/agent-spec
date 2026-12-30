@@ -64,7 +64,7 @@ O arquivo e as pastas usam nome em inglês. O conteúdo permanece em pt-BR.
 | `_run/run-report.md` | relatório do run e débitos |
 | `_run/workflow-report.md` | telemetria |
 
-Os dois `status.md` são gerados pelo helper `write-status.mjs`. Edição manual pode ser sobrescrita no próximo avanço.
+Os dois `status.md` são gerados pelo helper `write-status.mjs`. Edição manual pode ser sobrescrita no próximo avanço. Contrato nas skills: `skills/_shared/status-write.md` e templates em `skills/_shared/status-template.md` / `test-status-template.md`.
 
 Desenvolvimento em 100% só é gravado quando o Índice de Desenvolvimento está fechado e cada task `Concluído` tem evidência em `_run/workflow-report.md`: executor invocado e gates aplicáveis aprovados. Código já presente no working tree, suíte verde ou checklist marcado à mão não fecham a task. O helper chama `assert-execution-close.mjs --require-complete` e recusa a escrita se a evidência faltar. `--init` não zera um `status.md` já existente. O teste real só é oferecido depois desse 100% comprovado.
 

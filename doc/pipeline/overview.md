@@ -9,6 +9,13 @@ Os 3 orquestradores `*-run-tasks` (SDD, miniSpec, TaskCard) compartilham o **mes
 
 > **Skills vs Pipeline**: cada `*-run-tasks` tem **duas páginas** — uma de skill (em `/skills/...`, foca contrato) e uma de pipeline (aqui, foca operação).
 
+## Antes do run — spec, aprovação e gatilho
+
+1. Geração das etapas (PRD, intent, scope, tech spec, plano ou TaskCard) com aprovação **`sim`** e avanço **`continuar`** entre etapas de spec.
+2. Opcional: `/agent-spec-generate-design` entre produto aprovado e etapa técnica (web/mobile) — `skills/_shared/design-offer.md`.
+3. Depois do **`sim` do plano** ou da **última TaskCard**, `*-run-tasks` / `taskcard-run` inicia **no mesmo turno** e percorre todas as tasks prontas sem pedir nova aprovação — `skills/_shared/sim-continuar.md`, `skills/_shared/execution-close-guard.md`.
+4. Só após **100% comprovado** (evidência no `workflow-report`) o framework oferece o ciclo de teste real (`/agent-spec-qa-cycle`).
+
 ---
 
 ## Diagrama unificado

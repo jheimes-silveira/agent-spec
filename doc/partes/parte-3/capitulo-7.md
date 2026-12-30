@@ -18,6 +18,7 @@ docs/specs/features/<feature>/<version>/
 ├── pre-refinement.md     (opcional, recomendado)
 ├── intent.md             (O QUE + POR QUÊ)
 ├── tech-alignment.md     (opcional)
+├── design.md             (opcional — web/mobile)
 ├── scope.md              (componentes, paths, padrões)
 ├── task_plan.md          (decomposição + ordem + paralelismo)
 ├── tasks/T1.md … Tn.md
@@ -31,14 +32,15 @@ docs/specs/features/<feature>/<version>/
 flowchart TD
   PR["/agent-spec-pre-refinement (opcional)"] --> I["/agent-spec-minispec-generate-intent"]
   I --> TA["/agent-spec-generate-tech-alignment (opcional)"]
-  TA --> S["/agent-spec-minispec-generate-scope"]
+  TA --> D["/agent-spec-generate-design (opcional)"]
+  D --> S["/agent-spec-minispec-generate-scope"]
   S --> C["/agent-spec-challenge-spec (opcional)"]
   C --> T["/agent-spec-minispec-generate-tasks"]
-  T --> RUN["/agent-spec-minispec-run-tasks"]
+  T -->|"sim do plano"| RUN["/agent-spec-minispec-run-tasks"]
   RUN --> D(["tasks staged"])
   classDef phase fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#111
   classDef done fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#111
-  class PR,I,TA,S,C,T,RUN phase
+  class PR,I,TA,D,S,C,T,RUN phase
   class D done
 ```
 

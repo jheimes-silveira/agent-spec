@@ -15,6 +15,7 @@ SDD (Spec-Driven Development) é o caminho mais pesado — e o que mais paga qua
 ```text
 docs/specs/features/<feature>/<version>/
 ├── prd.md            (US + CAs + personas + KPIs)
+├── design.md         (opcional — web/mobile)
 ├── tech_spec.md      (arquitetura + ADRs + Estratégia de Testes)
 ├── task_plan.md      (decomposição + fases + paralelismo)
 ├── tasks/T1.md …     (§4 Aceite Técnico, §5 Arquivos Impactados)
@@ -29,14 +30,15 @@ docs/specs/features/<feature>/<version>/
 flowchart TD
   PR["/agent-spec-pre-refinement (opcional)"] --> PRD["/agent-spec-sdd-generate-prd"]
   PRD --> TA["/agent-spec-generate-tech-alignment (opcional)"]
-  TA --> TS["/agent-spec-sdd-generate-tech-spec"]
+  TA --> DES["/agent-spec-generate-design (opcional)"]
+  DES --> TS["/agent-spec-sdd-generate-tech-spec"]
   TS --> C["/agent-spec-challenge-spec (opcional)"]
   C --> TP["/agent-spec-sdd-generate-task-plan"]
-  TP --> RUN["/agent-spec-sdd-run-tasks"]
+  TP -->|"sim do plano"| RUN["/agent-spec-sdd-run-tasks"]
   RUN --> D(["tasks staged"])
   classDef phase fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#111
   classDef done fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#111
-  class PR,PRD,TA,TS,C,TP,RUN phase
+  class PR,PRD,TA,DES,TS,C,TP,RUN phase
   class D done
 ```
 

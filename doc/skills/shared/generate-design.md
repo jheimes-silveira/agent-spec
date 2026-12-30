@@ -12,7 +12,7 @@ sidebar_position: 3
 
 ## Quando usar
 
-* Após `prd.md` (SDD) ou `intent.md` (miniSpec) aprovado, **antes** do TECH_SPEC/SCOPE, quando a feature tem **interface web ou mobile**. O fluxo **sugere** esta etapa como opcional nesse momento (`skills/_shared/design-offer.md`).
+* Após `prd.md` (SDD) ou `intent.md` (miniSpec) aprovado, **antes** do TECH_SPEC/SCOPE, quando a feature tem **interface web ou mobile**. O fluxo **sugere** esta etapa como opcional nesse momento (`skills/_shared/design-offer.md`, [contrato na doc](design-offer-contract.md)).
 * Quando há mockups/Figma a serem registrados de forma estruturada e verificável no fluxo de desenvolvimento.
 * Quando a feature introduz componentes ou tokens novos que merecem avaliação contra o design system existente.
 

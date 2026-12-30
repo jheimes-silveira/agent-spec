@@ -20,6 +20,8 @@ Você começa conversando com o framework sobre o que quer. A skill `/agent-spec
 
 Como há um endpoint, um serializador e testes — mais de um arquivo, mas ainda simples — seguimos com **miniSpec**.
 
+O ciclo de spec avança com **`sim`** (aprova a etapa) e **`continuar`** (inicia a próxima). Backend sem interface **não** recebe oferta de design. Depois do **`sim` do plano**, o run executa T1…TN **no mesmo turno**, sem nova aprovação.
+
 ::: warning ⚠️ Armadilha comum
 Começar como TaskCard "porque parece simples" e descobrir 4 tasks depois que era miniSpec. O custo de **promover** (refazer como miniSpec) é alto; o de **degradar** (rodar miniSpec numa coisa trivial) é só um pouco de overhead. **Na dúvida, suba uma estrada.**
 :::
@@ -44,17 +46,21 @@ Depois, decompomos em tasks executáveis. Esta skill também aciona o `agent-spe
 → tasks/T1.md (endpoint GET /users/export)
 → tasks/T2.md (serializador CSV)
 → cada task já vem com seus CTs
+
+→ você responde sim ao plano
+→ no mesmo turno, /agent-spec-minispec-run-tasks executa T1…T2
 ```
 
 ::: info 📝 Nota
-Repare que **ainda não escrevemos código**. Toda a ambiguidade — formato do CSV, colunas, tratamento de lista vazia — foi resolvida no `scope.md` e nos CTs. A LLM vai implementar com buracos mínimos para preencher.
+Repare que **ainda não escrevemos código** até o run iniciar após o `sim` do plano. Toda a ambiguidade — formato do CSV, colunas, tratamento de lista vazia — foi resolvida no `scope.md` e nos CTs. A LLM vai implementar com buracos mínimos para preencher.
 :::
 
 ## Passo 3 — Executar a pipeline (`/agent-spec-minispec-run-tasks`)
 
-Agora o orquestrador entra em cena. Ele monta o grafo de dependências, descobre que **T2 (serializador) precisa existir antes de T1 (endpoint que o usa)**, e executa em ordem:
+O orquestrador entra em cena **no turno do `sim` do plano** (ou quando você envia `continuar` com execução pendente). Ele monta o grafo de dependências, descobre que **T2 (serializador) precisa existir antes de T1 (endpoint que o usa)**, e executa em ordem até o fim **sem pedir aprovação entre tasks**:
 
 ```bash
+# Gatilho típico: sim do plano — o path resolve por status.md / minispec_state.yaml
 /agent-spec-minispec-run-tasks docs/specs/features/exportar-usuarios-csv/v1/task_plan.md backend-developer
 ```
 
@@ -99,7 +105,7 @@ flowchart TD
 (escolhe caminho)"] --> GI["/agent-spec-minispec-generate-intent"]
   GI --> GS["/agent-spec-minispec-generate-scope"]
   GS --> GT["/agent-spec-minispec-generate-tasks"]
-  GT --> RT["/agent-spec-minispec-run-tasks"]
+  GT -->|"sim do plano"| RT["/agent-spec-minispec-run-tasks"]
   RT --> P{"Executor → Gate 1 → Gate 2"}
   P -->|aprovado| S(["git add (stage)"])
   P -->|baixo| OBS["_run/run-report.md"]
