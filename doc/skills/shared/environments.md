@@ -29,6 +29,6 @@ Helper: `node tools/environments/environments.mjs` no clone, ou `.agent-spec/too
 
 O cofre aceita N arquivos `{group}.json`. Grupos iniciais sugeridos: `users.json`, `mcp.json`, `api-keys.json`. `index.json` não guarda segredo. Os JSON do cofre ficam no `.gitignore`.
 
-Com o recurso ativo, o ciclo de QA e o login em browser herdam a credencial pelo id. Com desativado, o framework segue o pré-flight atual.
+Com o recurso ativo, o ciclo de QA e o login em browser herdam a credencial pelo id (`skills/_shared/environments-inherit.md`). Com desativado, o framework segue o pré-flight atual.
 
 Se a skill for chamada com o recurso desativado, informa o bloqueio, pergunta se deseja ativar e, depois de ativar, executa o pedido.
