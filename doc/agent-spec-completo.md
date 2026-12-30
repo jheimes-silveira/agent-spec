@@ -18,7 +18,7 @@ Use esta página quando quiser **ler corrido** ou usar **Ctrl+F** para buscar um
 | **III** | [Os Frameworks em Profundidade](#parte-iii-—-os-frameworks-em-profundidade) | TaskCard · miniSpec · SDD · Conversa direta |
 | **IV** | [Decisões Arquiteturais (ADRs)](#parte-iv-—-decisoes-arquiteturais-adrs) | 5 critérios · lifecycle · ADR Compliance Light |
 | **V** | [Engenharia da Qualidade](#parte-v-—-engenharia-da-qualidade) | Testing best-practices · critical paths · glossário de domínio |
-| **VI** | [Observabilidade e Memória](#parte-vi-—-observabilidade-e-memoria) | qa-observations · memória lazy/inline · state files |
+| **VI** | [Observabilidade e Memória](#parte-vi-—-observabilidade-e-memoria) | status.md · qa-observations · memória lazy/inline · state files · toggles opcionais |
 | **VII** | [Manutenção e Cleanup](#parte-vii-—-manutencao-e-cleanup) | /agent-spec-debt-resolution · /agent-spec-challenge-spec |
 | **A–D** | [Apêndices](#apendices) | Paths · categorias · convenções · mapa de skills |
 
@@ -52,7 +52,7 @@ Cada uma dessas convicções gera um conjunto de mecanismos concretos. As próxi
 | **Contexto mínimo** | Skills geram `.qa_context.md` denso para os gates; gates recebem `base_sha` + sumário do executor inline (sem arquivos intermediários). |
 | **Modelo mínimo** | Frontmatter declara `model: sonnet` por default; orquestradores escalam para Opus por heurística (`critical_paths`, `risk: high`, retry ≥ 2). |
 | **Débito-controlado** | Veredito por severidade — críticos, altos e médios rejeitam (loop); só baixos viram débito anotado em [`_run/run-report.md`](observability/qa-observations.md) (cleanup via [`/agent-spec-debt-resolution`](skills/shared/debt-resolution.md)). |
-| **Fonte única de verdade de paths** | `.claude/rules/framework-paths.md` é a fonte autoritativa. Skills resolvem chaves canônicas (`sdd.tech_spec.path`, `shared.run_report.path`); nunca fixos no código. |
+| **Fonte única de verdade de paths** | `rules/agent-spec-workflow-rules.md` (e rules de framework) é a fonte autoritativa. Skills resolvem chaves canônicas (`sdd.tech_spec.path`, `shared.run_report.path`); nunca paths fixos no código. |
 | **Rastreabilidade total** | US → CA → CT → código. Cada problema do QA carrega `criterio_aceitacao_violado`. |
 
 Esses princípios são **descritivos**, não aspiracionais — todo mecanismo abaixo é a expressão concreta de pelo menos um deles.
@@ -71,6 +71,18 @@ O framework reconhece que features têm tamanhos diferentes. Forçar todas pelo 
 > **Erro caro mais frequente**: começar uma feature como TaskCard "porque parece simples" e descobrir 4 tasks depois que era miniSpec. **Custo de promoção** (refazer como miniSpec) é alto. **Custo de degradação** (rodar SDD em TaskCard simples) é apenas overhead temporal. Default conservador: **suba uma estrada** se há dúvida.
 
 Veja [Os 4 Caminhos](concepts/four-paths.md) para a matriz comparativa completa e custos típicos em tokens.
+
+#### Ciclo de aprovação (`sim` / `continuar`)
+
+Nas etapas de **especificação** (pré-refinamento, intent, scope, PRD, tech spec, geração do plano), o usuário aprova com **`sim`** e avança com **`continuar`** — a próxima skill só inicia no turno do `continuar`, sem pedir o slash de novo. O `sim` **não** implementa código nem marca tasks `Concluído`.
+
+Depois do **`sim` que aprova o plano** (miniSpec/SDD) ou a **última TaskCard** da sequência, a execução **começa no mesmo turno**: `*-run-tasks` / `taskcard-run` percorre T1…TN (ou as cards pendentes) **sem** nova aprovação. O run só para nos bloqueios previstos (resume, executor ambíguo, três tentativas, git ausente). Contrato: `skills/_shared/sim-continuar.md` e `skills/_shared/execution-close-guard.md`.
+
+#### Design opcional (web/mobile)
+
+Após `prd.md` ou `intent.md` aprovados e **antes** de `tech_spec.md` / `scope.md`, o fluxo **sugere** `/agent-spec-generate-design` quando a feature tem interface web ou mobile. Gera `design.md` (`design.feature.path`). Recusar não bloqueia a etapa técnica. Contrato: `skills/_shared/design-offer.md`.
+
+O catálogo vigente tem **40 skills** (inclui install, qa-cycle, architecture-docs e environments). Mapa: [Skills — Visão Geral](skills/overview.md).
 
 ---
 
@@ -137,7 +149,7 @@ Todo `*-run-tasks` segue a mesma anatomia, independente do framework gerador (SD
 3. **Gate 2 não recebe o JSON completo do QA** — apenas 7 campos do sumário (veredito, nota_qualidade, security_flags, executou_testes, escopo_testes, tocou_area_critica, escopo_declarado). Economia de ~5k tokens por task.
 4. **`git add` sem commit** — o orquestrador apenas faz stage. O commit fica a cargo do humano (ou de outro skill como `/agent-spec-semantic-commit`).
 
-Detalhes operacionais em [Pipeline — Overview](pipeline/overview.md).
+Detalhes operacionais em [Pipeline — Overview](pipeline/overview.md). O **gatilho** do run (plano ou TaskCard aprovados) está descrito acima em **Ciclo de aprovação (`sim` / `continuar`)**.
 
 ### 5. Gate 1 — agent-spec-qa-validator em profundidade
 
@@ -484,9 +496,9 @@ Um único arquivo `task-{nn}-{slug}.md` em `/docs/specs/features/{feature}/{vers
 /agent-spec-taskcard-generate  →  taskcard.md
                                      │
                                      ▼
-                            /agent-spec-taskcard-run
+              sim da última card (ou card única) → /agent-spec-taskcard-run
                                      │
-                            (mesmo pipeline da Parte II)
+                            (mesmo pipeline da Parte II; sem nova aprovação entre cards)
                                      │
                                      ▼
                                Task concluída
@@ -514,6 +526,7 @@ TaskCards seguindo pattern existente (CRUD trivial) podem declarar `gates: [qa]`
 ├── pre-refinement.md         (opcional, mas recomendado)
 ├── intent.md                 (O QUE + POR QUÊ)
 ├── tech-alignment.md         (opcional)
+├── design.md                 (opcional — COMO VISUAL, web/mobile)
 ├── scope.md                  (componentes, paths, padrões)
 ├── task_plan.md              (decomposição + ordem + paralelismo)
 ├── tasks/
@@ -532,9 +545,12 @@ TaskCards seguindo pattern existente (CRUD trivial) podem declarar `gates: [qa]`
         │
         ▼
 /agent-spec-minispec-generate-intent        (FASE 0: detecta variante web/mobile/backend)
-        │
+        │   sim → continuar (spec); oferta opcional de design se interface
         ▼
 /agent-spec-generate-tech-alignment         (opcional — decisões curtas)
+        │
+        ▼
+/agent-spec-generate-design                 (opcional — web/mobile; design-offer.md)
         │
         ▼
 /agent-spec-minispec-generate-scope         (FASE 0.0: confirma variante via AskUserQuestion)
@@ -544,9 +560,9 @@ TaskCards seguindo pattern existente (CRUD trivial) podem declarar `gates: [qa]`
         │
         ▼
 /agent-spec-minispec-generate-tasks         (decompõe em T1..Tn + invoca agent-spec-qa-test-generator)
-        │
+        │   sim do plano → inicia run no mesmo turno
         ▼
-/agent-spec-minispec-run-tasks              (executor → gates → stage)
+/agent-spec-minispec-run-tasks              (executor → gates → stage; T1…TN sem nova aprovação)
 ```
 
 #### Variantes (web / mobile / backend)
@@ -568,6 +584,7 @@ A `FASE 0.0` da skill `agent-spec-minispec-generate-scope` faz pergunta **obriga
 ├── pre-refinement.md         (opcional)
 ├── prd.md                    (US + CAs + personas + KPIs)
 ├── tech-alignment.md         (opcional)
+├── design.md                 (opcional — COMO VISUAL, web/mobile)
 ├── tech_spec.md              (arquitetura + ADRs referenciadas + a Estratégia de Testes CTs)
 ├── task_plan.md              (decomposição + fases + paralelismo)
 ├── tasks/
@@ -587,9 +604,12 @@ A `FASE 0.0` da skill `agent-spec-minispec-generate-scope` faz pergunta **obriga
         │
         ▼
 /agent-spec-sdd-generate-prd               (US + CA + personas + KPIs)
-        │
+        │   sim → continuar; oferta opcional de design se interface
         ▼
 /agent-spec-generate-tech-alignment        (opcional)
+        │
+        ▼
+/agent-spec-generate-design                (opcional — web/mobile; design-offer.md)
         │
         ▼
 /agent-spec-sdd-generate-tech-spec         (FASE 0: detecta variante; detecta candidatos a ADR)
@@ -599,9 +619,9 @@ A `FASE 0.0` da skill `agent-spec-minispec-generate-scope` faz pergunta **obriga
         │
         ▼
 /agent-spec-sdd-generate-task-plan         (9 regras anti-fragmentação + agent-spec-qa-test-generator)
-        │
+        │   sim do plano → inicia run no mesmo turno
         ▼
-/agent-spec-sdd-run-tasks                  (executor → gates → stage)
+/agent-spec-sdd-run-tasks                  (executor → gates → stage; T1…TN sem nova aprovação)
 ```
 
 #### O `.qa_context.md` — resumo denso
@@ -959,6 +979,23 @@ steps:
 * `no_discovery` — pulou `/agent-spec-pre-refinement`.
 
 Esse campo é puramente observacional — permite auditar quanto o time confia no Strategy Selector ao longo do tempo.
+
+No miniSpec/SDD, o bloco `steps` também pode incluir `design` (`pending` | `completed` | `skipped`), preenchido pela oferta opcional de `design-offer.md`.
+
+### 22. status.md — índice humano da feature
+
+Cada versão de feature mantém `status.md` na raiz da pasta da versão (path da rule `shared.status.path`). É o **índice legível** de etapas, percentuais e retomada — escrito **somente** via `tools/status/write-status.mjs`. Desenvolvimento em 100% e oferta do teste real exigem evidência em `_run/workflow-report.md` (`assert-execution-close.mjs`). Detalhes: [Observabilidade — status.md](observability/status.md).
+
+### 23. Instalação, teste real, arquitetura técnica e cofre
+
+| Recurso | Skill / tool | Papel |
+| --- | --- | --- |
+| Instalação e update por tag | `/agent-spec-install`, `tools/install/agent-spec-install.mjs` | Copia skills, rules, agents e helpers para o host; manifesto `.agent-spec/install.json` |
+| Ciclo de testes real | `/agent-spec-qa-cycle` | Após implementação 100% comprovada: plano em `docs/plan-tests/`, correção e reteste |
+| Doc de arquitetura do produto | `/agent-spec-architecture-docs` | Toggle + Archify → `docs/doc-architecture-technical/` |
+| Cofre de dados sensíveis | `/agent-spec-environments`, `tools/environments/environments.mjs` | Opcional; ids estáveis, listagem mascarada, sync MCP; path `shared.environments.path` |
+
+O wizard pergunta por **arquitetura** e **environments** (padrão desabilitado/desativado). Ver [Instalação](getting-started/installation.md) e [Perguntas do wizard](getting-started/wizard-questions.md).
 
 ---
 
@@ -1354,9 +1391,14 @@ Discovery
 └─ /agent-spec-pre-refinement
     └─ usa Strategy Selector → recomenda framework
 
+Ciclo spec (transversal)
+├─ sim / continuar nas etapas de geração (contrato em skills/_shared/sim-continuar.md)
+└─ design-offer.md — oferta opcional de design.md após PRD/Intent (web/mobile)
+
 Geração (SDD)
 ├─ /agent-spec-sdd-generate-prd
 ├─ /agent-spec-generate-tech-alignment (opcional)
+├─ /agent-spec-generate-design (opcional — web/mobile)
 ├─ /agent-spec-sdd-generate-tech-spec
 │   └─ invoca agent-spec-qa-test-generator (CTs da Estratégia de Testes)
 ├─ /agent-spec-challenge-spec (opcional)
@@ -1366,6 +1408,7 @@ Geração (SDD)
 Geração (miniSpec)
 ├─ /agent-spec-minispec-generate-intent
 ├─ /agent-spec-generate-tech-alignment (opcional)
+├─ /agent-spec-generate-design (opcional — web/mobile)
 ├─ /agent-spec-minispec-generate-scope
 ├─ /agent-spec-challenge-spec (opcional)
 └─ /agent-spec-minispec-generate-tasks
@@ -1391,7 +1434,11 @@ ADRs
 ├─ /agent-spec-adr-review
 └─ /agent-spec-adr-reindex (regenera INDEX.md)
 
-Manutenção
+Manutenção e host
+├─ /agent-spec-install (wizard; update por tags)
+├─ /agent-spec-qa-cycle (teste real pós-100%)
+├─ /agent-spec-architecture-docs (toggle Archify)
+├─ /agent-spec-environments (cofre local + MCP)
 └─ /agent-spec-debt-resolution (recolhe débitos baixos de _run/run-report.md
                      e gera v{N+1}-debits/)
 ```

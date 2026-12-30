@@ -11,6 +11,8 @@ Cenário: **adicionar validação de CPF no endpoint `/users/register`**.
 
 Antes do discovery, instale o framework com o [wizard](installation.md). As perguntas e o porquê de cada uma estão em [Perguntas do wizard](wizard-questions.md).
 
+Nas etapas de spec use **`sim`** e **`continuar`**; depois do plano ou da TaskCard aprovados, o run executa **sem nova aprovação** — ver [Primeira feature](first-feature.md).
+
 ## Passo 1 — Discovery
 
 ```bash

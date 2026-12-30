@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório são registradas aqui.
 
 ## Unreleased
 
+- Documentação: `agent-spec-completo`, partes, overviews e contratos `_shared` alinhados ao ciclo `sim`/`continuar`, run no `sim` do plano, design opcional, 40 skills e toggles install/qa-cycle/architecture/environments.
+
 ## v0.2.4 — 2026-12-30
 
 - Depois do `sim` que aprova o plano ou a TaskCard, miniSpec, SDD e TaskCard iniciam a execução no mesmo turno e percorrem T1…TN (ou as cards pendentes da versão) sem pedir `continuar` nem nova aprovação. O run só para nos bloqueios previstos (resume, executor ambíguo, 3 tentativas, git ausente).
