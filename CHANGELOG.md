@@ -4,7 +4,12 @@ Todas as mudanças relevantes deste repositório são registradas aqui.
 
 ## Unreleased
 
-- Documentação: `agent-spec-completo`, partes, overviews e contratos `_shared` alinhados ao ciclo `sim`/`continuar`, run no `sim` do plano, design opcional, 40 skills e toggles install/qa-cycle/architecture/environments.
+## v0.2.5 — 2026-12-30
+
+- Documentação alinhada ao runtime v0.2.4: `agent-spec-completo`, partes, overviews e contratos `_shared` (`sim`/`continuar`, run no `sim` do plano, design opcional).
+- Apêndice D (`D-mapa-skills`) lista as 40 skills, o ciclo spec e as skills de manutenção que faltavam na árvore.
+- Páginas `design-offer-contract.md` e `sim-continuar-contract.md` para fragmentos compartilhados.
+- Referências explícitas a `status-write`, `environments-inherit` e `qa-cycle-offer` em observabilidade/QA/environments.
 
 ## v0.2.4 — 2026-12-30
 
