@@ -4,6 +4,18 @@ Todas as mudanças relevantes deste repositório são registradas aqui.
 
 ## Unreleased
 
+## v0.2.6 — 2026-01-01
+
+- Skills `*-run-tasks` e `taskcard-run`: `disable-model-invocation: false` e descrição exigindo invocação automática no mesmo turno do `sim` que aprova o plano ou a TaskCard — o host pode disparar o orquestrador sem comando explícito do usuário.
+- `sim-continuar.md`: regra de ouro pós-plano — após plano/TaskCard aprovado, `sim` e `continuar` entram direto no loop de execução até `T1`…`TN` ou bloqueio legítimo.
+- `host-subagent-invoke.md`: protocolo de fallback quando executor ou Gate falha por cota, rate limit ou modelo indisponível (não conta `attempt_count`; log em `_run/workflow-report.md`; reinvocação no mesmo turno).
+- Guardrails nos runs (SDD, miniSpec, TaskCard): proíbe encerrar o turno após correção parcial de `REJEITADO`, editar o working tree com Gate ativo e queimar tentativas em erro de infraestrutura.
+- SDD e TaskCard: caminho relativo portável para `executor-discipline.md` (sem depender de symlink — relevante no Windows).
+- Agents `qa-validator` e `staff-architecture-review`: removido `model: sonnet` fixo no frontmatter — herdam o tier do host.
+- `doc/frameworks/sdd.md`: separa aprovação humana entre etapas de especificação e execução autônoma pós-`sim` do `task_plan`.
+- Eval `execucao-autonoma-t1-t3-sem-continuar` em `agent-spec-sdd-run-tasks`.
+- `tools/docs/`: scripts utilitários para alinhar `doc/` à política canônica das skills (débito Gate 2 e paths).
+
 ## v0.2.5 — 2026-12-30
 
 - Documentação em `doc/` alinhada ao runtime v0.2.4: `agent-spec-completo`, partes, overviews e contratos `_shared` (`sim-continuar-contract`, `design-offer-contract`).

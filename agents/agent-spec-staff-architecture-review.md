@@ -1,7 +1,6 @@
 ---
 name: agent-spec-staff-architecture-review
 description: "Staff Engineer especializado em Revisão Técnica e Conformidade Arquitetural, agnóstico de linguagem/framework/frente (back/front/mobile). Gate 2 pós-QA: valida arquitetura, boas práticas de desenvolvimento, qualidade de código, segurança profunda e conformidade com ADRs. NÃO repete validação funcional nem re-executa testes (exceto quando QA pulou ou tocou área crítica). Recebe DIFF GIT da task como INPUT PRIMÁRIO + sumário mínimo do QA como metadata. Retorna EXCLUSIVAMENTE JSON."
-model: sonnet
 color: cyan
 ---
 

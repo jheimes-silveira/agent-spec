@@ -1,8 +1,8 @@
 ---
 name: agent-spec-minispec-run-tasks
-description: Executa as tasks geradas pelo TASK PLAN do framework miniSpec. Coordenador de subagentes — orquestra, NÃO implementa diretamente. Para CADA task: delega ao executor (agent_name da stack), valida no Gate 1 (agent-spec-qa-validator) e Gate 2 (agent-spec-staff-architecture-review), aplica memória lazy em rejeições e débito-controlado (críticos/altos/médios bloqueiam; só baixos são anotados). User-invocable via /agent-spec-minispec-run-tasks.
+description: Executa as tasks geradas pelo TASK PLAN do framework miniSpec. Deve ser invocada automaticamente no mesmo turno do `sim` que aprova o task_plan.md. Coordenador de subagentes — orquestra, NÃO implementa diretamente. Para CADA task: delega ao executor (agent_name da stack), valida no Gate 1 (agent-spec-qa-validator) e Gate 2 (agent-spec-staff-architecture-review), aplica memória lazy em rejeições e débito-controlado (críticos/altos/médios bloqueiam; só baixos são anotados). User-invocable via /agent-spec-minispec-run-tasks.
 user-invocable: true
-disable-model-invocation: true
+disable-model-invocation: false
 argument-hint: <caminho task_plan.md ex: /docs/specs/features/cardapio-digital/v1/task_plan.md> [agent_name opcional ex: stack-agent]
 ---
 
@@ -448,7 +448,7 @@ Aplique durante TODA a execução:
 > Os DEVE / NÃO DEVE completos vivem em [`references/guardrails.md`](references/guardrails.md). Releia ESSE arquivo se houver dúvida sobre o que é permitido. Resumo:
 >
 > - **DEVE**: delegar ao subagente; lote paralelo só com guards (DAG independente, símbolos e paths disjuntos, sem alta contenção, ≤4); QA + Tech Review obrigatórios; resolver `model`/`risk`/`gates`; auto-escalonamento em retry; capturar `base_sha` e sumário do executor (inline + linha `[T{N}] base_sha=` em `_run/workflow-report.md`); `git add -N` pós-executor (pré-QA); preservar JSON do QA; `git add` real apenas após aprovar os gates aplicáveis; cleanup da memória lazy ao aprovar; cleanup idempotente >24h; logar resolução.
-> - **NÃO DEVE**: implementar diretamente; pular executor/gates porque o código já existe; marcar `Concluído` ou `status.md` 100% sem `assert-execution-close.mjs`; rodar tasks em paralelo SEM passar nos guards da rule "Execução Paralela de Tasks"; rodar QA+Tech Review **da MESMA task** em paralelo; Haiku no executor; filtrar por severidade; paths hardcoded; alterar INTENT/SCOPE; continuar após 3 falhas; commitar; enviar JSON completo do QA ao Tech Review.
+> - **NÃO DEVE**: implementar diretamente; pular executor/gates porque o código já existe; marcar `Concluído` ou `status.md` 100% sem `assert-execution-close.mjs`; encerrar o turno após correção parcial de um `REJEITADO`; editar o working tree enquanto um subagente de Gate da mesma task estiver ativo; queimar `attempt_count` em erro de cota/infra (siga `host-subagent-invoke.md`); rodar tasks em paralelo SEM passar nos guards da rule "Execução Paralela de Tasks"; rodar QA+Tech Review **da MESMA task** em paralelo; Haiku no executor; filtrar por severidade; paths hardcoded; alterar INTENT/SCOPE; continuar após 3 falhas; commitar; enviar JSON completo do QA ao Tech Review.
 
 ---
 

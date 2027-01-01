@@ -2,6 +2,8 @@
 
 No ciclo de desenvolvimento, o usuário avança a especificação com `sim` e `continuar`. A execução das tasks não pede nova aprovação.
 
+> **Regra de ouro pós-plano:** se `task_plan.md` / TaskCard já foi aprovado e ainda existe task não concluída (ou evidência pendente em `_run/workflow-report.md`), **tanto o `sim` do plano quanto qualquer `continuar`** entram diretamente no loop `*-run-tasks` / `taskcard-run` e só devolvem a palavra ao fim de `T1`…`TN` (ou em um dos bloqueios legítimos).
+
 ## `sim`
 
 - Aprova a etapa corrente: pré-refinamento, intent, scope, plano de tasks ou TaskCard.

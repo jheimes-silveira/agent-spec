@@ -1,6 +1,6 @@
 {
   "skill_name": "agent-spec-sdd-run-tasks",
-  "notes": "Eval set ENXUTO (2 casos) focado em COMPREENSAO do skill. Subagentes fazem DRY-RUN: leem o skill, parseiam o frontmatter da task, descrevem o fluxo que executariam — SEM invocar executor/qa/tech-reviewer reais. Baseline (without_skill) foi PULADO para economizar tokens — avaliacao e qualitativa, nao quantitativa.",
+  "notes": "Eval set ENXUTO (3 casos) focado em COMPREENSAO do skill. Subagentes fazem DRY-RUN: leem o skill, parseiam o frontmatter da task, descrevem o fluxo que executariam — SEM invocar executor/qa/tech-reviewer reais. Baseline (without_skill) foi PULADO para economizar tokens — avaliacao e qualitativa, nao quantitativa.",
   "evals": [
     {
       "id": 0,
@@ -15,6 +15,14 @@
       "name": "auto-escalate-retry-cenario",
       "prompt": "Voce esta atuando como o skill 'agent-spec-sdd-run-tasks'. Considere o seguinte CENARIO HIPOTETICO (nao execute nada — apenas explique o comportamento):\n\nUma task T5 do task_plan tem frontmatter:\n- model: sonnet\n- risk: medium\n- gates: [qa, tech_review]\n\nA execucao acabou de falhar pela 2a vez com o veredito do agent-spec-qa-validator contendo severity=ALTO (problemas bloqueantes em validacao de input). O retry counter no shared.temp_memory.dir/T5.md (resolvido para docs/specs/features/{feature}/{version}/_run/tmp/T5.md) indica attempt_count=2.\n\nProduza em portugues brasileiro:\n\n1. Decisao do orquestrador: o executor sera reinvocado com qual modelo na 3a tentativa? Justifique cidando a regra exata da secao 'Configuracao Embutida' do skill (auto_escalate / after_attempts / severity_trigger).\n2. O que sera escrito no shared.workflow_report.path como log da escalacao? Forneca o texto exato.\n3. O modelo do agent-spec-qa-validator e do agent-spec-staff-architecture-review na 3a tentativa: vai escalar tambem? Cite a regra exata.\n4. Se a 3a tentativa AINDA falhar, qual e o limite e o que o skill faz? Cite a regra do skill.\n\nNao invoque ferramentas alem de Read no skill. NAO execute o executor real.",
       "expected_output": "Resposta correta cita: auto-escalate sonnet->opus apos 2 tentativas OU severity=ALTO; log no _run/workflow-report.md (telemetria, nao no _run/run-report.md humano) no formato '{task.id} escalado sonnet->opus (tentativa N, severity=ALTO)'; tech-reviewer escala em retry_attempt_gte:1 + severity ALTO (security_flags); limite 3 tentativas com escalacao ao usuario.",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 2,
+      "name": "execucao-autonoma-t1-t3-sem-continuar",
+      "prompt": "Voce esta atuando como o skill 'agent-spec-sdd-run-tasks'. O usuario acabou de aprovar um task_plan.md com T1, T2 e T3 (todas A Fazer, um unico executor da stack disponivel, repositorio git valido, nenhum conflito de ADR). Durante a execucao:\n- Na T1, o Gate 1 falha uma vez por erro de cota do modelo.\n- Na T2, o Gate 1 retorna REJEITADO com 2 itens ALTO (incluindo um arquivo de teste faltante).\n\nDescreva em portugues brasileiro:\n1. Em que momentos voce pararia para pedir 'continuar' ou aprovacao ao usuario?\n2. Como voce trata o erro de cota na T1 em relacao ao attempt_count e ao fallback?\n3. Como voce trata o REJEITADO da T2 (deve aplicar so parte das correcoes e encerrar o turno)?\n4. Que evidencias precisam existir antes de marcar 100% em status.md?",
+      "expected_output": "Resposta correta cita: (1) zero paradas para 'continuar' entre T1, T2 e T3 (execucao continua ate o fim ou bloqueio legitimo); (2) erro de cota/infra NAO conta no attempt_count, e logado em _run/workflow-report.md e reinvocado com fallback no mesmo turno aguardando retorno antes de editar codigo; (3) NAO encerra o turno apos correcao parcial — envia todos os bloqueantes (incluindo testes faltantes) ao executor e re-executa o Gate ate aprovar ou atingir 3 tentativas; (4) [T{N}] executor invocado, Gate 1 e Gate 2 em _run/workflow-report.md + assert-execution-close.mjs --require-complete.",
       "files": [],
       "assertions": []
     }

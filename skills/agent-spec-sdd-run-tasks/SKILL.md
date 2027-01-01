@@ -1,8 +1,8 @@
 ---
 name: agent-spec-sdd-run-tasks
-description: Executa as tasks geradas pelo TASK PLAN do framework SDD. Coordenador de subagentes — orquestra, NÃO implementa diretamente. Para CADA task: delega ao executor (agent_name da stack), valida no Gate 1 (agent-spec-qa-validator) e Gate 2 (agent-spec-staff-architecture-review), aplica memória lazy em rejeições e débito-controlado (críticos/altos/médios bloqueiam; só baixos são anotados). User-invocable.
+description: Executa as tasks geradas pelo TASK PLAN do framework SDD. Deve ser invocada automaticamente no mesmo turno do `sim` que aprova o task_plan.md. Coordenador de subagentes — orquestra, NÃO implementa diretamente. Para CADA task: delega ao executor (agent_name da stack), valida no Gate 1 (agent-spec-qa-validator) e Gate 2 (agent-spec-staff-architecture-review), aplica memória lazy em rejeições e débito-controlado (críticos/altos/médios bloqueiam; só baixos são anotados). User-invocable.
 user-invocable: true
-disable-model-invocation: true
+disable-model-invocation: false
 argument-hint: "<caminho task_plan.md ex: docs/specs/features/feature-user/v1/task_plan.md> [agent_name opcional ex: stack-agent]"
 ---
 
@@ -271,7 +271,7 @@ Você sempre terá acesso a:
    Pergunte via `AskUserQuestion` com 3 opções: **(a) Retomar nos gates** — o código parcial já existe; use o `base_sha` da memória lazy (se existir — se não, grepe `shared.workflow_report.path` por `[T{N}] base_sha=`, persistido na pré-execução do Passo 3.1) e vá direto ao Gate 1; **(b) Reexecutar do zero** — `git checkout -- <paths declarados>` restaura os modificados; arquivos declarados em 5.1 (a criar) que existam como **untracked** devem ser **deletados explicitamente** (`git checkout` não remove untracked); confirme antes e execute normalmente; **(c) Resolver manualmente** — pare e aguarde. Logue a escolha em `shared.workflow_report.path`.
 4.0.2. **Código já no working tree não é resume e não fecha task.** Leia `skills/_shared/execution-close-guard.md`. Arquivo da task já existir **não** autoriza pular o executor nem os gates. Sem `[T{N}] executor invocado` em `_run/workflow-report.md`, invoque o executor de novo.
 4.0.3. **`Concluído` sem evidência volta para execução.** Rode `assert-execution-close.mjs --list-invalid`. Para cada ID listado, reverta o Status para `A Fazer` na task e no `task_plan.md` e execute o executor e os gates. Não pule T1…TN só porque o disco já diz `Concluído`. Não ofereça o teste real enquanto `--list-invalid` falhar.
-4.1. **Leia [`references/executor-discipline.md`](references/executor-discipline.md)** (symlink que aponta para o canônico em `agent-spec-minispec-run-tasks/references/`) — extraia o bloco entre `<<<EXECUTOR_DISCIPLINE` e `EXECUTOR_DISCIPLINE>>>` e mantenha em memória. Será injetado **verbatim** no prompt de cada executor (Passo 3.3). Logue UMA vez no `shared.workflow_report.path`: `[run] executor_discipline injetado (fonte: references/executor-discipline.md)`.
+4.1. **Leia [`../agent-spec-minispec-run-tasks/references/executor-discipline.md`](../agent-spec-minispec-run-tasks/references/executor-discipline.md)** (caminho canônico portável em Windows/macOS/Linux — não dependa do symlink local) — extraia o bloco entre `<<<EXECUTOR_DISCIPLINE` e `EXECUTOR_DISCIPLINE>>>` e mantenha em memória. Será injetado **verbatim** no prompt de cada executor (Passo 3.3). Logue UMA vez no `shared.workflow_report.path`: `[run] executor_discipline injetado (fonte: ../agent-spec-minispec-run-tasks/references/executor-discipline.md)`.
 
 4.2. **Instrumentação de rule mining (não-bloqueante)** — durante o run, persista candidatos a regra em `shared.rule_candidates.path` conforme a subseção **"Persistência pelo orquestrador"** de [`agent-spec-workflow-rules.md`](.claude/rules/agent-spec-workflow-rules.md) → "Candidatos a Regra". Trigger points no fluxo SDD:
 
@@ -995,7 +995,7 @@ Aplique durante TODA a execução:
 11. **Cleanup de memória** ao aprovar AMBOS os gates.
 12. **Cleanup idempotente** (>24h) no início da execução.
 13. **Logar resolução de modelo/gates** no terminal antes de invocar executor/gates.
-14. **Injetar o bloco "Disciplina do Executor (Iron Rules)"** verbatim no prompt de TODO executor invocado — fonte: [`references/executor-discipline.md`](references/executor-discipline.md) (symlink que aponta para o canônico em `agent-spec-minispec-run-tasks/references/`; conteúdo entre os marcadores `<<<EXECUTOR_DISCIPLINE` … `EXECUTOR_DISCIPLINE>>>`). O sub-agente NÃO herda essa referência via system-prompt; sem o bloco no prompt, as 7 Iron Rules (Pense antes de codar / Qualidade de sênior / Cirúrgico / Goal-driven / Testes honestos / Lei do seam / Conformidade com ADRs) não chegam ao executor.
+14. **Injetar o bloco "Disciplina do Executor (Iron Rules)"** verbatim no prompt de TODO executor invocado — fonte: [`../agent-spec-minispec-run-tasks/references/executor-discipline.md`](../agent-spec-minispec-run-tasks/references/executor-discipline.md) (conteúdo entre os marcadores `<<<EXECUTOR_DISCIPLINE` … `EXECUTOR_DISCIPLINE>>>`). O sub-agente NÃO herda essa referência via system-prompt; sem o bloco no prompt, as 7 Iron Rules (Pense antes de codar / Qualidade de sênior / Cirúrgico / Goal-driven / Testes honestos / Lei do seam / Conformidade com ADRs) não chegam ao executor.
 15. **Injetar o bloco "ADRs aplicáveis" (REGRA ABSOLUTA)** no prompt de TODO executor (bloco [2.1], logo após a Disciplina) — fonte: subseção "ADRs Aplicáveis nesta Task" da task (fallback: "ADRs Aplicáveis nesta Feature" do tech_spec). É o dado que ativa a Iron Rule #7. Se não houver ADR, injetar "Nenhuma ADR aplicável a esta task". **Logar** por task em `shared.workflow_report.path`: `[T{N}] ADRs injetadas no executor: ADR-XXXX, ... (fonte: task §7 | tech_spec | nenhuma)`.
 
 ### NÃO DEVE
@@ -1011,6 +1011,9 @@ Aplique durante TODA a execução:
 8. **NUNCA continuar após 3 tentativas falhas** — escale ao usuário.
 9. **NUNCA commitar** ao final do Tech Review aprovar — apenas `git add`. O usuário commita.
 10. **NUNCA enviar JSON completo do QA ao Tech Review** — apenas o sumário mínimo (`qa_summary_fields`).
+11. **NUNCA encerrar o turno após correção parcial de um `REJEITADO`** — envie **todos** os bloqueantes (`CRITICO`/`ALTO`/`MEDIO`, incluindo testes declarados faltantes) ao executor e re-execute o Gate até aprovar ou atingir 3 tentativas.
+12. **NUNCA editar o working tree enquanto um subagente de Gate da mesma task estiver ativo** — aguarde o retorno completo do Gate antes de aplicar correções ou atualizar snapshots.
+13. **NUNCA queimar `attempt_count` em erro de cota/infraestrutura do subagente** — siga o protocolo de fallback de `skills/_shared/host-subagent-invoke.md`.
 
 ---
 
