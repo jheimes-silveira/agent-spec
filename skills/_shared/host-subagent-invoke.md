@@ -28,6 +28,15 @@ Se o `agent_name` (ou o gate) **não** estiver em `available_subagent_types`:
 
 Se o arquivo do agente não existir, pare e peça o registro do executor. Não implemente na sessão principal.
 
+## Falha de infraestrutura / cota no subagente
+
+Se a invocação do subagente (executor ou Gate) falhar por **erro de cota, rate limit ou modelo indisponível** (não por erro de código da task):
+
+1. **Não** conte a falha como tentativa (`attempt_count`) da task nem marque `REJEITADO` falso.
+2. Registre em `_run/workflow-report.md`: `[T{N}] gate=<executor|qa|tech> infra_error=<motivo> fallback=<modelo/sessão>`.
+3. Reinvoca o mesmo subagente usando **modelo herdado / fallback** disponível no host **no mesmo turno**, aguardando o retorno antes de editar código.
+4. Só escale ao usuário se o fallback também falhar por infraestrutura.
+
 ## Evidência
 
 A linha canônica é `[T{N}] executor invocado: <agent_name>`. `<agent_name>` é o identificador do agente (`kanbanflow-flutter-developer`, `__default__`). Frase descritiva (`auditoria kit…`) **não** conta como invocação.

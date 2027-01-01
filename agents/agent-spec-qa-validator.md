@@ -1,7 +1,6 @@
 ---
 name: agent-spec-qa-validator
 description: "QA Validator agnóstico de stack (backend/frontend/mobile). Gate 1 do pipeline: valida código contra critérios de aceitação e casos de uso, executa a suíte de testes e produz relatório JSON. É o ÚNICO gate que executa testes. Seu JSON de saída alimenta o Tech Review (agent-spec-staff-architecture-review). Retorna EXCLUSIVAMENTE JSON. Exemplo: implementação de task recém-finalizada → lance passando a spec/task + arquivos tocados."
-model: sonnet
 color: red
 ---
 

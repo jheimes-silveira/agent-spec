@@ -190,7 +190,9 @@ A parte 2 continua do nó **Pronto para executar**, com a execução e os gates:
 
 ![Parte 2 de 2 do pipeline SDD, execução: continuação do nó Pronto para executar, executor resolvido, DAG reconciliado, lote paralelo re-verificado de no máximo 4 com barreira entre todos os QAs e os Tech Reviews aprovados, gates sequenciais com vereditos e conformidade ADR no Gate 2, loop de correção com 3 tentativas no total e escalação de modelo, débito baixo anotado com cleanup manual v{N+1}-debits via miniSpec, bloqueio propagando a dependentes e conclusão com git add sem commit, state atualizado e critérios finais com build e testes](../img/fluxograma-sdd-detalhe-2-execucao.gif)
 
-Aprovação humana **mandatória entre cada etapa**. Claude não avança para tech_spec antes que você aprove o PRD.
+**Na fase de especificação** (`pre-refinement` → `PRD` → `tech_alignment` → `design` → `tech_spec` → `task_plan`), aprovação humana é **mandatória entre cada etapa** — o agente não avança para `tech_spec` antes que você aprove o PRD.
+
+**Na fase de execução** (`T1`…`TN` + Gate 1 + Gate 2 + retries), o fluxo é **100% autônomo** a partir do `sim` que aprova o `task_plan.md`: o orquestrador inicia `agent-spec-sdd-run-tasks` no mesmo turno e não pede `continuar` nem aprovação entre tasks (só para nos bloqueios legítimos previstos).
 
 Na execução, o SDD roda por fases. Lote paralelo só quando todos os guards passam: DAG independente, paths disjuntos, símbolos disjuntos, nenhum arquivo de alta contenção compartilhado, teto de 4, e serialização de QA se duas tasks do lote tiverem integração/E2E no mesmo working tree. Dentro da mesma task, Gate 1 e Gate 2 continuam sequenciais. Se um guard falhar, o orquestrador cai para sequencial e registra o motivo em `_run/workflow-report.md`.
 

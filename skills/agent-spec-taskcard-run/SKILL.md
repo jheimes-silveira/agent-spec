@@ -1,8 +1,8 @@
 ---
 name: agent-spec-taskcard-run
-description: Executa uma TaskCard com gates QA + Tech Review. Coordenador de subagentes — orquestra, NÃO implementa diretamente. Para a TaskCard fornecida: delega ao executor (agent_name da stack ou agente default via descoberta interativa), valida no Gate 1 (agent-spec-qa-validator) e Gate 2 (agent-spec-staff-architecture-review), aplica memória lazy em rejeições e débito-controlado (críticos/altos/médios bloqueiam; só baixos são anotados). User-invocable.
+description: Executa uma TaskCard com gates QA + Tech Review. Deve ser invocada automaticamente no mesmo turno do `sim` que aprova a TaskCard. Coordenador de subagentes — orquestra, NÃO implementa diretamente. Para a TaskCard fornecida: delega ao executor (agent_name da stack ou agente default via descoberta interativa), valida no Gate 1 (agent-spec-qa-validator) e Gate 2 (agent-spec-staff-architecture-review), aplica memória lazy em rejeições e débito-controlado (críticos/altos/médios bloqueiam; só baixos são anotados). User-invocable.
 user-invocable: true
-disable-model-invocation: true
+disable-model-invocation: false
 argument-hint: "<caminho da taskcard ex: docs/specs/features/cardapio-digital/v1/tasks/task-01-criar-endpoint.md> [agent_name opcional ex: stack-agent]"
 ---
 
@@ -270,7 +270,7 @@ Aplique durante TODA a execução:
 5.0.1. **Resume pós-interrupção**: se QUALQUER um destes sinais existir antes de qualquer execução — (i) `_run/tmp/TC-[id].md` recente (< 24h) desta TaskCard; (ii) `Status: Em Progresso` na seção 1 da TaskCard (setado no item 12 e nunca fechado); (iii) diff não-staged nos paths declarados (5.2/5.3); (iv) arquivo declarado em 5.2 (a criar) já existente como **untracked** — a sessão anterior caiu no meio. Pergunte via `AskUserQuestion`: **(a) Retomar nos gates** (código parcial existe; use `base_sha` da memória lazy se houver — se não, grepe `shared.workflow_report.path` por `[TC-[id]] base_sha=` e use a linha persistida pela execução interrompida; este run ainda não gravou a sua, ver 5.0.2); **(b) Reexecutar do zero** (`git checkout -- <paths declarados>` restaura os modificados; arquivos declarados em 5.2 que existam como **untracked** devem ser **deletados explicitamente** — `git checkout` não remove untracked; confirme antes); **(c) Resolver manualmente**. Logue a escolha em `shared.workflow_report.path`.
 5.0.2. **Persistir `base_sha`**: appende uma linha em `shared.workflow_report.path`: `[TC-[id]] base_sha=<sha>` — permite ao resume de uma sessão futura reconstruir o diff se esta sessão cair antes de qualquer rejeição (a memória lazy, que também guarda o `base_sha`, só nasce em rejeição de gate). **Exceção**: se o resume (5.0.1) retomou nos gates, NÃO persista nova linha — o `base_sha` herdado da execução interrompida já está registrado e é ele que vale.
 5.0.3. **`Concluído` sem evidência volta para execução.** Rode `assert-execution-close.mjs --task TC-<id>`. Se a card estiver `Concluído` e o assert falhar, reverta o Status para `A Fazer` e execute o executor e os gates. Não ofereça o teste real enquanto o fechamento da versão não estiver comprovado.
-5.1. **Leia [`references/executor-discipline.md`](references/executor-discipline.md)** (symlink que aponta para o canônico em `agent-spec-minispec-run-tasks/references/`) — extraia o bloco entre `<<<EXECUTOR_DISCIPLINE` e `EXECUTOR_DISCIPLINE>>>` e mantenha em memória. Será injetado **verbatim** no prompt do executor (Passo 2). Logue UMA vez no `shared.workflow_report.path`: `[run] executor_discipline injetado (fonte: references/executor-discipline.md)`.
+5.1. **Leia [`../agent-spec-minispec-run-tasks/references/executor-discipline.md`](../agent-spec-minispec-run-tasks/references/executor-discipline.md)** (caminho canônico portável em Windows/macOS/Linux — não dependa do symlink local) — extraia o bloco entre `<<<EXECUTOR_DISCIPLINE` e `EXECUTOR_DISCIPLINE>>>` e mantenha em memória. Será injetado **verbatim** no prompt do executor (Passo 2). Logue UMA vez no `shared.workflow_report.path`: `[run] executor_discipline injetado (fonte: ../agent-spec-minispec-run-tasks/references/executor-discipline.md)`.
 
 5.2. **Instrumentação de rule mining (não-bloqueante)** — durante o run, persista candidatos a regra em `shared.rule_candidates.path` conforme a subseção **"Persistência pelo orquestrador"** de [`agent-spec-workflow-rules.md`](.claude/rules/agent-spec-workflow-rules.md) → "Candidatos a Regra". Trigger points no fluxo TaskCard (1 task por run):
 
@@ -855,7 +855,7 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 11. **Cleanup de memória lazy** `TC-[id].md` ao aprovar os gates aplicáveis (se foi criada por rejeição).
 12. **Cleanup idempotente** (>24h) no início da execução.
 13. **Logar resolução de modelo/gates** no terminal antes de invocar executor/gates.
-14. **Injetar o bloco "Disciplina do Executor (Iron Rules)"** verbatim no prompt do executor — fonte: [`references/executor-discipline.md`](references/executor-discipline.md) (symlink que aponta para o canônico em `agent-spec-minispec-run-tasks/references/`; conteúdo entre os marcadores `<<<EXECUTOR_DISCIPLINE` … `EXECUTOR_DISCIPLINE>>>`). O sub-agente NÃO herda essa referência via system-prompt; sem o bloco no prompt, as 7 Iron Rules (Pense antes de codar / Qualidade de sênior / Cirúrgico / Goal-driven / Testes honestos / Lei do seam / Conformidade com ADRs) não chegam ao executor.
+14. **Injetar o bloco "Disciplina do Executor (Iron Rules)"** verbatim no prompt do executor — fonte: [`../agent-spec-minispec-run-tasks/references/executor-discipline.md`](../agent-spec-minispec-run-tasks/references/executor-discipline.md) (conteúdo entre os marcadores `<<<EXECUTOR_DISCIPLINE` … `EXECUTOR_DISCIPLINE>>>`). O sub-agente NÃO herda essa referência via system-prompt; sem o bloco no prompt, as 7 Iron Rules (Pense antes de codar / Qualidade de sênior / Cirúrgico / Goal-driven / Testes honestos / Lei do seam / Conformidade com ADRs) não chegam ao executor.
 15. **Injetar o bloco "ADRs aplicáveis" (REGRA ABSOLUTA)** no prompt do executor (bloco [2.1], logo após a Disciplina) — fonte: subseção "ADRs Aplicáveis nesta Feature" (§11 da TaskCard). É o dado que ativa a Iron Rule #7. Se não houver ADR, injetar "Nenhuma ADR aplicável a esta task". **Logar** em `shared.workflow_report.path`: `[TC-id] ADRs injetadas no executor: ADR-XXXX, ... (fonte: §11 | nenhuma)`.
 
 ### NÃO DEVE
@@ -870,6 +870,9 @@ Ao final, **(a)** garanta que o snapshot `_run/run-report.md` está regenerado c
 7. **NUNCA commitar** ao final do Tech Review aprovar — apenas `git add`. O usuário commita.
 8. **NUNCA enviar JSON completo do QA ao Tech Review** — apenas o sumário mínimo (`qa_summary_fields`).
 9. **NUNCA executar `git diff` de conteúdo no orquestrador** para alimentar o Tech Review — o agente staff gera os diffs por conta própria via Bash. Operações git permitidas ao orquestrador: `git diff --name-only <base_sha>` (lista real de tocados para a Camada 0 do QA) e `git add -N` (pós-executor, pré-Gate 1 — Passo 3.5).
+10. **NUNCA encerrar o turno após correção parcial de um `REJEITADO`** — envie **todos** os bloqueantes (`CRITICO`/`ALTO`/`MEDIO`, incluindo testes declarados faltantes) ao executor e re-execute o Gate até aprovar ou atingir 3 tentativas.
+11. **NUNCA editar o working tree enquanto um subagente de Gate da mesma TaskCard estiver ativo** — aguarde o retorno completo do Gate antes de aplicar correções ou atualizar snapshots.
+12. **NUNCA queimar `attempt_count` em erro de cota/infraestrutura do subagente** — siga o protocolo de fallback de `skills/_shared/host-subagent-invoke.md`.
 
 ---
 
